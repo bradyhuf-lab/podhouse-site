@@ -560,7 +560,6 @@ if(navigator.globalPrivacyControl){window.fbq=function(){};}else{!function(f,b,e
       </div>
       <div class="hire-r"><span class="num">PodHouse</span><b>$350</b><span>All three, one team, one review link.<br>Or <b class="hi">$213/episode</b> on Weekly show.</span></div>
     </div>
-    <div class="spots" data-spots><span class="dotlive"></span><span><b data-spots-left>5</b> of <span data-spots-total>8</span> spots left for new shows in <span data-spots-month>January</span>. We cap new shows each month so every edit gets our full attention.</span></div>
     <div class="plans">
       <div class="plan">
         <h3>Per episode</h3>
@@ -715,8 +714,6 @@ const CONFIG = {
   turnaroundHours: "72",   // only claim what the team can deliver
   trialEnabled: true,
   trialText: "First episode $99. Not happy? Full refund within 7 days of your review link.",
-  spotsTotal: 2,     // new shows you accept per month
-  spotsLeft: 2,      // KEEP THIS TRUE: lower it as new shows book each month
   manageUrl: "https://billing.stripe.com/p/login/00w14ndDegQCeK2bGBg7e00",     // Stripe customer portal login link (Stripe › Settings › Billing › Customer portal). Shows "Manage subscription" in the footer.
   bookingUrl: "https://calendar.app.google/s12xae7urwRAH2TH7",    // paste your Google Calendar appointment booking link; empty = opens an email
   formEndpoint: ""   // paste a CRM / Zapier / GHL webhook URL; empty = preview only
@@ -747,12 +744,7 @@ function applyLaunch() {
 }
 applyLaunch(); setInterval(applyLaunch, 60000);
 
-{ const d = new Date(); if (d.getDate() > 24) d.setMonth(d.getMonth() + 1, 1);
-  $$("[data-spots-month]").forEach(e => e.textContent = d.toLocaleString("en-US", { month: "long" }));
-  $$("[data-spots-left]").forEach(e => e.textContent = CONFIG.spotsLeft);
-  $$("[data-spots-total]").forEach(e => e.textContent = CONFIG.spotsTotal);
-  if (CONFIG.spotsLeft >= CONFIG.spotsTotal) $$("[data-spots]").forEach(e => e.lastElementChild.textContent = `We take only ${CONFIG.spotsTotal} new shows a month, so every edit gets our full attention.`);
-  if (CONFIG.spotsLeft <= 0) $$("[data-spots]").forEach(e => e.lastElementChild.textContent = "New-show spots are full this month. Book now to hold a spot for next month."); }
+
 function setTrial(on){
   document.body.classList.toggle("trial-on", on);
   const b = document.getElementById("tTrial"); b.textContent = on ? "Trial on" : "Trial off"; b.classList.toggle("on", on);
