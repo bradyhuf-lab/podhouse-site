@@ -1,0 +1,61 @@
+# PodHouse checkout: setup (about 30 minutes, $0/month)
+
+The booking page (book.html) sends each order here. The worker re-prices it, opens a Stripe
+Checkout for the exact total, and after payment adds a row to your Notion "Bookings" database.
+
+## 1. Notion database
+Create a full-page database called **Bookings** with these properties (exact names and types):
+
+| Property | Type |
+|---|---|
+| Name | Title |
+| Order ID | Text |
+| Client | Text |
+| Email | Email |
+| Phone | Phone |
+| Plan | Select |
+| Episodes | Number |
+| Raw length | Select |
+| Cameras | Select |
+| Turnaround | Select |
+| Extras | Text |
+| Promo | Text |
+| Total | Number (format: US dollar) |
+| Payment | Select (Paid, ACH pending) |
+| Status | Select (Booked, Files in, Editing, Producer review, Review sent, Revisions, Delivered, Editor paid) |
+| File link | URL |
+| Files later | Checkbox |
+| Hosts & guests | Text |
+| Reference | URL |
+| Heard about us | Select |
+| Notes | Text |
+| SMS consent | Checkbox |
+| UTM | Text |
+| Stripe | URL |
+| Booked at | Date |
+
+Then: notion.so/my-integrations → New integration → copy the secret. Open the database → ••• →
+Connections → add your integration. Copy the database ID from its link.
+
+To get pinged on each booking: in the database, ••• → Notifications / automations, or rely on Stripe's
+"Successful payments" email (Stripe → Settings → Notifications).
+
+## 2. Cloudflare Worker
+1. Free Cloudflare account. Install Node, then in this folder: `npx wrangler login`
+2. `npx wrangler deploy`
+3. Add secrets: `npx wrangler secret put STRIPE_SECRET_KEY` (repeat for STRIPE_WEBHOOK_SECRET, NOTION_TOKEN, NOTION_DB_ID)
+4. Optional: Workers → your worker → Settings → Domains → add `checkout.podhouse.media`
+
+## 3. Stripe
+1. Settings → Payment methods: turn on Cards and ACH Direct Debit (US bank account).
+2. Developers → Webhooks → Add endpoint: `https://<your-worker-url>/webhook`
+   Events: `checkout.session.completed`, `checkout.session.async_payment_succeeded`. Copy the signing secret into step 2.3.
+3. Settings → Notifications: turn on emails for successful payments.
+4. Create one Payment Link for the "5 clips for $150" one-time offer; paste it into `clipOfferLink` in book.html.
+
+## 4. Connect the page
+In book.html, CONFIG: set `checkoutApi` to your worker URL. Test with Stripe test keys first
+(card 4242 4242 4242 4242), then switch to live keys.
+
+Prices live in two places: the PRICES block in book.html (what clients see) and the top of worker.js
+(what Stripe charges). Change both together.

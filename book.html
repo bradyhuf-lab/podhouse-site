@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Book your edit · PodHouse</title>
+<meta name="description" content="Book a podcast edit with PodHouse: pick a plan, add extras, share your files and check out in a few minutes.">
+<meta name="theme-color" content="#1F3A2E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231F3A2E'/%3E%3Ctext x='29' y='43' text-anchor='middle' font-family='Arial' font-weight='700' font-size='32' fill='%23F4EEE2' letter-spacing='-2'%3Eph%3C/text%3E%3Ccircle cx='49' cy='40' r='4' fill='%23E07A4F'/%3E%3C/svg%3E">
+<!-- Booking flow for PodHouse Edit. Edit PRICES and CONFIG in the script at the bottom.
+     Pay sends the full order to CONFIG.checkoutApi (Cloudflare Worker, see worker/), which re-prices it,
+     creates a Stripe Checkout for the exact total and logs it to Notion once paid. Empty = simulated checkout.
+     Keep prices here and in worker/worker.js the same. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@1,6..72,400&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --forest:#1F3A2E; --forest-2:#2B4A3C; --forest-line:#3E5A4C;
+    --cream:#F4EEE2; --bone:#FBF8F1; --sand:#E8DDC8; --line:#D8CCB6;
+    --rust:#B04A23; --glow:#E07A4F; --walnut:#6E6555; --mist:#B9C4B4;
+    --sans:"Schibsted Grotesk",Helvetica,Arial,sans-serif; --serif:"Newsreader",Georgia,serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{overflow-x:hidden}
+  body{font-family:var(--sans);font-size:16px;line-height:1.5;color:var(--forest);background:var(--cream);-webkit-font-smoothing:antialiased}
+  a{color:inherit}
+  h1,h2,h3{font-weight:600;letter-spacing:-.03em;line-height:1.05}
+  .it{font-family:var(--serif);font-style:italic;font-weight:400;letter-spacing:-.015em}
+  .muted{color:var(--walnut)}
+  .ph{text-decoration:underline dashed rgba(176,74,35,.75);text-decoration-thickness:1px;text-underline-offset:4px}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+
+  .promo{background:var(--forest);color:var(--cream);text-align:center;font-size:14px;padding:9px 16px}
+  .promo b{color:var(--glow)}
+  .top{padding:18px 0}
+  .top .wrap{display:flex;justify-content:space-between;align-items:center;gap:16px}
+  .wordmark{font-weight:700;font-size:24px;letter-spacing:-.055em;text-decoration:none}
+  .wordmark b{color:var(--rust)}
+  .top-r{display:flex;gap:18px;align-items:center;font-size:14px}
+  .top-r a{text-decoration:none;color:var(--walnut)}
+  .secure{display:inline-flex;gap:6px;align-items:center}
+
+  .intro{padding:18px 0 26px}
+  .intro h1{font-size:clamp(36px,5vw,56px)}
+  .intro p{margin-top:10px;max-width:560px}
+
+  /* progress */
+  .steps{display:flex;gap:8px;margin-bottom:26px;flex-wrap:wrap}
+  .step-pill{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:500;padding:7px 14px 7px 8px;border-radius:999px;background:var(--bone);color:var(--walnut);border:0;font-family:var(--sans);cursor:pointer}
+  .step-pill i{font-style:normal;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--sand);font-size:12px;font-weight:700;color:var(--forest)}
+  .step-pill.on{background:var(--forest);color:var(--cream)} .step-pill.on i{background:var(--glow)}
+  .step-pill.done i{background:var(--forest);color:var(--cream)}
+  .step-pill:disabled{cursor:default;opacity:.7}
+
+  .layout{display:grid;grid-template-columns:1fr 380px;gap:28px;align-items:start;padding-bottom:120px}
+  .panel{background:var(--bone);border-radius:26px;padding:32px}
+  .panel h2{font-size:30px}
+  .panel .sub{margin:6px 0 22px}
+  .stage{display:none} .stage.on{display:block}
+  .group{margin-top:26px}
+  .group>h3{font-size:16px;letter-spacing:-.01em;margin-bottom:10px;display:flex;justify-content:space-between;gap:10px}
+  .group>h3 span{font-weight:400;color:var(--walnut);font-size:14px}
+
+  /* option cards */
+  .cards{display:grid;gap:12px}
+  .cards.c3{grid-template-columns:repeat(3,1fr)}
+  .cards.c2{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .opt{position:relative;display:block;cursor:pointer}
+  .opt input{position:absolute;opacity:0;pointer-events:none}
+  .opt .box{height:100%;border:1.5px solid var(--line);border-radius:18px;padding:18px;background:#fff;transition:border-color .15s,box-shadow .15s;display:flex;flex-direction:column;gap:4px}
+  .opt:hover .box{border-color:var(--walnut)}
+  .opt input:checked+.box{border-color:var(--forest);box-shadow:0 0 0 1.5px var(--forest)}
+  .opt input:focus-visible+.box{outline:2px solid var(--glow);outline-offset:2px}
+  .opt .name{font-weight:600;font-size:17px;display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+  .opt .price{font-weight:600;font-size:26px;letter-spacing:-.03em;margin-top:6px}
+  .opt .price small{font-size:13px;font-weight:500;color:var(--walnut);letter-spacing:0}
+  .opt .desc{font-size:14px;color:var(--walnut)}
+  .opt .tag{font-size:11px;font-weight:700;background:var(--glow);color:var(--forest);border-radius:999px;padding:3px 9px;white-space:nowrap}
+  .opt .check{position:absolute;top:16px;right:16px;width:22px;height:22px;border-radius:50%;border:1.5px solid var(--line);background:#fff}
+  .opt input:checked~.check{background:var(--forest);border-color:var(--forest)}
+  .opt input:checked~.check::after{content:"✓";color:var(--cream);font-size:13px;font-weight:700;display:grid;place-items:center;height:100%}
+  .opt.has-check .name{padding-right:30px}
+  .opt.slim .box{padding:14px 16px}
+  .opt.slim .name{font-size:15px}
+  .opt.slim .price{font-size:15px;margin:0}
+
+  /* add-on rows */
+  .addons{border-top:1px solid var(--line)}
+  .arow{display:grid;grid-template-columns:1fr auto auto;gap:16px;align-items:center;padding:16px 0;border-bottom:1px solid var(--line)}
+  .arow b{font-weight:600;display:block}
+  .arow .desc{font-size:14px;color:var(--walnut)}
+  .arow .p{font-weight:600;white-space:nowrap}
+  .arow .p small{font-weight:500;color:var(--walnut);font-size:12px}
+  .qty{display:flex;align-items:center;border:1.5px solid var(--line);border-radius:999px;background:#fff}
+  .qty button{width:34px;height:34px;border:0;background:transparent;font-size:18px;cursor:pointer;color:var(--forest);border-radius:50%}
+  .qty button:hover{background:var(--sand)}
+  .qty span{min-width:24px;text-align:center;font-weight:600}
+  .arow.active .qty{border-color:var(--forest)}
+
+  /* fields */
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
+  label.f{display:block;font-size:14px;font-weight:600;margin:16px 0 6px}
+  label.f .opt-t{font-weight:400;color:var(--walnut)}
+  input[type=text],input[type=email],input[type=tel],input[type=url],select,textarea{width:100%;font:16px var(--sans);padding:13px 15px;border:1px solid var(--line);border-radius:14px;background:#fff;color:var(--forest)}
+  textarea{min-height:88px;resize:vertical}
+  input:focus,select:focus,textarea:focus{outline:2px solid var(--glow);border-color:transparent}
+  .err{border-color:var(--rust)!important}
+  .help{font-size:13px;color:var(--walnut);margin-top:6px}
+  .note{background:var(--sand);border-radius:14px;padding:12px 14px;font-size:14px;margin-top:16px;display:flex;gap:10px}
+  .note b{color:var(--rust)}
+  .tick{display:flex;gap:10px;align-items:flex-start;font-size:14px;margin-top:14px;cursor:pointer}
+  .tick input{margin-top:3px;width:17px;height:17px;accent-color:var(--forest)}
+  .small{font-size:12.5px;color:var(--walnut)}
+
+  /* nav buttons */
+  .nav{display:flex;justify-content:space-between;align-items:center;margin-top:30px;gap:12px}
+  .btn{display:inline-flex;align-items:center;gap:14px;font:600 16px var(--sans);text-decoration:none;border-radius:999px;padding:8px 8px 8px 24px;border:1px solid transparent;cursor:pointer;background:var(--rust);color:var(--bone)}
+  .btn .dot{width:36px;height:36px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:var(--bone);color:var(--rust)}
+  .btn:disabled{opacity:.6;cursor:wait}
+  .back{background:none;border:0;font:500 15px var(--sans);color:var(--walnut);cursor:pointer;padding:10px 0}
+  .back:hover{color:var(--forest)}
+
+  /* summary */
+  .summary{position:sticky;top:20px;background:var(--forest);color:var(--cream);border-radius:26px;padding:26px}
+  .summary h3{font-size:20px;margin-bottom:14px}
+  .lines{list-style:none;display:grid;gap:10px;font-size:15px;min-height:24px}
+  .lines li{display:flex;justify-content:space-between;gap:12px}
+  .lines li span:first-child{color:var(--mist)}
+  .lines li.disc span{color:var(--glow)!important}
+  .total{display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid var(--forest-line);margin-top:18px;padding-top:16px}
+  .total b{font-size:38px;font-weight:600;letter-spacing:-.04em}
+  .total small{color:var(--mist);font-size:13px}
+  .coupon{display:flex;gap:8px;margin-top:16px}
+  .coupon input{background:var(--forest-2);border:1px solid var(--forest-line);color:var(--cream);padding:11px 14px;font-size:15px}
+  .coupon input::placeholder{color:var(--mist)}
+  .coupon button{background:var(--cream);color:var(--forest);border:0;border-radius:12px;font:600 14px var(--sans);padding:0 16px;cursor:pointer}
+  .cmsg{font-size:13px;margin-top:8px;min-height:18px;color:var(--mist)} .cmsg.ok{color:var(--glow)}
+  .eta{margin-top:16px;background:var(--forest-2);border-radius:14px;padding:12px 14px;font-size:14px;display:flex;justify-content:space-between;gap:10px}
+  .eta b{color:var(--glow)}
+  .guar{margin-top:16px;display:flex;gap:12px;align-items:flex-start;font-size:14px;color:var(--mist)}
+  .guar .seal{flex-shrink:0;width:42px;height:42px;border-radius:50%;background:var(--glow);color:var(--forest);display:grid;place-items:center;font-weight:700;font-size:18px}
+  .guar b{color:var(--cream);display:block}
+  .trust{margin-top:16px;padding-top:14px;border-top:1px solid var(--forest-line);font-size:13px;color:var(--mist);display:grid;gap:6px}
+
+  .mbar{display:none}
+
+  /* review list */
+  .rev{border-top:1px solid var(--line);margin-top:6px}
+  .rev div{display:grid;grid-template-columns:150px 1fr auto;gap:14px;padding:13px 0;border-bottom:1px solid var(--line);font-size:15px}
+  .rev dt,.rev .k{color:var(--walnut)}
+  .rev button{background:none;border:0;color:var(--rust);font:600 14px var(--sans);cursor:pointer}
+
+  /* done */
+  .done{text-align:left}
+  .done .big{width:64px;height:64px;border-radius:50%;background:var(--glow);display:grid;place-items:center;font-size:30px;margin-bottom:18px}
+  .done h2{font-size:clamp(34px,4vw,48px)}
+  .timeline{list-style:none;margin-top:24px;border-top:1px solid var(--line)}
+  .timeline li{display:grid;grid-template-columns:44px 1fr;gap:12px;padding:16px 0;border-bottom:1px solid var(--line)}
+  .timeline .n{width:32px;height:32px;border-radius:50%;background:var(--sand);display:grid;place-items:center;font-weight:700;font-size:13px}
+  .timeline li.now .n{background:var(--forest);color:var(--cream)}
+  .timeline b{display:block}
+  .ordno{display:inline-block;margin-top:10px;background:var(--sand);border-radius:999px;padding:5px 12px;font-size:13px;font-weight:600}
+
+  .oto{margin-top:24px;border:2px dashed var(--glow);border-radius:20px;padding:22px;background:#fff}
+  .oto h3{font-size:24px;margin:10px 0 6px}
+  .oto-row{display:flex;gap:16px;align-items:center;margin-top:14px;flex-wrap:wrap}
+  footer{padding:30px 0 40px;font-size:13px;color:var(--walnut)}
+  footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+
+  @media (max-width:980px){
+    .layout{grid-template-columns:1fr}
+    .summary{position:static}
+    .mbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--forest);color:var(--cream);padding:12px 16px;justify-content:space-between;align-items:center;gap:12px;box-shadow:0 -8px 30px rgba(0,0,0,.15)}
+    .mbar b{font-size:24px;letter-spacing:-.03em}
+    .mbar small{display:block;color:var(--mist);font-size:12px}
+    .mbar .btn{padding:6px 6px 6px 18px;font-size:15px}
+    .mbar .btn .dot{width:32px;height:32px}
+  }
+  @media (max-width:700px){
+    .wrap{padding:0 16px}
+    .panel{padding:22px 18px;border-radius:22px}
+    .cards.c3,.cards.c2,.grid2{grid-template-columns:1fr}
+    .arow{grid-template-columns:1fr auto;}
+    .arow .p{grid-column:1;grid-row:2;font-size:14px}
+    .arow .qty{grid-column:2;grid-row:1/3}
+    .rev div{grid-template-columns:1fr auto}
+    .rev .k{grid-column:1/3;font-size:13px}
+    .step-pill{font-size:0;padding:6px} .step-pill i{font-size:12px}
+    .step-pill.on{font-size:13px;padding:6px 12px 6px 6px}
+    .top-r .hide-sm{display:none}
+    .nav .btn{flex:1;justify-content:space-between}
+  }
+</style>
+</head>
+<body>
+
+<div class="promo" id="promo">New here? <b>Your first episode is $99</b> with code <b>FIRST99</b>. Risk-free: pay nothing if you don't love it.</div>
+
+<header class="top">
+  <div class="wrap">
+    <a href="index.html" class="wordmark">podhouse<b>.</b></a>
+    <div class="top-r">
+      <span class="secure muted hide-sm">🔒 Secure checkout</span>
+      <a href="index.html#faq" class="hide-sm">FAQ</a>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="intro">
+    <h1>Book your edit. <span class="it">Takes about 3 minutes.</span></h1>
+    <p class="muted">Pick a plan, add any extras, share your files and check out. Your producer confirms everything by text before the edit starts.</p>
+  </div>
+
+  <nav class="steps" id="steps" aria-label="Booking steps">
+    <button class="step-pill on" data-go="0"><i>1</i>Plan</button>
+    <button class="step-pill" data-go="1" disabled><i>2</i>Episode</button>
+    <button class="step-pill" data-go="2" disabled><i>3</i>Extras</button>
+    <button class="step-pill" data-go="3" disabled><i>4</i>Details & files</button>
+    <button class="step-pill" data-go="4" disabled><i>5</i>Review & pay</button>
+  </nav>
+
+  <div class="layout">
+    <div class="panel">
+
+      <!-- STEP 1 PLAN -->
+      <section class="stage on" data-stage="0">
+        <h2>Choose your plan</h2>
+        <p class="sub muted">Same full edit on every plan. Pick by how often you record.</p>
+        <div class="cards c3">
+          <label class="opt"><input type="radio" name="plan" value="episode" checked><div class="box">
+            <span class="name">Per episode</span><span class="price">$350<small> /episode</small></span>
+            <span class="desc">Pay as you go. Buy 3, get the 4th free. Up to 60 min raw.</span></div></label>
+          <label class="opt"><input type="radio" name="plan" value="weekly"><div class="box">
+            <span class="name">Weekly show <span class="tag">Popular</span></span><span class="price">$850<small> /month</small></span>
+            <span class="desc">Up to 4 episodes a month. $600 in bonuses with a 3-month commitment.</span></div></label>
+          <label class="opt"><input type="radio" name="plan" value="launch"><div class="box">
+            <span class="name">Show launch</span><span class="price">$1,500<small> one-time</small></span>
+            <span class="desc">2 edited episodes, animated intro, trailer, show look, upload.</span></div></label>
+        </div>
+        <div class="group" id="commitGroup" style="display:none">
+          <h3>Weekly show term</h3>
+          <div class="cards c2">
+            <label class="opt slim"><input type="radio" name="term" value="3mo" checked><div class="box"><span class="name">3-month commitment <span class="tag">Best value</span></span><span class="desc">$250 setup waived, plus thumbnail template and 4 clips in month one ($600 in bonuses)</span><span class="price">$0 setup</span></div></label>
+            <label class="opt slim"><input type="radio" name="term" value="monthly"><div class="box"><span class="name">Month to month</span><span class="desc">Cancel anytime. One-time show setup: your look, grade and intro bumper.</span><span class="price">+$250 setup</span></div></label>
+          </div>
+        </div>
+        <div class="note"><span>💡</span><span>Recording weekly? <b>Weekly show</b> works out to $213 an episode, and pays for itself by your third episode of the month.</span></div>
+      </section>
+
+      <!-- STEP 2 EPISODE -->
+      <section class="stage" data-stage="1">
+        <h2>About your episode</h2>
+        <p class="sub muted" id="epSub">So we can quote it right the first time.</p>
+
+        <div class="group" id="qtyGroup">
+          <h3>How many episodes are you booking? <span>Buy 3, get the 4th free</span></h3>
+          <div class="arow" style="border-top:1px solid var(--line)"><div><b>Episodes</b><span class="desc">Each up to 60 min raw</span></div><span class="p"><span id="epEach">$350</span><small> each</small></span>
+            <div class="qty" data-q="episodes"><button type="button" data-d="-1" aria-label="Fewer episodes">−</button><span>1</span><button type="button" data-d="1" aria-label="More episodes">+</button></div></div>
+        </div>
+
+        <div class="group">
+          <h3>Raw length per episode <span>Longest recording, all cameras</span></h3>
+          <div class="cards c3">
+            <label class="opt slim"><input type="radio" name="length" value="60" checked><div class="box"><span class="name">Up to 60 min</span><span class="price">Included</span></div></label>
+            <label class="opt slim"><input type="radio" name="length" value="90"><div class="box"><span class="name">60–90 min</span><span class="price">+$75</span></div></label>
+            <label class="opt slim"><input type="radio" name="length" value="120"><div class="box"><span class="name">90–120 min</span><span class="price">+$150</span></div></label>
+          </div>
+          <p class="help" id="lenHelp">Charged per episode. Unlimited covers up to 90 min.</p>
+        </div>
+
+        <div class="group">
+          <h3>Camera angles</h3>
+          <div class="cards c3">
+            <label class="opt slim"><input type="radio" name="cams" value="1-2 cameras"><div class="box"><span class="name">1–2 cameras</span><span class="price">Included</span></div></label>
+            <label class="opt slim"><input type="radio" name="cams" value="3 cameras" checked><div class="box"><span class="name">3 cameras</span><span class="price">Included</span></div></label>
+            <label class="opt slim"><input type="radio" name="cams" value="4+ cameras"><div class="box"><span class="name">4+ or remote</span><span class="price">Included</span></div></label>
+          </div>
+        </div>
+
+        <div class="group">
+          <h3>Turnaround</h3>
+          <div class="cards c2">
+            <label class="opt slim"><input type="radio" name="speed" value="standard" checked><div class="box"><span class="name">Standard</span><span class="desc">Review link in 72 hours</span><span class="price">Included</span></div></label>
+            <label class="opt slim"><input type="radio" name="speed" value="rush"><div class="box"><span class="name">Rush</span><span class="desc">Review link in 24 hours</span><span class="price">+$100 /ep</span></div></label>
+          </div>
+        </div>
+      </section>
+
+      <!-- STEP 3 EXTRAS -->
+      <section class="stage" data-stage="2">
+        <h2>Add extras</h2>
+        <p class="sub muted">Optional. Priced per episode, so you can change them anytime.</p>
+        <div class="addons" id="addonList"></div>
+      </section>
+
+      <!-- STEP 4 DETAILS -->
+      <section class="stage" data-stage="3">
+        <h2>Your details & files</h2>
+        <p class="sub muted">So your producer has everything before the edit starts.</p>
+        <div class="grid2">
+          <div><label class="f" for="fname">First name</label><input type="text" id="fname" autocomplete="given-name" required></div>
+          <div><label class="f" for="lname">Last name</label><input type="text" id="lname" autocomplete="family-name" required></div>
+          <div><label class="f" for="email">Email</label><input type="email" id="email" autocomplete="email" required></div>
+          <div><label class="f" for="phone">Mobile <span class="opt-t">(we'll text you)</span></label><input type="tel" id="phone" autocomplete="tel" required></div>
+          <div><label class="f" for="show">Show name</label><input type="text" id="show" placeholder="The Morning Build"></div>
+          <div><label class="f" for="hosts">Host & guest names <span class="opt-t">(for titles)</span></label><input type="text" id="hosts" placeholder="Jordan Lee, guest: Sam Ortiz"></div>
+        </div>
+
+        <label class="f" for="files">File link <span class="opt-t">(Dropbox, Google Drive, Riverside, Frame.io)</span></label>
+        <input type="url" id="files" placeholder="https://www.dropbox.com/…">
+        <label class="tick"><input type="checkbox" id="later"> I'll share files after I book (we'll text you an upload link)</label>
+        <div class="note"><b>Heads up:</b><span>Please share the link only once <b>every camera and audio file</b> has finished uploading. Missing files are the #1 cause of delays.</span></div>
+
+        <div class="grid2">
+          <div><label class="f" for="ref">Reference video <span class="opt-t">(a show whose look you like)</span></label><input type="url" id="ref" placeholder="https://youtube.com/…"></div>
+          <div><label class="f" for="heard">How did you hear about us?</label>
+            <select id="heard"><option value="">Please select…</option><option>Instagram / Facebook ad</option><option>Instagram</option><option>YouTube</option><option>Google</option><option>Friend or referral</option><option>Podcast</option><option>Other</option></select></div>
+        </div>
+        <label class="f" for="notes">Notes for your editor <span class="opt-t">(optional)</span></label>
+        <textarea id="notes" placeholder="Cut the first 5 minutes of mic checks. Our intro music is in the folder."></textarea>
+
+        <label class="tick"><input type="checkbox" id="sms"> <span class="small">I agree to receive texts and calls about my order at this number. Message and data rates may apply. Reply STOP to opt out. </span></label>
+      </section>
+
+      <!-- STEP 5 REVIEW -->
+      <section class="stage" data-stage="4">
+        <h2>Review & pay</h2>
+        <p class="sub muted">Check everything, then head to secure checkout.</p>
+        <div class="rev" id="revList"></div>
+        <label class="tick"><input type="checkbox" id="terms"> <span class="small">I agree to the <a href="index.html#terms">Terms</a> and <a href="index.html#privacy">Privacy Policy</a>. My first edit is risk-free under the refund guarantee.</span></label>
+      </section>
+
+      <!-- DONE -->
+      <section class="stage done" data-stage="5">
+        <div class="big">🎙️</div>
+        <h2>You're booked. <span class="it">Check your phone.</span></h2>
+        <span class="ordno" id="ordNo">Order #PH-0000</span>
+        <p class="muted" style="margin-top:14px" id="doneMsg">A receipt is on its way to your inbox.</p>
+        <ol class="timeline">
+          <li class="now"><span class="n">1</span><span><b>Confirm by text</b><span class="muted">Your producer texts you back to confirm scope.</span></span></li>
+          <li><span class="n">2</span><span><b id="tlFiles">Files received</b><span class="muted" id="tlFilesSub">We check every camera and audio file before the clock starts.</span></span></li>
+          <li><span class="n">3</span><span><b>Edit in progress</b><span class="muted">Cut, color matched, audio polished, reviewed by our producer.</span></span></li>
+          <li><span class="n">4</span><span><b>Review link</b><span class="muted" id="tlEta">Within 72 hours. Leave timestamped notes in Dropbox Replay.</span></span></li>
+          <li><span class="n">5</span><span><b>Download & publish</b><span class="muted">4K video, audio-only version and any extras.</span></span></li>
+        </ol>
+        <div class="oto" id="oto">
+          <span class="tag">One-time offer</span>
+          <h3>Add 5 vertical clips for $150</h3>
+          <p class="muted">Captioned 9:16 clips from this episode for Reels, Shorts and TikTok. Normally $200. Only available on this screen.</p>
+          <div class="oto-row"><button class="btn" type="button" id="otoYes">Add 5 clips for $150 <span class="dot">→</span></button><button class="back" type="button" id="otoNo">No thanks</button></div>
+        </div>
+        <div class="note" id="rollNote" style="display:none"><span>⬆️</span><span><b>Recording weekly?</b> Upgrade to Weekly show within 7 days and what you paid today counts toward your first month.</span></div>
+        <div class="nav"><a href="index.html" class="btn">Back to PodHouse <span class="dot">→</span></a></div>
+        <p class="small" style="margin-top:14px"><span class="ph">Preview: no payment was taken and nothing was sent.</span></p>
+      </section>
+
+      <div class="nav" id="navRow">
+        <button class="back" id="backBtn" type="button" style="visibility:hidden">← Back</button>
+        <button class="btn" id="nextBtn" type="button"><span id="nextTxt">Continue</span> <span class="dot">→</span></button>
+      </div>
+    </div>
+
+    <aside class="summary" aria-live="polite">
+      <h3>Your order</h3>
+      <ul class="lines" id="lines"></ul>
+      <div class="total"><span><span id="totLabel">Due today</span><br><small id="totSub"></small></span><b id="total">$0</b></div>
+      <div class="coupon"><input type="text" id="code" placeholder="Promo code" aria-label="Promo code"><button type="button" id="applyCode">Apply</button></div>
+      <div class="cmsg" id="cmsg"></div>
+      <div class="eta"><span>First review link</span><b id="eta">72 hours</b></div>
+      <div class="guar"><span class="seal">✓</span><span><b>First edit risk-free</b>Pay nothing if you don't love it. We refund your first episode in full, just reply to the review link.</span></div>
+      <div class="trust"><span>🔒 Secure card payment</span><span>✓ Unlimited revisions on every edit</span><span>✓ You own your files and footage</span></div>
+    </aside>
+  </div>
+</main>
+
+<div class="mbar" id="mbar"><div><small id="mLabel">Due today</small><b id="mTotal">$0</b></div><button class="btn" type="button" id="mNext"><span id="mTxt">Continue</span> <span class="dot">→</span></button></div>
+
+<footer><div class="wrap"><span>PodHouse · A Huf Media company · <a href="mailto:hello@podhouse.media">hello@podhouse.media</a></span><span><a href="index.html">Back to site</a></span></div></footer>
+
+<script>
+/* ============ PRICES & CONFIG ============ */
+const PLANS = {
+  episode:   { name: "Per episode", price: 350, unit: "per episode", recurring: false },
+  weekly:    { name: "Weekly show",  price: 850,  unit: "per month", recurring: true, perMonth: 4 },
+  launch:    { name: "Show launch", price: 1500, unit: "one-time",   recurring: false, episodes: 2 }
+};
+const LENGTH = { "60": 0, "90": 75, "120": 150 };   // extra per episode
+const RUSH = 100;                                   // per episode
+const ADDONS = [
+  { id: "clip",   name: "Vertical clips",          desc: "Captioned 9:16 cuts for Reels, Shorts & TikTok", price: 50,  unit: "clip", max: 20 },
+  { id: "pack",   name: "Clip pack",               desc: "5 vertical clips from one episode",              price: 200, unit: "ep",   max: 10 },
+  { id: "thumb",  name: "Custom thumbnail",        desc: "Designed YouTube thumbnail, 2 options",          price: 40,  unit: "ep",   max: 10 },
+  { id: "caps",   name: "Captions + SRT",          desc: "Burned-in captions or an SRT file",              price: 40,  unit: "ep",   max: 10 },
+  { id: "lower",  name: "Lower thirds & graphics", desc: "Name titles, sponsor and topic cards",           price: 50,  unit: "ep",   max: 10 },
+  { id: "notes",  name: "Show notes",              desc: "Summary, timestamps and links",                  price: 50,  unit: "ep",   max: 10 },
+  { id: "pub",    name: "Publishing",              desc: "Upload to YouTube & Spotify with title and description", price: 40, unit: "ep", max: 10 }
+];
+const COUPONS = { FIRST99: { firstEpisode: 99, label: "First episode $99", plans: ["episode"] } }; // new clients only; enforce in Stripe
+const CONFIG = {
+  checkoutApi: "",   // your Cloudflare Worker URL, e.g. https://checkout.podhouse.media ; empty = simulated checkout
+  clipOfferLink: ""  // Stripe Payment Link for the one-time "5 clips for $150" offer
+};
+/* ========================================= */
+
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const money = n => "$" + n.toLocaleString("en-US", { maximumFractionDigits: 0 });
+const state = { step: 0, maxStep: 0, episodes: 1, addons: {}, coupon: null };
+
+// preselect plan from URL (?plan=weekly)
+const qs = new URLSearchParams(location.search);
+if (PLANS[qs.get("plan")]) $(`input[name=plan][value=${qs.get("plan")}]`).checked = true;
+if (qs.get("code") && COUPONS[qs.get("code").toUpperCase()]) state.coupon = qs.get("code").toUpperCase();
+
+// build add-on rows
+$("#addonList").innerHTML = ADDONS.map(a => `
+  <div class="arow" data-row="${a.id}"><div><b>${a.name}</b><span class="desc">${a.desc}</span></div>
+  <span class="p">${money(a.price)}<small> /${a.unit}</small></span>
+  <div class="qty" data-q="${a.id}"><button type="button" data-d="-1" aria-label="Remove ${a.name}">−</button><span>0</span><button type="button" data-d="1" aria-label="Add ${a.name}">+</button></div></div>`).join("");
+
+document.addEventListener("click", e => {
+  const b = e.target.closest(".qty button"); if (!b) return;
+  const key = b.parentElement.dataset.q, d = +b.dataset.d;
+  if (key === "episodes") state.episodes = Math.min(12, Math.max(1, state.episodes + d));
+  else { const a = ADDONS.find(x => x.id === key); state.addons[key] = Math.min(a.max, Math.max(0, (state.addons[key] || 0) + d)); }
+  render();
+});
+document.addEventListener("change", render);
+
+const val = n => ($(`input[name=${n}]:checked`) || {}).value;
+
+function calc() {
+  const plan = PLANS[val("plan")];
+  const eps = val("plan") === "episode" ? state.episodes : (plan.episodes || 1);
+  const lines = [];
+  let sub = 0;
+  if (val("plan") === "episode") {
+    lines.push([`${plan.name} × ${eps}`, plan.price * eps]); sub += plan.price * eps;
+    const free = Math.floor(eps / 4);
+    if (free) { lines.push([`Buy 3, get 1 free × ${free}`, -plan.price * free]); sub -= plan.price * free; }
+  } else { lines.push([plan.name + (plan.recurring ? " (first month)" : ""), plan.price]); sub += plan.price; }
+  if (val("plan") === "weekly") {
+    if (val("term") === "monthly") { lines.push(["Show setup (one-time)", 250]); sub += 250; }
+    else lines.push(["Bonuses: setup, thumbnail template, 4 clips", 0]);
+  }
+  const lenX = LENGTH[val("length")];
+  // monthly plans: extras for length and rush are charged on the first episode now, later ones billed as used
+  if (lenX) { lines.push([`Extra length × ${eps}`, lenX * eps]); sub += lenX * eps; }
+  if (val("speed") === "rush") { lines.push([`Rush 24h × ${eps}`, RUSH * eps]); sub += RUSH * eps; }
+  ADDONS.forEach(a => { const q = state.addons[a.id] || 0; if (q) { lines.push([`${a.name} × ${q}`, a.price * q]); sub += a.price * q; } });
+  let disc = 0;
+  const cp = state.coupon && COUPONS[state.coupon];
+  if (cp && cp.plans.includes(val("plan")) && eps === 1) disc = plan.price - cp.firstEpisode;
+  return { plan, eps, lines, sub, disc, total: sub - disc };
+}
+
+function render() {
+  const c = calc(), planKey = val("plan");
+  $("#lines").innerHTML = c.lines.map(([k, v]) => `<li${v < 0 ? ' class="disc"' : ''}><span>${k}</span><span>${v < 0 ? "−" + money(-v) : v === 0 ? "Free" : money(v)}</span></li>`).join("")
+    + (c.disc ? `<li class="disc"><span>${state.coupon} · ${COUPONS[state.coupon].label}</span><span>−${money(c.disc)}</span></li>` : "");
+  $("#total").textContent = $("#mTotal").textContent = money(c.total);
+  $("#totSub").textContent = c.plan.recurring ? `Then ${money(c.plan.price)}/mo for up to ${c.plan.perMonth} episodes · cancel anytime` : "One payment · no subscription";
+  $("#eta").textContent = val("speed") === "rush" ? "24 hours" : "72 hours";
+  // step 2 tweaks per plan
+  $("#qtyGroup").style.display = planKey === "episode" ? "" : "none";
+  $("#lenHelp").textContent = c.plan.recurring ? "Every plan covers up to 60 min. Charged for your first episode now; later episodes are billed as they come in." : planKey === "launch" ? "Charged per episode (2 episodes in the launch)." : "Charged per episode.";
+  $$(".arow[data-row]").forEach(r => { const q = state.addons[r.dataset.row] || 0; r.classList.toggle("active", q > 0); r.querySelector(".qty span").textContent = q; });
+  $('.qty[data-q="episodes"] span').textContent = state.episodes;
+  const cOk = state.coupon && c.disc > 0;
+  $("#cmsg").textContent = cOk ? `✓ ${COUPONS[state.coupon].label} applied` : state.coupon ? "FIRST99 works on a single-episode booking." : $("#cmsg").dataset.err || "";
+  $("#cmsg").className = "cmsg" + (cOk ? " ok" : "");
+  $("#commitGroup").style.display = planKey === "weekly" ? "" : "none";
+  if (state.coupon) $("#code").value = state.coupon;
+  // steps
+  $$(".stage").forEach(s => s.classList.toggle("on", +s.dataset.stage === state.step));
+  $$(".step-pill").forEach((p, i) => { p.classList.toggle("on", i === state.step); p.classList.toggle("done", i < state.maxStep && i !== state.step); p.disabled = i > state.maxStep; });
+  const last = state.step === 4, done = state.step === 5;
+  const label = last ? `Pay ${money(c.total)}` : "Continue";
+  $("#nextTxt").textContent = $("#mTxt").textContent = label;
+  $("#backBtn").style.visibility = state.step > 0 && !done ? "visible" : "hidden";
+  $("#navRow").style.display = done ? "none" : "";
+  $("#mbar").style.display = done ? "none" : "";
+  if (state.step === 4) buildReview(c);
+}
+
+function buildReview(c) {
+  const files = $("#later").checked ? "Sharing after booking" : ($("#files").value || "—");
+  const ex = ADDONS.filter(a => state.addons[a.id]).map(a => `${a.name} × ${state.addons[a.id]}`).join(", ") || "None";
+  const rows = [
+    ["Plan", c.plan.name + (val("plan") === "episode" ? ` × ${state.episodes}` : ""), 0],
+    ["Episode", `${$(`input[name=length]:checked`).closest(".opt").querySelector(".name").textContent} · ${val("cams")} · ${val("speed") === "rush" ? "Rush 24h" : "Standard 72h"}`, 1],
+    ["Extras", ex, 2],
+    ["Contact", `${$("#fname").value} ${$("#lname").value} · ${$("#email").value} · ${$("#phone").value}`, 3],
+    ["Show", $("#show").value || "—", 3],
+    ["Files", files, 3]
+  ];
+  $("#revList").innerHTML = rows.map(([k, v, s]) => `<div><span class="k">${k}</span><span>${v.replace(/</g, "&lt;")}</span><button type="button" data-edit="${s}">Edit</button></div>`).join("");
+}
+$("#revList").addEventListener("click", e => { const b = e.target.closest("[data-edit]"); if (b) go(+b.dataset.edit); });
+
+function validate(step) {
+  if (step !== 3 && step !== 4) return true;
+  let ok = true, first = null;
+  const mark = (el, bad) => { el.classList.toggle("err", bad); if (bad) { ok = false; first = first || el; } };
+  if (step === 3) {
+    ["fname", "lname", "phone"].forEach(id => mark($("#" + id), !$("#" + id).value.trim()));
+    mark($("#email"), !/^\S+@\S+\.\S+$/.test($("#email").value));
+    mark($("#files"), !$("#later").checked && !/^https?:\/\/\S+/.test($("#files").value));
+    if (!$("#sms").checked) { ok = false; $("#sms").closest(".tick").style.color = "var(--rust)"; first = first || $("#sms"); }
+  }
+  if (step === 4 && !$("#terms").checked) { ok = false; $("#terms").closest(".tick").style.color = "var(--rust)"; first = $("#terms"); }
+  if (first) first.focus();
+  return ok;
+}
+["fname","lname","email","phone","files"].forEach(id => $("#" + id).addEventListener("input", e => e.target.classList.remove("err")));
+["sms","terms"].forEach(id => $("#" + id).addEventListener("change", e => e.target.closest(".tick").style.color = ""));
+$("#later").addEventListener("change", e => { $("#files").disabled = e.target.checked; $("#files").classList.remove("err"); });
+
+function go(n) { state.step = n; state.maxStep = Math.max(state.maxStep, n); render(); window.scrollTo({ top: $("#steps").offsetTop - 12, behavior: "smooth" }); }
+async function next() {
+  if (!validate(state.step)) return;
+  if (state.step < 4) return go(state.step + 1);
+  // checkout
+  const c = calc();
+  const order = {
+    plan: val("plan"), episodes: c.eps, length: val("length"), cameras: val("cams"), speed: val("speed"),
+    addons: state.addons, coupon: state.coupon, subtotal: c.sub, discount: c.disc, total: c.total,
+    first_name: $("#fname").value, last_name: $("#lname").value, email: $("#email").value, phone: $("#phone").value,
+    show: $("#show").value, hosts: $("#hosts").value, file_link: $("#later").checked ? "" : $("#files").value,
+    files_later: $("#later").checked, reference: $("#ref").value, heard: $("#heard").value, notes: $("#notes").value,
+    sms_consent: true, utm: Object.fromEntries([...qs].filter(([k]) => k.startsWith("utm_") || k === "fbclid"))
+  };
+  if (!CONFIG.checkoutApi && /podhouse\.media$/.test(location.hostname)) {   // live site without checkout connected: never fake a payment
+    alert("Online checkout is being set up. Please book a quick call or email hello@podhouse.media and we'll get you booked today."); return;
+  }
+  const btns = [$("#nextBtn"), $("#mNext")]; btns.forEach(b => b.disabled = true); $("#nextTxt").textContent = $("#mTxt").textContent = "Processing…";
+  try {
+    order.term = order.plan === "weekly" ? val("term") : "";
+    if (window.fbq) fbq("track", "InitiateCheckout", { value: c.total, currency: "USD" });
+    if (CONFIG.checkoutApi) {
+      const r = await fetch(CONFIG.checkoutApi.replace(/\/$/, "") + "/checkout", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(order) });
+      const j = await r.json();
+      if (!r.ok || !j.url) throw new Error(j.error || r.status);
+      location.href = j.url; return;
+    }
+  } catch (err) { btns.forEach(b => b.disabled = false); alert(String(err.message).length > 3 && isNaN(err.message) ? err.message : "We couldn't start checkout. Please try again or email hello@podhouse.media."); render(); return; }
+  await new Promise(r => setTimeout(r, 700));
+  btns.forEach(b => b.disabled = false);
+  $("#ordNo").textContent = "Order #PH-" + Math.floor(1000 + Math.random() * 9000);
+  $("#doneMsg").textContent = `A receipt for ${money(c.total)} is on its way to ${order.email}.`;
+  $("#tlEta").textContent = `Within ${val("speed") === "rush" ? 24 : 72} hours of receiving all files. Leave timestamped notes in Dropbox Replay.`;
+  if (order.files_later) { $("#tlFiles").textContent = "Share your files"; $("#tlFilesSub").textContent = "We'll text you an upload link. The clock starts once every file is in."; }
+  $("#oto").style.display = (state.addons.pack || 0) ? "none" : "";
+  $("#rollNote").style.display = val("plan") === "episode" ? "" : "none";
+  go(5);
+}
+$("#otoYes").addEventListener("click", () => { $("#oto").innerHTML = '<span class="tag">Added</span><h3>5 clips added for $150</h3><p class="muted">They\'ll arrive with your episode. <span class="ph">Preview: no charge was made.</span></p>'; if (window.fbq) fbq("track", "Purchase", { value: 150, currency: "USD" }); });
+$("#otoNo").addEventListener("click", () => { $("#oto").style.display = "none"; });
+$("#nextBtn").addEventListener("click", next); $("#mNext").addEventListener("click", next);
+$("#backBtn").addEventListener("click", () => go(state.step - 1));
+$$(".step-pill").forEach(p => p.addEventListener("click", () => { const n = +p.dataset.go; if (n <= state.maxStep && (n < state.step || validate(state.step))) go(n); }));
+$("#applyCode").addEventListener("click", () => {
+  const code = $("#code").value.trim().toUpperCase();
+  if (!code) { state.coupon = null; $("#cmsg").dataset.err = ""; }
+  else if (COUPONS[code]) { state.coupon = code; $("#cmsg").dataset.err = ""; }
+  else { state.coupon = null; $("#cmsg").dataset.err = "That code isn't valid."; }
+  render();
+});
+$("#code").addEventListener("keydown", e => { if (e.key === "Enter") $("#applyCode").click(); });
+if (qs.get("paid")) {   // Stripe success_url: book.html?paid=1
+  $("#ordNo").textContent = "Payment received";
+  $("#doneMsg").textContent = "Your Stripe receipt is on its way to your inbox. Your producer will text you shortly.";
+  $("#rollNote").style.display = "";
+  go(5);
+}
+$("#otoYes").addEventListener("click", e => { if (CONFIG.clipOfferLink) { e.stopImmediatePropagation(); location.href = CONFIG.clipOfferLink; } }, true);
+render();
+</script>
+</body>
+</html>

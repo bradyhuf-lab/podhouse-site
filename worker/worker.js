@@ -1,0 +1,224 @@
+// PodHouse checkout worker (Cloudflare Workers, free plan).
+//
+//   POST /checkout  <- booking page sends the order; we re-price it here (never trust the browser),
+//                      create a Stripe Checkout Session for the exact total and return its URL.
+//   POST /webhook   <- Stripe calls this after payment; we add a row to your Notion "Bookings" database.
+//
+// Secrets (set with `npx wrangler secret put NAME`):
+//   STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET, NOTION_TOKEN, NOTION_DB_ID
+// Plain vars (wrangler.toml): SITE_URL, ALLOWED_ORIGIN
+//
+// Keep these prices identical to the PRICES block in book.html.
+
+const PLANS = {
+  episode: { name: "Per episode", price: 350 },
+  weekly:  { name: "Weekly show", price: 850, recurring: true },
+  launch:  { name: "Show launch", price: 1500, episodes: 2 },
+};
+const LENGTH = { "60": 0, "90": 75, "120": 150 };   // extra per episode
+const RUSH = 100;                                   // per episode
+const SETUP_FEE = 250;                              // Weekly show, month to month only
+const ADDONS = {
+  clip:  { name: "Vertical clips", price: 50, max: 20 },
+  pack:  { name: "Clip pack (5 clips)", price: 200, max: 10 },
+  thumb: { name: "Custom thumbnail", price: 40, max: 10 },
+  caps:  { name: "Captions + SRT", price: 40, max: 10 },
+  lower: { name: "Lower thirds & graphics", price: 50, max: 10 },
+  notes: { name: "Show notes", price: 50, max: 10 },
+  pub:   { name: "Publishing to YouTube & Spotify", price: 40, max: 10 },
+};
+const FIRST99 = 99;                                 // first episode price for new clients
+
+export default {
+  async fetch(req, env) {
+    const url = new URL(req.url);
+    const cors = {
+      "Access-Control-Allow-Origin": env.ALLOWED_ORIGIN || "*",
+      "Access-Control-Allow-Methods": "POST, OPTIONS",
+      "Access-Control-Allow-Headers": "Content-Type",
+    };
+    if (req.method === "OPTIONS") return new Response(null, { headers: cors });
+    try {
+      if (req.method === "POST" && url.pathname === "/checkout") return json(await checkout(await req.json(), env), 200, cors);
+      if (req.method === "POST" && url.pathname === "/webhook") return await webhook(req, env);
+      return new Response("Not found", { status: 404 });
+    } catch (e) {
+      return json({ error: e.expose ? e.message : "Checkout failed. Please email hello@podhouse.media." }, e.expose ? 400 : 500, cors);
+    }
+  },
+};
+
+// ---------- checkout ----------
+async function checkout(o, env) {
+  const plan = PLANS[o.plan];
+  if (!plan) throw userErr("Please pick a plan.");
+  if (!/^\S+@\S+\.\S+$/.test(o.email || "")) throw userErr("Please enter a valid email.");
+  const eps = o.plan === "episode" ? clamp(int(o.episodes), 1, 12) : (plan.episodes || 1);
+  const lenX = LENGTH[String(o.length)] ?? 0;
+  const rush = o.speed === "rush";
+  const items = [];                     // { name, cents, qty, recurring }
+  const add = (name, dollars, qty = 1, recurring = false) => qty > 0 && items.push({ name, cents: Math.round(dollars * 100), qty, recurring });
+
+  const code = String(o.coupon || "").toUpperCase();
+  let codeUsed = "";
+  if (o.plan === "episode") {
+    const free = Math.floor(eps / 4);
+    if (code === "FIRST99" && eps === 1) {
+      if (await isReturningCustomer(o.email, env)) throw userErr("FIRST99 is for new clients only.");
+      add("First episode edit (FIRST99)", FIRST99); codeUsed = "FIRST99";
+    } else {
+      add(free ? `Episode edit (buy 3, get 1 free: ${free} free)` : "Episode edit", plan.price, eps - free);
+    }
+  } else if (o.plan === "weekly") {
+    add("Weekly show (up to 4 episodes a month)", plan.price, 1, true);
+    if (o.term === "monthly") add("Show setup (one-time)", SETUP_FEE);
+  } else {
+    add("Show launch (2 episodes, intro, trailer, upload)", plan.price);
+  }
+  if (lenX) add(`Extra length (${o.length === "120" ? "90–120" : "60–90"} min)`, lenX, eps);
+  if (rush) add("Rush 24-hour turnaround", RUSH, eps);
+  for (const [id, q] of Object.entries(o.addons || {})) {
+    const a = ADDONS[id]; if (a) add(a.name, a.price, clamp(int(q), 0, a.max));
+  }
+
+  const orderId = "PH-" + Date.now().toString(36).toUpperCase();
+  const extras = Object.entries(o.addons || {}).filter(([id, q]) => ADDONS[id] && int(q) > 0).map(([id, q]) => `${ADDONS[id].name} x${int(q)}`).join(", ");
+  const meta = {
+    order_id: orderId, plan: o.plan, term: o.term || "", episodes: String(eps), raw_length: String(o.length || "60"),
+    cameras: o.cameras || "", turnaround: rush ? "Rush 24h" : "Standard 72h", extras: extras || "None", promo: codeUsed,
+    name: `${o.first_name || ""} ${o.last_name || ""}`.trim(), phone: o.phone || "", show: o.show || "", hosts: o.hosts || "",
+    file_link: o.files_later ? "" : (o.file_link || ""), files_later: o.files_later ? "yes" : "no",
+    reference: o.reference || "", heard: o.heard || "", notes: o.notes || "", sms_consent: o.sms_consent ? "yes" : "no",
+    utm: Object.entries(o.utm || {}).map(([k, v]) => `${k}=${v}`).join("&"),
+  };
+
+  const p = new URLSearchParams();
+  const recurring = items.some(i => i.recurring);
+  p.set("mode", recurring ? "subscription" : "payment");
+  p.set("success_url", `${env.SITE_URL}/book.html?paid=1&session_id={CHECKOUT_SESSION_ID}`);
+  p.set("cancel_url", `${env.SITE_URL}/book.html`);
+  p.set("customer_email", o.email);
+  p.set("client_reference_id", orderId);
+  p.set("billing_address_collection", "auto");
+  if (!recurring) p.set("invoice_creation[enabled]", "true");   // gives the client an invoice + receipt
+  items.forEach((it, i) => {
+    p.set(`line_items[${i}][quantity]`, String(it.qty));
+    p.set(`line_items[${i}][price_data][currency]`, "usd");
+    p.set(`line_items[${i}][price_data][unit_amount]`, String(it.cents));
+    p.set(`line_items[${i}][price_data][product_data][name]`, it.name);
+    if (it.recurring) p.set(`line_items[${i}][price_data][recurring][interval]`, "month");
+  });
+  for (const [k, v] of Object.entries(meta)) {
+    p.set(`metadata[${k}]`, String(v).slice(0, 500));
+    if (recurring) p.set(`subscription_data[metadata][${k}]`, String(v).slice(0, 500));
+  }
+  const s = await stripe("POST", "/v1/checkout/sessions", env, p);
+  return { url: s.url, order_id: orderId };
+}
+
+async function isReturningCustomer(email, env) {
+  const q = new URLSearchParams({ query: `email:'${email.replace(/'/g, "")}'` });
+  const r = await stripe("GET", `/v1/customers/search?${q}`, env);
+  return (r.data || []).length > 0;
+}
+
+// ---------- webhook -> Notion ----------
+async function webhook(req, env) {
+  const body = await req.text();
+  if (!(await verifyStripe(body, req.headers.get("Stripe-Signature") || "", env.STRIPE_WEBHOOK_SECRET))) {
+    return new Response("Bad signature", { status: 400 });
+  }
+  const evt = JSON.parse(body);
+  const ok = ["checkout.session.completed", "checkout.session.async_payment_succeeded"];
+  if (!ok.includes(evt.type)) return new Response("ignored");
+  const s = evt.data.object;
+  // ACH: "completed" arrives first with payment_status "unpaid"; log it as pending, the second event marks it paid.
+  const paid = s.payment_status === "paid" || s.payment_status === "no_payment_required";
+  const m = s.metadata || {};
+  const existing = await findBooking(m.order_id, env);
+  const props = notionProps(s, m, paid);
+  if (existing) await notion("PATCH", `/v1/pages/${existing}`, env, { properties: props });
+  else await notion("POST", "/v1/pages", env, { parent: { database_id: env.NOTION_DB_ID }, properties: props });
+  return new Response("ok");
+}
+
+function notionProps(s, m, paid) {
+  const text = v => ({ rich_text: v ? [{ text: { content: String(v).slice(0, 2000) } }] : [] });
+  const sel = v => (v ? { select: { name: String(v).slice(0, 100) } } : { select: null });
+  const url = v => ({ url: /^https?:\/\//.test(v || "") ? v : null });
+  const planName = { episode: "Per episode", weekly: "Weekly show", launch: "Show launch" }[m.plan] || m.plan;
+  return {
+    "Name": { title: [{ text: { content: `${m.show || m.name || "New booking"} · ${m.order_id}` } }] },
+    "Order ID": text(m.order_id),
+    "Client": text(m.name),
+    "Email": { email: s.customer_details?.email || s.customer_email || null },
+    "Phone": { phone_number: m.phone || null },
+    "Plan": sel(planName + (m.term ? ` (${m.term === "monthly" ? "month to month" : "3-month"})` : "")),
+    "Episodes": { number: Number(m.episodes) || 1 },
+    "Raw length": sel(m.raw_length === "120" ? "90–120 min" : m.raw_length === "90" ? "60–90 min" : "Up to 60 min"),
+    "Cameras": sel(m.cameras),
+    "Turnaround": sel(m.turnaround),
+    "Extras": text(m.extras),
+    "Promo": text(m.promo),
+    "Total": { number: (s.amount_total || 0) / 100 },
+    "Payment": sel(paid ? "Paid" : "ACH pending"),
+    "Status": sel("Booked"),
+    "File link": url(m.file_link),
+    "Files later": { checkbox: m.files_later === "yes" },
+    "Hosts & guests": text(m.hosts),
+    "Reference": url(m.reference),
+    "Heard about us": sel(m.heard),
+    "Notes": text(m.notes),
+    "SMS consent": { checkbox: m.sms_consent === "yes" },
+    "UTM": text(m.utm),
+    "Stripe": url(`https://dashboard.stripe.com/payments/${s.payment_intent || ""}`),
+    "Booked at": { date: { start: new Date((s.created || Date.now() / 1000) * 1000).toISOString() } },
+  };
+}
+
+async function findBooking(orderId, env) {
+  if (!orderId) return null;
+  const r = await notion("POST", `/v1/databases/${env.NOTION_DB_ID}/query`, env, {
+    filter: { property: "Order ID", rich_text: { equals: orderId } }, page_size: 1,
+  });
+  return r.results?.[0]?.id || null;
+}
+
+// ---------- helpers ----------
+async function stripe(method, path, env, params) {
+  const r = await fetch("https://api.stripe.com" + path, {
+    method,
+    headers: { Authorization: `Bearer ${env.STRIPE_SECRET_KEY}`, "Content-Type": "application/x-www-form-urlencoded" },
+    body: method === "GET" ? undefined : params.toString(),
+  });
+  const j = await r.json();
+  if (!r.ok) throw new Error(`Stripe: ${j.error?.message || r.status}`);
+  return j;
+}
+
+async function notion(method, path, env, body) {
+  const r = await fetch("https://api.notion.com" + path, {
+    method,
+    headers: { Authorization: `Bearer ${env.NOTION_TOKEN}`, "Notion-Version": "2022-06-28", "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  const j = await r.json();
+  if (!r.ok) throw new Error(`Notion: ${j.message || r.status}`);
+  return j;
+}
+
+async function verifyStripe(payload, header, secret) {
+  const parts = Object.fromEntries(header.split(",").map(kv => kv.split("=")));
+  const t = parts.t, sig = parts.v1;
+  if (!t || !sig || !secret) return false;
+  if (Math.abs(Date.now() / 1000 - Number(t)) > 300) return false;   // 5-minute tolerance
+  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const mac = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(`${t}.${payload}`));
+  const hex = [...new Uint8Array(mac)].map(b => b.toString(16).padStart(2, "0")).join("");
+  return timingSafeEqual(hex, sig);
+}
+function timingSafeEqual(a, b) { if (a.length !== b.length) return false; let x = 0; for (let i = 0; i < a.length; i++) x |= a.charCodeAt(i) ^ b.charCodeAt(i); return x === 0; }
+function userErr(msg) { const e = new Error(msg); e.expose = true; return e; }
+function int(v) { return Math.trunc(Number(v) || 0); }
+function clamp(v, lo, hi) { return Math.min(hi, Math.max(lo, v)); }
+function json(obj, status, headers) { return new Response(JSON.stringify(obj), { status, headers: { ...headers, "Content-Type": "application/json" } }); }

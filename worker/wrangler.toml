@@ -1,0 +1,13 @@
+name = "podhouse-checkout"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+SITE_URL = "https://podhouse.media"
+ALLOWED_ORIGIN = "https://podhouse.media"
+
+# Secrets (not in this file). Set each with:  npx wrangler secret put NAME
+#   STRIPE_SECRET_KEY      Stripe > Developers > API keys (use a restricted key if you like)
+#   STRIPE_WEBHOOK_SECRET  Stripe > Developers > Webhooks > your endpoint > Signing secret
+#   NOTION_TOKEN           notion.so/my-integrations > New integration > Internal secret
+#   NOTION_DB_ID           the 32-character ID in your Bookings database link
