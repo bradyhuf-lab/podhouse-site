@@ -421,25 +421,25 @@ if(navigator.globalPrivacyControl){window.fbq=function(){};}else{!function(f,b,e
   <div class="wrap">
     <div class="head">
       <h2>Real episodes, <span class="it">edited by us</span></h2>
-      <p class="muted">Real shows we've cut. Hit play for a quick preview, or watch the full episode right here.</p>
+      <p class="muted">Real shows we've cut. Hit play for a quick preview, or watch a full episode right here.</p>
     </div>
     <!-- On podhouse.media, swap these links for YouTube or Vimeo embeds (unlisted is fine). -->
     <div class="eps">
-      <div class="ep big" data-full="https://www.dropbox.com/scl/fi/cslg082kusaxyqklwv4qp/260915_Steadpoint-Episode_12_V1.mp4?rlkey=bgjqfw3cqr2owm1vgljc8xplp&amp;raw=1" data-preview="previews/steadpoint-12.mp4">
-        <span class="ep-screen"><video playsinline preload="metadata"></video><span class="ep-play">▶</span><span class="ep-title">Steadpoint<span class="it">Episode 12</span></span><span class="ep-tag">Multi-cam · edited by PodHouse</span></span>
-        <span class="meta"><b>Steadpoint · Episode 12</b><button type="button" class="full-btn" data-title="Steadpoint · Episode 12">Watch full episode <span aria-hidden="true">⤢</span></button></span></div>
-      <div class="ep" data-full="https://www.dropbox.com/scl/fi/fa4zw9emhvvxubb01kqo4/241211_Podcast_16x9_V1.mp4?rlkey=mna0yw4uzobtbuuusfoho0jy1&amp;raw=1" data-preview="previews/overflow.mp4">
+      <div class="ep big" data-full="https://www.dropbox.com/scl/fi/fa4zw9emhvvxubb01kqo4/241211_Podcast_16x9_V1.mp4?rlkey=mna0yw4uzobtbuuusfoho0jy1&amp;raw=1" data-preview="previews/overflow.mp4">
         <span class="ep-screen"><video playsinline preload="metadata"></video><span class="ep-play">▶</span><span class="ep-title">Overflow Podcast<span class="it">Episode</span></span><span class="ep-tag">Multi-cam · edited by PodHouse</span></span>
         <span class="meta"><b>Overflow Podcast</b><button type="button" class="full-btn" data-title="Overflow Podcast">Watch full episode <span aria-hidden="true">⤢</span></button></span></div>
-      <div class="ep" data-full="https://www.dropbox.com/scl/fi/0982ijffarifsq8eko8hh/251015_ChipChat_E5_V4.mp4?rlkey=7p9hkquseqjkfbgi1uy5aago5&amp;raw=1" data-preview="previews/chipchat-5.mp4">
+      <div class="ep" data-preview="previews/steadpoint-12.mp4">
+        <span class="ep-screen"><video playsinline preload="metadata"></video><span class="ep-play">▶</span><span class="ep-title">Steadpoint<span class="it">Episode 12</span></span><span class="ep-tag">Multi-cam · edited by PodHouse</span></span>
+        <span class="meta"><b>Steadpoint · Episode 12</b></span></div>
+      <div class="ep" data-preview="previews/chipchat-5.mp4">
         <span class="ep-screen"><video playsinline preload="metadata"></video><span class="ep-play">▶</span><span class="ep-title">Chip Chat<span class="it">Episode 5</span></span><span class="ep-tag">Multi-cam · edited by PodHouse</span></span>
-        <span class="meta"><b>Chip Chat · Episode 5</b><button type="button" class="full-btn" data-title="Chip Chat · Episode 5">Watch full episode <span aria-hidden="true">⤢</span></button></span></div>
-      <div class="ep" data-full="https://www.dropbox.com/scl/fi/wfhpspkhxunweeijqetju/Casey-Lau.mp4?rlkey=nj76w7a6ppc3c6n5k7ct5e2vp&amp;raw=1" data-preview="previews/casey-lau.mp4">
+        <span class="meta"><b>Chip Chat · Episode 5</b></span></div>
+      <div class="ep" data-preview="previews/casey-lau.mp4">
         <span class="ep-screen"><video playsinline preload="metadata"></video><span class="ep-play">▶</span><span class="ep-title">Casey Lau<span class="it">Interview</span></span><span class="ep-tag">Multi-cam · edited by PodHouse</span></span>
-        <span class="meta"><b>Casey Lau · Interview</b><button type="button" class="full-btn" data-title="Casey Lau · Interview">Watch full episode <span aria-hidden="true">⤢</span></button></span></div>
-      <div class="ep" data-full="https://www.dropbox.com/scl/fi/zfgn1x7vp3yxyd5vxclu6/260121_Steadpoint_Epi5_V2.mp4?rlkey=bzyiawxp770xa02921d2270jl&amp;raw=1" data-preview="previews/steadpoint-5.mp4">
+        <span class="meta"><b>Casey Lau · Interview</b></span></div>
+      <div class="ep" data-preview="previews/steadpoint-5.mp4">
         <span class="ep-screen"><video playsinline preload="metadata"></video><span class="ep-play">▶</span><span class="ep-title">Steadpoint<span class="it">Episode 5</span></span><span class="ep-tag">Multi-cam · edited by PodHouse</span></span>
-        <span class="meta"><b>Steadpoint · Episode 5</b><button type="button" class="full-btn" data-title="Steadpoint · Episode 5">Watch full episode <span aria-hidden="true">⤢</span></button></span></div>
+        <span class="meta"><b>Steadpoint · Episode 5</b></span></div>
     </div>
     <!-- Video testimonials: hidden until reviews are in. Remove style="display:none" to show. -->
     <div class="voices" style="display:none">
@@ -793,9 +793,8 @@ player.addEventListener("close", closeFull);
 
 document.querySelectorAll(".ep").forEach(card => {
   const v = card.querySelector("video"), clip = card.dataset.preview, btn = card.querySelector(".full-btn");
-  const full = () => openFull(card.dataset.full, btn.dataset.title);
-  btn.addEventListener("click", full);
-  if (!clip) { v.remove(); card.querySelector(".ep-screen").addEventListener("click", full); return; }
+  if (btn) btn.addEventListener("click", () => openFull(card.dataset.full, btn.dataset.title));
+  if (!clip) { v.remove(); return; }
   v.poster = clip.replace(".mp4", ".jpg"); v.preload = "none"; v.src = clip;
   card.classList.add("ready");
   card.querySelector(".ep-screen").addEventListener("click", () => {
