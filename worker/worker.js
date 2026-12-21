@@ -103,7 +103,7 @@ async function checkout(o, env) {
   const recurring = items.some(i => i.recurring);
   p.set("mode", recurring ? "subscription" : "payment");
   const totalDollars = items.reduce((t, i) => t + i.cents * i.qty, 0) / 100;
-  p.set("success_url", `${env.SITE_URL}/book.html?paid=1&v=${totalDollars}&session_id={CHECKOUT_SESSION_ID}`);
+  p.set("success_url", `${env.SITE_URL}/book.html?paid=1&v=${totalDollars}&p=${encodeURIComponent(o.plan)}&s=${int(o.addons?.social) > 0 ? 1 : 0}&session_id={CHECKOUT_SESSION_ID}`);
   p.set("cancel_url", `${env.SITE_URL}/book.html`);
   p.set("customer_email", o.email);
   p.set("client_reference_id", orderId);
@@ -186,7 +186,7 @@ function notionProps(s, m, paid) {
     "Notes": text(m.notes),
     "SMS consent": { checkbox: m.sms_consent === "yes" },
     "UTM": text(m.utm),
-    "Stripe": url(`https://dashboard.stripe.com/payments/${s.payment_intent || ""}`),
+    "Stripe": url(s.subscription ? `https://dashboard.stripe.com/subscriptions/${s.subscription}` : s.payment_intent ? `https://dashboard.stripe.com/payments/${s.payment_intent}` : `https://dashboard.stripe.com/checkout/sessions/${s.id}`),
     "Booked at": { date: { start: new Date((s.created || Date.now() / 1000) * 1000).toISOString() } },
   };
 }

@@ -365,7 +365,7 @@ if(navigator.globalPrivacyControl){window.fbq=function(){};}else{!function(f,b,e
         </div>
         <div class="note" id="rollNote" style="display:none"><span>⬆️</span><span><b>Recording weekly?</b> Upgrade to Weekly show within 7 days and what you paid today counts toward your first month.</span></div>
         <div class="nav"><a href="index.html" class="btn">Back to PodHouse <span class="dot">→</span></a></div>
-        <p class="small" style="margin-top:14px"><span class="ph">Preview: no payment was taken and nothing was sent.</span></p>
+        <p class="small" id="simNote" style="margin-top:14px"><span class="ph">Preview: no payment was taken and nothing was sent.</span></p>
       </section>
 
       <div class="nav" id="navRow">
@@ -590,6 +590,7 @@ async function next() {
   if (order.files_later) { $("#tlFiles").textContent = "Share your files"; $("#tlFilesSub").textContent = "We'll email you an upload link. The clock starts once every file is in."; }
   $("#oto").style.display = (state.addons.social || 0) ? "none" : "";   // already bought the clips bundle: skip the clip offer
   $("#rollNote").style.display = val("plan") === "episode" ? "" : "none";
+  if (val("plan") === "launch") $("#oto").style.display = "none";   // Show launch already includes 5 clips
   go(5);
 }
 $("#otoYes").addEventListener("click", () => { $("#oto").innerHTML = '<span class="tag">Added</span><h3>5 clips added for $150</h3><p class="muted">They\'ll arrive with your episode. <span class="ph">Preview: no charge was made.</span></p>'; if (window.fbq) fbq("track", "Purchase", { value: 150, currency: "USD" }); });
@@ -609,7 +610,10 @@ if (qs.get("paid")) {   // Stripe success_url: book.html?paid=1&v=<total>
   if (window.fbq) fbq("track", "Purchase", { value: Number(qs.get("v")) || 0, currency: "USD" });
   $("#ordNo").textContent = "Payment received";
   $("#doneMsg").textContent = "Your Stripe receipt is on its way to your inbox. Your producer will email you shortly to confirm the details.";
-  $("#rollNote").style.display = "";
+  const paidPlan = qs.get("p") || "";              // worker adds the plan and whether the clips bundle was bought
+  $("#rollNote").style.display = paidPlan === "episode" ? "" : "none";
+  $("#oto").style.display = qs.get("s") === "1" || paidPlan === "launch" ? "none" : "";
+  $("#simNote").style.display = "none";
   go(5);
 }
 $("#otoYes").addEventListener("click", e => { if (CONFIG.clipOfferLink) { e.stopImmediatePropagation(); location.href = CONFIG.clipOfferLink; } }, true);
