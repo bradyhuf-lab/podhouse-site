@@ -195,7 +195,7 @@
 </head>
 <body>
 
-<div class="promo" id="promo">New here? <b>Your first episode is $99</b> with code <b>FIRST99</b>. Risk-free: pay nothing if you don't love it.</div>
+<div class="promo" id="promo" data-launch>Launch offer: <b>your first episode is $99</b> with code <b>FIRST99</b>, risk-free. Ends in <b data-launch-left>7 days</b>.</div>
 
 <header class="top">
   <div class="wrap">
@@ -329,7 +329,7 @@
         <h2>Review & pay</h2>
         <p class="sub muted">Check everything, then head to secure checkout.</p>
         <div class="rev" id="revList"></div>
-        <label class="tick"><input type="checkbox" id="terms"> <span class="small">I agree to the <a href="index.html#terms">Terms</a> and <a href="index.html#privacy">Privacy Policy</a>. My first edit is risk-free under the refund guarantee.</span></label>
+        <label class="tick"><input type="checkbox" id="terms"> <span class="small">I agree to the <a href="index.html#terms">Terms</a> and <a href="index.html#privacy">Privacy Policy</a>. If I used FIRST99, my first edit is covered by the refund guarantee.</span></label>
       </section>
 
       <!-- DONE -->
@@ -369,7 +369,7 @@
       <div class="coupon"><input type="text" id="code" placeholder="Promo code" aria-label="Promo code"><button type="button" id="applyCode">Apply</button></div>
       <div class="cmsg" id="cmsg"></div>
       <div class="eta"><span>First review link</span><b id="eta">72 hours</b></div>
-      <div class="guar"><span class="seal">✓</span><span><b>First edit risk-free</b>Pay nothing if you don't love it. We refund your first episode in full, just reply to the review link.</span></div>
+      <div class="guar" data-launch><span class="seal">✓</span><span><b>First edit risk-free</b>Pay nothing if you don't love it. We refund your first episode in full, just reply to the review link.</span></div>
       <div class="trust"><span>🔒 Secure card payment</span><span>✓ Unlimited revisions on every edit</span><span>✓ You own your files and footage</span></div>
     </aside>
   </div>
@@ -389,6 +389,7 @@ const PLANS = {
 const LENGTH = { "60": 0, "90": 75, "120": 150 };   // extra per episode
 const RUSH = 100;                                   // per episode
 const ADDONS = [
+  { id: "social", name: "Grow on Social bundle", desc: "5 captioned clips + SRT captions + custom thumbnail. Most popular, save $31", price: 249, unit: "ep", max: 10 },
   { id: "clip",   name: "Vertical clips",          desc: "Captioned 9:16 cuts for Reels, Shorts & TikTok", price: 50,  unit: "clip", max: 20 },
   { id: "pack",   name: "Clip pack",               desc: "5 vertical clips from one episode",              price: 200, unit: "ep",   max: 10 },
   { id: "thumb",  name: "Custom thumbnail",        desc: "Designed YouTube thumbnail, 2 options",          price: 40,  unit: "ep",   max: 10 },
@@ -409,6 +410,25 @@ const money = n => "$" + n.toLocaleString("en-US", { maximumFractionDigits: 0 })
 const state = { step: 0, maxStep: 0, episodes: 1, addons: {}, coupon: null };
 
 // preselect plan from URL (?plan=weekly)
+
+/* Launch offer: FIRST99 ($99 first episode + risk-free guarantee) lasts 7 days from a visitor's first visit. */
+const LAUNCH_DAYS = 7;
+const launch = (() => {
+  let t = Date.now();
+  try { t = Number(localStorage.getItem("ph_first_seen")) || t; localStorage.setItem("ph_first_seen", t); } catch (e) {}
+  const end = t + LAUNCH_DAYS * 864e5, left = end - Date.now();
+  return { firstSeen: t, end, live: left > 0, left };
+})();
+function launchLeft() {
+  const ms = Math.max(0, launch.end - Date.now()), d = Math.floor(ms / 864e5), h = Math.floor(ms % 864e5 / 36e5);
+  return d >= 1 ? `${d} day${d > 1 ? "s" : ""} ${h}h` : `${h}h ${Math.floor(ms % 36e5 / 6e4)}m`;
+}
+function applyLaunch() {
+  document.querySelectorAll("[data-launch]").forEach(e => e.style.display = launch.live ? "" : "none");
+  document.querySelectorAll("[data-launch-left]").forEach(e => e.textContent = launchLeft());
+}
+applyLaunch(); setInterval(applyLaunch, 60000);
+
 const qs = new URLSearchParams(location.search);
 if (PLANS[qs.get("plan")]) $(`input[name=plan][value=${qs.get("plan")}]`).checked = true;
 if (qs.get("code") && COUPONS[qs.get("code").toUpperCase()]) state.coupon = qs.get("code").toUpperCase();
@@ -451,7 +471,7 @@ function calc() {
   ADDONS.forEach(a => { const q = state.addons[a.id] || 0; if (q) { lines.push([`${a.name} × ${q}`, a.price * q]); sub += a.price * q; } });
   let disc = 0;
   const cp = state.coupon && COUPONS[state.coupon];
-  if (cp && cp.plans.includes(val("plan")) && eps === 1) disc = plan.price - cp.firstEpisode;
+  if (cp && launch.live && cp.plans.includes(val("plan")) && eps === 1) disc = plan.price - cp.firstEpisode;
   return { plan, eps, lines, sub, disc, total: sub - disc };
 }
 
@@ -468,7 +488,7 @@ function render() {
   $$(".arow[data-row]").forEach(r => { const q = state.addons[r.dataset.row] || 0; r.classList.toggle("active", q > 0); r.querySelector(".qty span").textContent = q; });
   $('.qty[data-q="episodes"] span').textContent = state.episodes;
   const cOk = state.coupon && c.disc > 0;
-  $("#cmsg").textContent = cOk ? `✓ ${COUPONS[state.coupon].label} applied` : state.coupon ? "FIRST99 works on a single-episode booking." : $("#cmsg").dataset.err || "";
+  $("#cmsg").textContent = cOk ? `✓ ${COUPONS[state.coupon].label} applied` : state.coupon ? (launch.live ? "FIRST99 works on a single-episode booking." : "The FIRST99 launch offer has ended.") : $("#cmsg").dataset.err || "";
   $("#cmsg").className = "cmsg" + (cOk ? " ok" : "");
   $("#commitGroup").style.display = planKey === "weekly" ? "" : "none";
   if (state.coupon) $("#code").value = state.coupon;
@@ -529,7 +549,7 @@ async function next() {
     first_name: $("#fname").value, last_name: $("#lname").value, email: $("#email").value, phone: $("#phone").value,
     show: $("#show").value, hosts: $("#hosts").value, file_link: $("#later").checked ? "" : $("#files").value,
     files_later: $("#later").checked, reference: $("#ref").value, heard: $("#heard").value, notes: $("#notes").value,
-    sms_consent: true, utm: Object.fromEntries([...qs].filter(([k]) => k.startsWith("utm_") || k === "fbclid"))
+    sms_consent: true, first_seen: launch.firstSeen, utm: Object.fromEntries([...qs].filter(([k]) => k.startsWith("utm_") || k === "fbclid"))
   };
   if (!CONFIG.checkoutApi && /podhouse\.media$/.test(location.hostname)) {   // live site without checkout connected: never fake a payment
     alert("Online checkout is being set up. Please book a quick call or email hello@podhouse.media and we'll get you booked today."); return;

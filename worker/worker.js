@@ -19,6 +19,7 @@ const LENGTH = { "60": 0, "90": 75, "120": 150 };   // extra per episode
 const RUSH = 100;                                   // per episode
 const SETUP_FEE = 250;                              // Weekly show, month to month only
 const ADDONS = {
+  social: { name: "Grow on Social bundle (5 clips + captions + thumbnail)", price: 249, max: 10 },
   clip:  { name: "Vertical clips", price: 50, max: 20 },
   pack:  { name: "Clip pack (5 clips)", price: 200, max: 10 },
   thumb: { name: "Custom thumbnail", price: 40, max: 10 },
@@ -28,6 +29,7 @@ const ADDONS = {
   pub:   { name: "Publishing to YouTube & Spotify", price: 40, max: 10 },
 };
 const FIRST99 = 99;                                 // first episode price for new clients
+const LAUNCH_DAYS = 7;                              // FIRST99 window from a visitor's first visit (soft check)
 
 export default {
   async fetch(req, env) {
@@ -64,6 +66,7 @@ async function checkout(o, env) {
   if (o.plan === "episode") {
     const free = Math.floor(eps / 4);
     if (code === "FIRST99" && eps === 1) {
+      if (Date.now() - Number(o.first_seen || Date.now()) > LAUNCH_DAYS * 864e5) throw userErr("The FIRST99 launch offer has ended.");
       if (await isReturningCustomer(o.email, env)) throw userErr("FIRST99 is for new clients only.");
       add("First episode edit (FIRST99)", FIRST99); codeUsed = "FIRST99";
     } else {

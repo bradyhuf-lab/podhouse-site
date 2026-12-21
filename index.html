@@ -279,6 +279,19 @@
   .call-link u{color:var(--cream);text-underline-offset:3px}
   .call-link:hover u{color:var(--glow)}
   @media (max-width:640px){.btn-xl{width:100%;justify-content:space-between}}
+  .hire{display:grid;grid-template-columns:1.6fr 1fr;gap:20px;margin:-10px 0 40px}
+  .hire-l{background:var(--bone);border-radius:var(--r);padding:26px 30px}
+  .hire-row{display:flex;justify-content:space-between;gap:16px;padding:11px 0;border-top:1px solid var(--line);font-size:16px}
+  .hire-row:first-of-type{margin-top:12px}
+  .hire-row b{white-space:nowrap;text-decoration:line-through;text-decoration-color:rgba(176,74,35,.55);color:var(--walnut)}
+  .hire-row.tot{font-weight:600}.hire-row.tot b{color:var(--forest);text-decoration:none}
+  .hire-src{font-size:12px;color:var(--walnut);margin-top:8px}
+  .hire-r{background:var(--forest);color:var(--cream);border-radius:var(--r);padding:26px 30px;display:flex;flex-direction:column;justify-content:center;gap:6px}
+  .hire-r .num{color:var(--mist)}
+  .hire-r>b{font-size:64px;font-weight:600;letter-spacing:-.045em;line-height:1}
+  .hire-r span{color:var(--mist);font-size:15px}.hire-r .hi{color:var(--glow)}
+  .addon.star b::after{content:"Most popular";display:inline-block;white-space:nowrap;margin-left:8px;font-size:11px;font-weight:700;background:var(--glow);color:var(--forest);border-radius:999px;padding:2px 8px;vertical-align:2px}
+  @media (max-width:980px){.hire{grid-template-columns:1fr}}
   .sticky{display:none}
   .review{display:none!important}
   body.review-on .review{display:flex!important}
@@ -347,7 +360,7 @@
           <a href="book.html" class="btn btn-glow btn-xl">Book your edit <span class="dot">→</span></a>
           <a href="#" data-booking class="call-link">Want to learn more? <u>Book a 15-min call</u> →</a>
         </div>
-        <div class="trial-pill"><b>New</b><span data-trial-text>First episode $99, risk-free: pay nothing if you don't love it.</span></div>
+        <div class="trial-pill" data-launch><b>Launch offer</b><span>First episode $99, risk-free · ends in <span data-launch-left>7 days</span></span></div>
       </div>
       <div>
         <div class="frame">
@@ -517,6 +530,17 @@
       <h2>One edit, <span class="it">no quality tiers</span></h2>
       <p class="muted">Every plan gets the full edit and an audio-only version, up to 60 min raw per episode. You pay for how often you record, not for a "premium" version of the same work.</p>
     </div>
+    <div class="hire">
+      <div class="hire-l">
+        <span class="num">What it costs to hire this out yourself</span>
+        <div class="hire-row"><span>Multi-cam editor, 10–13 hours</span><b>$300–450</b></div>
+        <div class="hire-row"><span>Colorist to match your cameras</span><b>$100–160</b></div>
+        <div class="hire-row"><span>Audio engineer to mix and master</span><b>$75–125</b></div>
+        <div class="hire-row tot"><span>Per episode, plus managing three people</span><b>$475–735</b></div>
+        <p class="hire-src">Typical 2026 freelance marketplace rates for a 60-min, multi-cam episode.</p>
+      </div>
+      <div class="hire-r"><span class="num">PodHouse</span><b>$350</b><span>All three, one team, one review link.<br>Or <b class="hi">$213/episode</b> on Weekly show.</span></div>
+    </div>
     <div class="spots" data-spots><span class="dotlive"></span><span><b data-spots-left>5</b> of <span data-spots-total>8</span> spots left for new shows in <span data-spots-month>January</span>. We cap new shows each month so every edit gets our full attention.</span></div>
     <div class="plans">
       <div class="plan">
@@ -552,6 +576,7 @@
     <div class="addon-block">
       <div class="addon-head"><h3>Add-ons</h3><span class="muted">Add to any plan, per episode.</span></div>
       <div class="addon-grid">
+        <div class="addon star"><b>Grow on Social bundle</b><span class="muted">5 captioned clips + SRT captions + custom thumbnail. Save $31</span><em>$249<small>/ep</small></em></div>
         <div class="addon"><b>Vertical clips</b><span class="muted">Captioned 9:16 cuts for Reels, Shorts & TikTok</span><em>$50<small>/clip</small></em></div>
         <div class="addon"><b>Clip pack</b><span class="muted">5 vertical clips from one episode</span><em>$200<small>/ep</small></em></div>
         <div class="addon"><b>Custom thumbnail</b><span class="muted">Designed YouTube thumbnail, 2 options</span><em>$40<small>/ep</small></em></div>
@@ -564,8 +589,8 @@
       </div>
       <p class="addons" style="margin-top:14px;font-size:13px">Every plan covers up to 60 min of raw footage per episode. Longer episodes use the Extra length add-on. Unused monthly episodes don't roll over.</p>
     </div>
-    <div class="trial">
-      <div><h3>Your first episode: $99. Risk-free.</h3><p class="muted" style="margin-top:6px">New clients get their first edit for $99 with code FIRST99, and pay nothing if they don't love it. Upgrade to Weekly show within 7 days and your first payment counts toward your first month.</p></div>
+    <div class="trial" data-launch>
+      <div><h3>Your first episode: $99. Risk-free.</h3><p class="muted" style="margin-top:6px"><b style="color:var(--rust)">Launch offer ends in <span data-launch-left>7 days</span>.</b> New clients get their first edit for $99 with code FIRST99, and pay nothing if they don't love it. Upgrade to Weekly show within 7 days and your first payment counts toward your first month.</p></div>
       <a href="book.html?plan=episode&code=FIRST99" class="btn btn-rust">Get my $99 edit <span class="dot">→</span></a>
     </div>
   </div>
@@ -639,7 +664,7 @@
   <p><b>3. Weekly show plan.</b> The Weekly show plan is billed monthly in advance and renew automatically on the same date each month until you cancel. It covers one show, up to 4 episodes a month, each up to 60 minutes of raw footage. Longer episodes are billed at the Extra length rate. Unused episodes don't roll over. A one-time $250 show setup fee applies to month-to-month plans and is waived if you commit to 3 months; if you cancel a 3-month commitment early, the $250 setup fee is charged. If you upgrade from a per-episode order within 7 days, what you paid for that order is credited toward your first month. You can pause or cancel anytime from your portal or by email; cancelling stops the next charge, and episodes already submitted are still delivered. We give 30 days' notice before changing your monthly price.</p>
   <p><b>4. Turnaround.</b> Standard edits are delivered as a review link within 72 hours (24 hours for Rush) after we receive all files. The clock starts when every camera and audio file is uploaded. Unusual or very long edits may take longer, and we'll tell you first.</p>
   <p><b>5. Revisions.</b> Unlimited reasonable revisions within the original scope of the order. New footage, a new creative direction or extra deliverables are quoted separately.</p>
-  <p><b>6. First-edit guarantee.</b> If you're not happy with the first episode we edit for you, tell us within 7 days of receiving its review link and we'll refund that episode in full. The guarantee covers your first episode only. If you take the refund, you may not publish or use that edit.</p>
+  <p><b>6. First-edit guarantee.</b> If you booked your first episode with the FIRST99 launch offer (available for 7 days from your first visit) and you're not happy with it, tell us within 7 days of receiving its review link and we'll refund that episode in full. The guarantee covers your first episode only. If you take the refund, you may not publish or use that edit.</p>
   <p><b>7. Refunds and cancellations.</b> Full refund if you cancel before editing has started. Once editing has started, orders are non-refundable except under the first-edit guarantee, or if we can't complete the work, in which case we refund the unfinished part. Monthly plan charges aren't refunded for partial months. Approved refunds go back to the original card within 5–10 business days. Please contact us before disputing a charge so we can fix it.</p>
   <p><b>8. Your footage and ownership.</b> You confirm you have the rights to the footage, music, logos and guests you send us. You own the finished episodes and clips once paid for. We may show short excerpts in our portfolio unless you ask us not to. We keep your files for 90 days after delivery, then delete them.</p>
   <p><b>9. Referrals and partners.</b> A referral credit (one free standard episode) is earned when the referred show pays for its first order and isn't refunded. Partner commissions are 15% of payments received from referred clients during their first 12 months, paid monthly. Self-referrals don't count.</p>
@@ -670,6 +695,25 @@ $$("[data-price-monthly]").forEach(e => e.textContent = CONFIG.priceMonthly);
 $$("[data-raw-length]").forEach(e => e.textContent = CONFIG.rawLengthMin);
 $$("[data-turnaround]").forEach(e => e.textContent = CONFIG.turnaroundHours);
 $$("[data-trial-text]").forEach(e => e.textContent = CONFIG.trialText);
+
+/* Launch offer: FIRST99 ($99 first episode + risk-free guarantee) lasts 7 days from a visitor's first visit. */
+const LAUNCH_DAYS = 7;
+const launch = (() => {
+  let t = Date.now();
+  try { t = Number(localStorage.getItem("ph_first_seen")) || t; localStorage.setItem("ph_first_seen", t); } catch (e) {}
+  const end = t + LAUNCH_DAYS * 864e5, left = end - Date.now();
+  return { firstSeen: t, end, live: left > 0, left };
+})();
+function launchLeft() {
+  const ms = Math.max(0, launch.end - Date.now()), d = Math.floor(ms / 864e5), h = Math.floor(ms % 864e5 / 36e5);
+  return d >= 1 ? `${d} day${d > 1 ? "s" : ""} ${h}h` : `${h}h ${Math.floor(ms % 36e5 / 6e4)}m`;
+}
+function applyLaunch() {
+  document.querySelectorAll("[data-launch]").forEach(e => e.style.display = launch.live ? "" : "none");
+  document.querySelectorAll("[data-launch-left]").forEach(e => e.textContent = launchLeft());
+}
+applyLaunch(); setInterval(applyLaunch, 60000);
+
 { const d = new Date(); if (d.getDate() > 24) d.setMonth(d.getMonth() + 1, 1);
   $$("[data-spots-month]").forEach(e => e.textContent = d.toLocaleString("en-US", { month: "long" }));
   $$("[data-spots-left]").forEach(e => e.textContent = CONFIG.spotsLeft);
