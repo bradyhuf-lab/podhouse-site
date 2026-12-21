@@ -65,8 +65,8 @@ Prices live in two places: the PRICES block in book.html (what clients see) and 
 Every checkout now stores `terms_version`, `terms_accepted_at` and `renewal_consent` in the Stripe Checkout Session metadata (and the subscription's metadata for Weekly show). That is your proof the client ticked the boxes. Optional Notion properties if you want them visible there too: **Terms version** (text), **Terms accepted** (date), **Renewal consent** (checkbox).
 Redeploy the worker after pulling this change (`wrangler deploy`).
 
-## FIRST99 repeat check (added 2026-12-21)
-FIRST99 needs a show name. Checkout refuses it if that show (normalized, e.g. "The Morning Build Podcast" = "morning build") already used FIRST99.
-After payment the webhook also compares the card/bank fingerprint against past FIRST99 bookings. A match sets **Promo check = Possible repeat FIRST99** and **Status = Check promo** in Notion.
+## FIRST149 repeat check (added 2026-12-21)
+FIRST149 needs a show name. Checkout refuses it if that show (normalized, e.g. "The Morning Build Podcast" = "morning build") already used FIRST149.
+After payment the webhook also compares the card/bank fingerprint against past FIRST149 bookings. A match sets **Promo check = Possible repeat FIRST149** and **Status = Check promo** in Notion.
 The worker adds the 3 columns (Pay fingerprint, Show key, Promo check) to the Bookings database by itself the first time. If the Notion integration isn't allowed to edit the database, add them by hand: two Text properties and one Select.
 Tip: make a Notion view filtered to Status = Check promo.

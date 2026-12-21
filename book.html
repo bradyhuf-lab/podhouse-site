@@ -214,7 +214,7 @@ if(navigator.globalPrivacyControl){window.fbq=function(){};}else{!function(f,b,e
 </head>
 <body>
 
-<div class="promo" id="promo" data-launch>Launch offer: <b>your first episode is $99</b> with code <b>FIRST99</b>, full refund within 7 days if you're not happy. Ends in <b data-launch-left>7 days</b>.</div>
+<div class="promo" id="promo" data-launch>Launch offer: <b>your first episode is $149</b> with code <b>FIRST149</b>, full refund within 7 days if you're not happy. Ends in <b data-launch-left>7 days</b>.</div>
 
 <header class="top">
   <div class="wrap">
@@ -341,7 +341,7 @@ if(navigator.globalPrivacyControl){window.fbq=function(){};}else{!function(f,b,e
         <p class="sub muted">Check everything, then head to secure checkout.</p>
         <div class="rev" id="revList"></div>
         <label class="tick" id="renewWrap" hidden><input type="checkbox" id="renew"> <span class="small"><b>Subscription:</b> I understand Weekly show bills <b id="renewAmt">$850</b> every month with a 3-month minimum, then renews monthly until I cancel. I can cancel online from the "Manage subscription" link in my receipt emails, or by emailing hello@podhouse.media.</span></label>
-        <label class="tick"><input type="checkbox" id="terms"> <span class="small">I agree to the <a href="index.html#terms">Terms</a> and <a href="index.html#privacy">Privacy Policy</a>. If I used FIRST99, I can get a full refund within 7 days of my review link.</span></label>
+        <label class="tick"><input type="checkbox" id="terms"> <span class="small">I agree to the <a href="index.html#terms">Terms</a> and <a href="index.html#privacy">Privacy Policy</a>. If I used FIRST149, I can get a full refund within 7 days of my review link.</span></label>
       </section>
 
       <!-- DONE -->
@@ -381,7 +381,7 @@ if(navigator.globalPrivacyControl){window.fbq=function(){};}else{!function(f,b,e
       <div class="coupon"><input type="text" id="code" placeholder="Promo code" aria-label="Promo code"><button type="button" id="applyCode">Apply</button></div>
       <div class="cmsg" id="cmsg"></div>
       <div class="eta"><span>First review link</span><b id="eta">72 hours</b></div>
-      <div class="guar" data-launch><span class="seal">✓</span><span><b>First edit risk-free with FIRST99</b>Not happy? Tell us within 7 days of your review link and we refund that order in full.</span></div>
+      <div class="guar" data-launch><span class="seal">✓</span><span><b>First edit risk-free with FIRST149</b>Not happy? Tell us within 7 days of your review link and we refund that order in full.</span></div>
       <div class="trust"><span>🔒 Secure payment by card or bank (ACH)</span><span>✓ Unlimited revisions for 14 days</span><span>✓ You own your files and footage</span></div>
     </aside>
   </div>
@@ -409,7 +409,7 @@ const ADDONS = [
   { id: "notes",  name: "Show notes",              desc: "Summary, timestamps and links",                  price: 50,  unit: "ep",   max: 10 },
   { id: "pub",    name: "Distribution",            desc: "We publish to your podcast host, which sends it to Apple, Spotify, YouTube & more in one go", price: 40, unit: "ep", max: 10 }
 ];
-const COUPONS = { FIRST99: { firstEpisode: 99, label: "First episode $99", plans: ["episode"] } }; // new clients only; enforce in Stripe
+const COUPONS = { FIRST149: { firstEpisode: 149, label: "First episode $149", plans: ["episode"] } }; // new clients only; enforce in Stripe
 const CONFIG = {
   checkoutApi: "https://checkout.podhouse.media",   // your Cloudflare Worker URL, e.g. https://checkout.podhouse.media ; empty = simulated checkout
   clipOfferLink: "https://buy.stripe.com/00w14ndDegQCeK2bGBg7e00"  // Stripe Payment Link for the one-time "5 clips for $150" offer
@@ -423,7 +423,7 @@ const EXTRA_CAM = 35;   // per extra camera angle over 3, per episode
 
 // preselect plan from URL (?plan=weekly)
 
-/* Launch offer: FIRST99 ($99 first episode + risk-free guarantee) lasts 7 days from a visitor's first visit. */
+/* Launch offer: FIRST149 ($149 first episode + risk-free guarantee) lasts 7 days from a visitor's first visit. */
 const LAUNCH_DAYS = 7;
 const launch = (() => {
   let t = Date.now();
@@ -443,7 +443,8 @@ applyLaunch(); setInterval(applyLaunch, 60000);
 
 const qs = new URLSearchParams(location.search);
 if (PLANS[qs.get("plan")]) $(`input[name=plan][value=${qs.get("plan")}]`).checked = true;
-if (qs.get("code") && COUPONS[qs.get("code").toUpperCase()]) state.coupon = qs.get("code").toUpperCase();
+const qcode = (qs.get("code") || "").toUpperCase().replace(/^FIRST99$/, "FIRST149");   // old FIRST99 links still land on the intro offer
+if (COUPONS[qcode]) state.coupon = qcode;
 
 // build add-on rows
 $("#addonList").innerHTML = ADDONS.map(a => `
@@ -503,10 +504,10 @@ function render() {
   $('.qty[data-q="episodes"] span').textContent = state.episodes;
   $('.qty[data-q="extraCams"] span').textContent = state.extraCams;
   const cOk = state.coupon && c.disc > 0;
-  $("#cmsg").textContent = cOk ? `✓ ${COUPONS[state.coupon].label} applied` : state.coupon ? (launch.live ? "FIRST99 works on a single-episode booking." : "The FIRST99 launch offer has ended.") : $("#cmsg").dataset.err || "";
+  $("#cmsg").textContent = cOk ? `✓ ${COUPONS[state.coupon].label} applied` : state.coupon ? (launch.live ? "FIRST149 works on a single-episode booking." : "The FIRST149 launch offer has ended.") : $("#cmsg").dataset.err || "";
   $("#cmsg").className = "cmsg" + (cOk ? " ok" : "");
   $("#commitGroup").style.display = planKey === "weekly" ? "" : "none";
-  $("#showReq").textContent = c.disc ? "(required for FIRST99)" : "";
+  $("#showReq").textContent = c.disc ? "(required for FIRST149)" : "";
   if (state.coupon) $("#code").value = state.coupon;
   // steps
   $$(".stage").forEach(s => s.classList.toggle("on", +s.dataset.stage === state.step));
@@ -543,7 +544,7 @@ function validate(step) {
     ["fname", "lname"].forEach(id => mark($("#" + id), !$("#" + id).value.trim()));
     mark($("#email"), !/^\S+@\S+\.\S+$/.test($("#email").value));
     mark($("#files"), !$("#later").checked && !/^https?:\/\/\S+/.test($("#files").value));
-    if (calc().disc) mark($("#show"), $("#show").value.trim().length < 2);   // FIRST99 needs the show name (one per show)
+    if (calc().disc) mark($("#show"), $("#show").value.trim().length < 2);   // FIRST149 needs the show name (one per show)
   }
   if (step === 4 && !$("#terms").checked) { ok = false; $("#terms").closest(".tick").style.color = "var(--rust)"; first = $("#terms"); }
   if (step === 4 && calc().plan.recurring && !$("#renew").checked) { ok = false; $("#renew").closest(".tick").style.color = "var(--rust)"; first = first || $("#renew"); }
@@ -566,7 +567,7 @@ async function next() {
     first_name: $("#fname").value, last_name: $("#lname").value, email: $("#email").value, phone: $("#phone").value,
     show: $("#show").value, hosts: $("#hosts").value, file_link: $("#later").checked ? "" : $("#files").value,
     files_later: $("#later").checked, reference: $("#ref").value, heard: $("#heard").value, notes: $("#notes").value,
-    sms_consent: false, terms_version: "2026-12-21", terms_accepted_at: new Date().toISOString(), renewal_consent: calc().plan.recurring ? $("#renew").checked : false, first_seen: launch.firstSeen, utm: Object.fromEntries([...qs].filter(([k]) => k.startsWith("utm_") || k === "fbclid"))
+    sms_consent: false, terms_version: "2026-12-21b", terms_accepted_at: new Date().toISOString(), renewal_consent: calc().plan.recurring ? $("#renew").checked : false, first_seen: launch.firstSeen, utm: Object.fromEntries([...qs].filter(([k]) => k.startsWith("utm_") || k === "fbclid"))
   };
   if (!CONFIG.checkoutApi && /podhouse\.media$/.test(location.hostname)) {   // live site without checkout connected: never fake a payment
     alert("Online checkout is being set up. Please book a quick call or email hello@podhouse.media and we'll get you booked today."); return;
@@ -599,7 +600,7 @@ $("#nextBtn").addEventListener("click", next); $("#mNext").addEventListener("cli
 $("#backBtn").addEventListener("click", () => go(state.step - 1));
 $$(".step-pill").forEach(p => p.addEventListener("click", () => { const n = +p.dataset.go; if (n <= state.maxStep && (n < state.step || validate(state.step))) go(n); }));
 $("#applyCode").addEventListener("click", () => {
-  const code = $("#code").value.trim().toUpperCase();
+  const code = $("#code").value.trim().toUpperCase().replace(/^FIRST99$/, "FIRST149");
   if (!code) { state.coupon = null; $("#cmsg").dataset.err = ""; }
   else if (COUPONS[code]) { state.coupon = code; $("#cmsg").dataset.err = ""; }
   else { state.coupon = null; $("#cmsg").dataset.err = "That code isn't valid."; }
