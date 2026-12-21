@@ -389,7 +389,7 @@ if(navigator.globalPrivacyControl){window.fbq=function(){};}else{!function(f,b,e
         <h1>Record your podcast.<br><span class="it">We'll do the rest.</span></h1>
         <p class="lead">A real editor watches every minute of your episode, cuts between cameras on the moments that land, matches the color and cleans up the audio. Review link in 72 hours, revisions until you love it.</p>
         <div class="ctas stack">
-          <a href="book.html" class="btn btn-glow btn-xl">Book your edit <span class="dot">→</span></a>
+          <a href="book.html" class="btn btn-glow btn-xl" data-hero-cta><span data-cta-label>Book your edit</span> <span class="dot">→</span></a>
           <a href="#" data-booking class="call-link">Want to learn more? <u>Book a 30-min call</u> →</a>
         </div>
         <a class="trial-pill" data-launch href="book.html?plan=episode&code=FIRST99"><b>Launch offer</b><span>First episode $99, full refund within 7 days if you're not happy · ends in <span data-launch-left>7 days</span> →</span></a>
@@ -439,12 +439,7 @@ if(navigator.globalPrivacyControl){window.fbq=function(){};}else{!function(f,b,e
         <span class="ep-screen"><video playsinline preload="metadata"></video><span class="ep-play" aria-hidden="true"><svg viewBox="0 0 24 24" width="1em" height="1em"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z" fill="currentColor"/></svg></span><span class="ep-title">Steadpoint<span class="it">Episode 5</span></span><span class="ep-tag">Multi-cam · edited by PodHouse</span></span>
         <span class="meta"><b>Steadpoint · Episode 5</b></span></div>
     </div>
-    <!-- Video testimonials: hidden until reviews are in. Remove style="display:none" to show. -->
-    <div class="voices" style="display:none">
-      <div class="voice"><div class="v slot ph">▶︎</div><div><div class="stars">★★★★★</div><p class="ph">[Video testimonial · client name, show]</p></div></div>
-      <div class="voice"><div class="v slot ph">▶︎</div><div><div class="stars">★★★★★</div><p class="ph">[Video testimonial · client name, show]</p></div></div>
-      <div class="voice"><div class="v slot ph">▶︎</div><div><div class="stars">★★★★★</div><p class="ph">[Video testimonial · client name, show]</p></div></div>
-    </div>
+    <!-- Client testimonials go here once reviews are in. -->
   </div>
 </section>
 
@@ -742,6 +737,10 @@ function launchLeft() {
   return d >= 1 ? `${d} day${d > 1 ? "s" : ""} ${h}h` : `${h}h ${Math.floor(ms % 36e5 / 6e4)}m`;
 }
 function applyLaunch() {
+  document.querySelectorAll("[data-hero-cta]").forEach(a => {   // during the launch window the hero button opens the $99 first edit
+    a.href = launch.live ? "book.html?plan=episode&code=FIRST99" : "book.html";
+    a.querySelector("[data-cta-label]").textContent = launch.live ? "Book your first edit for $99" : "Book your edit";
+  });
   document.querySelectorAll("[data-launch]").forEach(e => e.style.display = launch.live ? "" : "none");
   document.querySelectorAll("[data-launch-left]").forEach(e => e.textContent = launchLeft());
 }
