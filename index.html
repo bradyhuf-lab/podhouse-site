@@ -43,7 +43,7 @@
   .slot.ph{text-decoration:none;outline:1.5px dashed rgba(224,122,79,.6);outline-offset:-1.5px}
   body.clean .ph{text-decoration:none}
   body.clean .slot.ph{outline:none}
-  section{padding:110px 0}
+  section{padding:88px 0}
   .head{display:flex;justify-content:space-between;align-items:flex-end;gap:32px;flex-wrap:wrap;margin-bottom:48px}
   .head h2{font-size:clamp(40px,5vw,64px)}
   .head p{max-width:440px}
@@ -68,7 +68,7 @@
 
   /* HERO */
   .hero{padding:12px 0 0}
-  .hero-card{background:var(--forest);color:var(--cream);border-radius:32px;padding:56px 52px 48px;display:grid;grid-template-columns:1fr 1.05fr;gap:48px;align-items:center}
+  .hero-card{background:var(--forest);color:var(--cream);border-radius:32px;padding:56px 52px 48px;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:48px;align-items:center}
   .eyebrow{font-size:14px;color:var(--glow);font-weight:500;display:flex;align-items:center;gap:10px}
   .eyebrow i{width:8px;height:8px;border-radius:50%;background:var(--glow);display:inline-block}
   .hero h1{font-size:clamp(48px,6.2vw,88px);margin:22px 0 22px}
@@ -120,6 +120,7 @@
   .row h3{font-size:30px}
   .row .pills{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
   .pill{background:var(--sand);border-radius:999px;padding:4px 12px;font-size:13px}
+  .row .thumb img{width:100%;height:100%;object-fit:cover;display:block}
   .row .thumb{height:120px;border-radius:16px;background:var(--forest-2);position:relative;overflow:hidden}
   .wave{position:absolute;inset:0;display:flex;align-items:center;gap:4px;padding:0 18px}
   .wave i{flex:1;border-radius:3px;background:var(--glow)}
@@ -328,7 +329,7 @@
     .eps{grid-template-columns:repeat(2,minmax(0,1fr))}
     .ep.big .ep-screen{aspect-ratio:16/9}
     .nav a:not(.btn){display:none}
-    section{padding:80px 0}
+    section{padding:64px 0}
     .portrait{aspect-ratio:4/5;max-width:420px;max-height:none}
   }
   @media (max-width:640px){
@@ -396,7 +397,6 @@ if(navigator.globalPrivacyControl){window.fbq=function(){};}else{!function(f,b,e
             <span class="tag l">Raw</span><span class="tag r">Our edit</span>
             <input type="range" min="0" max="100" value="50" id="baRange" aria-label="Drag to compare raw and edited footage">
           </div>
-          <div class="cams" id="cams"><div class="cam">Cam A · host</div><div class="cam">Cam B · guest</div><div class="cam">Wide</div></div>
         </div>
         <div class="cap"><span>Drag to compare raw and edited</span></div>
         <div class="stats">
@@ -408,15 +408,8 @@ if(navigator.globalPrivacyControl){window.fbq=function(){};}else{!function(f,b,e
   </div>
 </section>
 
-<div class="strip">
-  <div class="wrap">
-    <span class="muted">Shows we edit</span>
-    <div class="logos"><span>Steadpoint</span><span>Chip Chat</span><span>Overflow Podcast</span><span>Casey Lau</span></div>
-  </div>
-</div>
-
 <!-- WORK -->
-<section id="work" style="padding-top:0">
+<section id="work" style="padding-top:56px">
   <div class="wrap">
     <div class="head">
       <h2>Real episodes, <span class="it">edited by us</span></h2>
@@ -425,8 +418,8 @@ if(navigator.globalPrivacyControl){window.fbq=function(){};}else{!function(f,b,e
     <!-- On podhouse.media, swap these links for YouTube or Vimeo embeds (unlisted is fine). -->
     <div class="eps">
       <div class="ep big" data-full="https://www.dropbox.com/scl/fi/fa4zw9emhvvxubb01kqo4/241211_Podcast_16x9_V1.mp4?rlkey=mna0yw4uzobtbuuusfoho0jy1&amp;raw=1" data-preview="previews/overflow.mp4">
-        <span class="ep-screen"><video playsinline preload="metadata"></video><span class="ep-play">▶</span><span class="ep-title">Overflow Podcast<span class="it">Episode</span></span><span class="ep-tag">Multi-cam · edited by PodHouse</span></span>
-        <span class="meta"><b>Overflow Podcast</b><button type="button" class="full-btn" data-title="Overflow Podcast">Watch full episode <span aria-hidden="true">⤢</span></button></span></div>
+        <span class="ep-screen"><video playsinline preload="metadata"></video><span class="ep-play">▶</span><span class="ep-title">Overflow Summit<span class="it">Full episode</span></span><span class="ep-tag">Multi-cam · edited by PodHouse</span></span>
+        <span class="meta"><b>Overflow Summit · Full episode</b><button type="button" class="full-btn" data-title="Overflow Summit">Watch full episode <span aria-hidden="true">⤢</span></button></span></div>
       <div class="ep" data-preview="previews/steadpoint-12.mp4">
         <span class="ep-screen"><video playsinline preload="metadata"></video><span class="ep-play">▶</span><span class="ep-title">Steadpoint<span class="it">Episode 12</span></span><span class="ep-tag">Multi-cam · edited by PodHouse</span></span>
         <span class="meta"><b>Steadpoint · Episode 12</b></span></div>
@@ -477,19 +470,19 @@ if(navigator.globalPrivacyControl){window.fbq=function(){};}else{!function(f,b,e
         <span class="num">[ 01 ]</span>
         <div><h3>Multi-cam cutting</h3><div class="pills"><span class="pill">Reactions</span><span class="pill">Timing</span><span class="pill">Wide resets</span></div></div>
         <p class="muted">Cuts on the laugh, the reaction and the moment a point lands, never on a timer or on whoever is loudest.</p>
-        <div class="thumb"><div class="tl"><div><i class="on" style="flex:3"></i><i style="flex:1"></i><i class="on" style="flex:2"></i><i style="flex:2"></i></div><div><i style="flex:3"></i><i class="on" style="flex:1"></i><i style="flex:2"></i><i class="on" style="flex:2"></i></div><div><i style="flex:6"></i><i class="on" style="flex:2"></i></div></div></div>
+        <div class="thumb"><img src="img/fix-cut.jpg" alt="Three camera angles from a real episode, with the cut point marked on the timeline" width="440" height="240" loading="lazy"></div>
       </div>
       <div class="row">
         <span class="num">[ 02 ]</span>
         <div><h3>Color matching</h3><div class="pills"><span class="pill">Skin tones</span><span class="pill">White balance</span><span class="pill">Exposure</span></div></div>
         <p class="muted">Every angle graded to one look, so it stops feeling like two different cameras in the same room.</p>
-        <div class="thumb"><div class="sw"><div style="background:linear-gradient(135deg,#7a8fa6,#3b4a5c)"></div><div style="background:linear-gradient(135deg,#c79a63,#6b4a2a)"></div><div style="background:linear-gradient(135deg,#c89466,#5e3f26)"></div><div style="background:linear-gradient(135deg,#c89466,#5e3f26)"></div></div></div>
+        <div class="thumb"><img src="img/fix-color.jpg" alt="Raw and graded versions of the same guest close-up" width="440" height="240" loading="lazy"></div>
       </div>
       <div class="row">
         <span class="num">[ 03 ]</span>
         <div><h3>Audio polish</h3><div class="pills"><span class="pill">Levels</span><span class="pill">Noise</span><span class="pill">Pacing</span></div></div>
         <p class="muted">Voices balanced, background noise reduced, long pauses and false starts tightened, personality left in.</p>
-        <div class="thumb"><div class="wave"><i style="height:44%"></i><i style="height:56%"></i><i style="height:50%"></i><i style="height:58%"></i><i style="height:46%"></i><i style="height:54%"></i><i style="height:57%"></i><i style="height:48%"></i><i style="height:55%"></i><i style="height:50%"></i></div></div>
+        <div class="thumb"><img src="img/fix-audio.jpg" alt="Waveform of a finished episode's leveled audio" width="440" height="240" loading="lazy"></div>
       </div>
     </div>
   </div>
@@ -568,7 +561,7 @@ if(navigator.globalPrivacyControl){window.fbq=function(){};}else{!function(f,b,e
         <h3>Per episode</h3>
         <div class="amt"><span data-price-episode>$350</span></div>
         <div class="sub">Pay as you go · up to <span data-raw-length>60</span> min raw</div>
-        <ul><li>Full multi-cam edit</li><li>Color matched across cameras</li><li>Audio-only version included</li><li>4K delivery</li><li>Unlimited revisions for 14 days</li><li><b>Buy 3, get the 4th free</b></li></ul>
+        <ul><li>Full multi-cam edit</li><li>Color matched across cameras</li><li>Audio cleaned, leveled and tightened</li><li>Intro, outro and sponsor reads dropped in</li><li>Audio-only version included</li><li>4K delivery</li><li>Review link in 72 hours</li><li>Unlimited revisions for 14 days</li><li><b>Buy 3, get the 4th free</b></li></ul>
         <a href="book.html?plan=episode" class="btn btn-ink">Book an episode <span class="dot">→</span></a>
       </div>
       <div class="plan pick">
@@ -617,7 +610,7 @@ if(navigator.globalPrivacyControl){window.fbq=function(){};}else{!function(f,b,e
 </section>
 
 <!-- FAQ -->
-<section id="faq" style="padding-top:0">
+<section id="faq">
   <div class="wrap">
     <div class="head"><h2>Common <span class="it">questions</span></h2></div>
     <div class="faq">
@@ -805,11 +798,6 @@ document.querySelectorAll(".ep").forEach(card => {
 const range = document.getElementById("baRange"), clip = document.getElementById("afterClip"), handle = document.getElementById("handle");
 function setBA(v){ clip.style.clipPath = `inset(0 0 0 ${v}%)`; handle.style.left = v + "%"; }
 range.addEventListener("input", e => setBA(e.target.value)); setBA(50);
-
-const cams = [...document.querySelectorAll("#cams .cam")], seq = [0,1,0,2,1]; let i = 0;
-function tally(){ cams.forEach(c => c.classList.remove("live")); cams[seq[i++ % seq.length]].classList.add("live"); }
-tally();
-if (!matchMedia("(prefers-reduced-motion: reduce)").matches) setInterval(tally, 1600);
 
 const q = new URLSearchParams(location.search);
 if (q.has("review") || !/podhouse\.media$/.test(location.hostname)) document.body.classList.add("review-on");
