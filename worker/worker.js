@@ -93,6 +93,8 @@ async function checkout(o, env) {
     file_link: o.files_later ? "" : (o.file_link || ""), files_later: o.files_later ? "yes" : "no",
     reference: o.reference || "", heard: o.heard || "", notes: o.notes || "", sms_consent: o.sms_consent ? "yes" : "no",
     utm: Object.entries(o.utm || {}).map(([k, v]) => `${k}=${v}`).join("&"),
+    terms_version: String(o.terms_version || ""), terms_accepted_at: String(o.terms_accepted_at || ""),
+    renewal_consent: o.renewal_consent ? "yes" : "no",
   };
 
   const p = new URLSearchParams();
@@ -116,6 +118,12 @@ async function checkout(o, env) {
     p.set(`metadata[${k}]`, String(v).slice(0, 500));
     if (recurring) p.set(`subscription_data[metadata][${k}]`, String(v).slice(0, 500));
   }
+  if (recurring) {
+    if (!o.renewal_consent) throw userErr("Please confirm the monthly renewal terms.");
+    const mo = items.find(i => i.recurring);
+    p.set("custom_text[submit][message]", `Weekly show renews automatically at $${mo.cents / 100}/month until you cancel. Cancel online anytime from the link in your receipt emails, or email hello@podhouse.media.`);
+  }
+  if (!o.terms_version) throw userErr("Please accept the Terms.");
   const s = await stripe("POST", "/v1/checkout/sessions", env, p);
   return { url: s.url, order_id: orderId };
 }

@@ -59,3 +59,8 @@ In book.html, CONFIG: set `checkoutApi` to your worker URL. Test with Stripe tes
 
 Prices live in two places: the PRICES block in book.html (what clients see) and the top of worker.js
 (what Stripe charges). Change both together.
+
+
+## Terms acceptance record (added 2026-12-21)
+Every checkout now stores `terms_version`, `terms_accepted_at` and `renewal_consent` in the Stripe Checkout Session metadata (and the subscription's metadata for Weekly show). That is your proof the client ticked the boxes. Optional Notion properties if you want them visible there too: **Terms version** (text), **Terms accepted** (date), **Renewal consent** (checkbox).
+Redeploy the worker after pulling this change (`wrangler deploy`).

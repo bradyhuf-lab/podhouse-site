@@ -193,7 +193,8 @@
   }
 </style>
 <!-- Meta Pixel -->
-<script>!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','1155623054026915');fbq('track','PageView');</script>
+<script>/* Meta Pixel. Skipped when the browser sends Global Privacy Control, as our Privacy policy promises. */
+if(navigator.globalPrivacyControl){window.fbq=function(){};}else{!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','1155623054026915');fbq('track','PageView');}</script>
 <noscript><img height="1" width="1" style="display:none" alt="" src="https://www.facebook.com/tr?id=1155623054026915&ev=PageView&noscript=1"></noscript>
 <!-- End Meta Pixel -->
 </head>
@@ -214,7 +215,7 @@
 <main class="wrap">
   <div class="intro">
     <h1>Book your edit. <span class="it">Takes about 3 minutes.</span></h1>
-    <p class="muted">Pick a plan, add any extras, share your files and check out. Your producer confirms everything by text before the edit starts.</p>
+    <p class="muted">Pick a plan, add any extras, share your files and check out. Your producer confirms everything by email (or text, if you opt in) before the edit starts.</p>
   </div>
 
   <nav class="steps" id="steps" aria-label="Booking steps">
@@ -241,7 +242,7 @@
             <span class="desc">Up to 4 episodes a month. $600 in bonuses with a 3-month commitment.</span></div></label>
           <label class="opt"><input type="radio" name="plan" value="launch"><div class="box">
             <span class="name">Show launch</span><span class="price">$1,500<small> one-time</small></span>
-            <span class="desc">2 edited episodes, show look, cover art, intro & outro music, 5 clips, hosting included, and distribution to the top 9 platforms.</span></div></label>
+            <span class="desc">2 edited episodes, show look, cover art, intro & outro music, 5 clips, hosting setup, and distribution to the top 9 platforms.</span></div></label>
         </div>
         <div class="group" id="commitGroup" style="display:none">
           <h3>Weekly show term</h3>
@@ -307,14 +308,14 @@
           <div><label class="f" for="fname">First name</label><input type="text" id="fname" autocomplete="given-name" required></div>
           <div><label class="f" for="lname">Last name</label><input type="text" id="lname" autocomplete="family-name" required></div>
           <div><label class="f" for="email">Email</label><input type="email" id="email" autocomplete="email" required></div>
-          <div><label class="f" for="phone">Mobile <span class="opt-t">(we'll text you)</span></label><input type="tel" id="phone" autocomplete="tel" required></div>
+          <div><label class="f" for="phone">Mobile <span class="opt-t">(optional)</span></label><input type="tel" id="phone" autocomplete="tel"></div>
           <div><label class="f" for="show">Show name</label><input type="text" id="show" placeholder="The Morning Build"></div>
           <div><label class="f" for="hosts">Host & guest names <span class="opt-t">(for titles)</span></label><input type="text" id="hosts" placeholder="Jordan Lee, guest: Sam Ortiz"></div>
         </div>
 
         <label class="f" for="files">File link <span class="opt-t">(Dropbox, Google Drive, Riverside, Frame.io)</span></label>
         <input type="url" id="files" placeholder="https://www.dropbox.com/…">
-        <label class="tick"><input type="checkbox" id="later"> I'll share files after I book (we'll text you an upload link)</label>
+        <label class="tick"><input type="checkbox" id="later"> I'll share files after I book (we'll email you an upload link)</label>
         <div class="note"><b>Heads up:</b><span>Please share the link only once <b>every camera and audio file</b> has finished uploading. Missing files are the #1 cause of delays.</span></div>
 
         <div class="grid2">
@@ -325,7 +326,7 @@
         <label class="f" for="notes">Notes for your editor <span class="opt-t">(optional)</span></label>
         <textarea id="notes" placeholder="Cut the first 5 minutes of mic checks. Our intro music is in the folder."></textarea>
 
-        <label class="tick"><input type="checkbox" id="sms"> <span class="small">I agree to receive texts and calls about my order at this number. Message and data rates may apply. Reply STOP to opt out. </span></label>
+        <label class="tick"><input type="checkbox" id="sms"> <span class="small"><b>Optional:</b> Text me PodHouse order updates (booking, file reminders, delivery links) at the mobile number above. About 2–6 messages per order. Message and data rates may apply. Reply STOP to opt out, HELP for help. Consent is not a condition of purchase. See our <a href="index.html#privacy">Privacy Policy</a>.</span></label>
       </section>
 
       <!-- STEP 5 REVIEW -->
@@ -333,17 +334,18 @@
         <h2>Review & pay</h2>
         <p class="sub muted">Check everything, then head to secure checkout.</p>
         <div class="rev" id="revList"></div>
-        <label class="tick"><input type="checkbox" id="terms"> <span class="small">I agree to the <a href="index.html#terms">Terms</a> and <a href="index.html#privacy">Privacy Policy</a>. If I used FIRST99, my first edit is covered by the refund guarantee.</span></label>
+        <label class="tick" id="renewWrap" hidden><input type="checkbox" id="renew"> <span class="small"><b>Subscription:</b> I understand Weekly show renews automatically every month at <b id="renewAmt">$850</b> until I cancel, and I can cancel online anytime from the "Manage subscription" link in my receipt emails, or by emailing hello@podhouse.media.</span></label>
+        <label class="tick"><input type="checkbox" id="terms"> <span class="small">I agree to the <a href="index.html#terms">Terms</a> and <a href="index.html#privacy">Privacy Policy</a>. If I used FIRST99, I can get a full refund within 7 days of my review link.</span></label>
       </section>
 
       <!-- DONE -->
       <section class="stage done" data-stage="5">
         <div class="big">🎙️</div>
-        <h2>You're booked. <span class="it">Check your phone.</span></h2>
+        <h2>You're booked. <span class="it">Check your email.</span></h2>
         <span class="ordno" id="ordNo">Order #PH-0000</span>
         <p class="muted" style="margin-top:14px" id="doneMsg">A receipt is on its way to your inbox.</p>
         <ol class="timeline">
-          <li class="now"><span class="n">1</span><span><b>Confirm by text</b><span class="muted">Your producer texts you back to confirm scope.</span></span></li>
+          <li class="now"><span class="n">1</span><span><b>We confirm scope</b><span class="muted">Your producer emails you (or texts, if you opted in) to confirm scope.</span></span></li>
           <li><span class="n">2</span><span><b id="tlFiles">Files received</b><span class="muted" id="tlFilesSub">We check every camera and audio file before the clock starts.</span></span></li>
           <li><span class="n">3</span><span><b>Edit in progress</b><span class="muted">Cut, color matched, audio polished, reviewed by our producer.</span></span></li>
           <li><span class="n">4</span><span><b>Review link</b><span class="muted" id="tlEta">Within 72 hours. Leave timestamped notes in Dropbox Replay.</span></span></li>
@@ -381,7 +383,7 @@
 
 <div class="mbar" id="mbar"><div><small id="mLabel">Due today</small><b id="mTotal">$0</b></div><button class="btn" type="button" id="mNext"><span id="mTxt">Continue</span> <span class="dot">→</span></button></div>
 
-<footer><div class="wrap"><span>PodHouse · A Huf Media company · <a href="mailto:hello@podhouse.media">hello@podhouse.media</a></span><span><a href="index.html">Back to site</a></span></div></footer>
+<footer><div class="wrap"><span>PodHouse · A Huf Media company · <a href="mailto:hello@podhouse.media">hello@podhouse.media</a></span><span><a href="index.html#terms">Terms</a> · <a href="index.html#privacy">Privacy</a> · <a href="index.html">Back to site</a></span></div></footer>
 
 <script>
 /* ============ PRICES & CONFIG ============ */
@@ -404,7 +406,7 @@ const ADDONS = [
 ];
 const COUPONS = { FIRST99: { firstEpisode: 99, label: "First episode $99", plans: ["episode"] } }; // new clients only; enforce in Stripe
 const CONFIG = {
-  checkoutApi: "",   // your Cloudflare Worker URL, e.g. https://checkout.podhouse.media ; empty = simulated checkout
+  checkoutApi: "https://podhouse-checkout.bradyhuf.workers.dev",   // your Cloudflare Worker URL, e.g. https://checkout.podhouse.media ; empty = simulated checkout
   clipOfferLink: ""  // Stripe Payment Link for the one-time "5 clips for $150" offer
 };
 /* ========================================= */
@@ -485,6 +487,7 @@ function render() {
     + (c.disc ? `<li class="disc"><span>${state.coupon} · ${COUPONS[state.coupon].label}</span><span>−${money(c.disc)}</span></li>` : "");
   $("#total").textContent = $("#mTotal").textContent = money(c.total);
   $("#totSub").textContent = c.plan.recurring ? `Then ${money(c.plan.price)}/mo for up to ${c.plan.perMonth} episodes · cancel anytime` : "One payment · no subscription";
+  $("#renewWrap").hidden = !c.plan.recurring; $("#renewAmt").textContent = money(c.plan.price);
   $("#eta").textContent = val("speed") === "rush" ? "24 hours" : "72 hours";
   // step 2 tweaks per plan
   $("#qtyGroup").style.display = planKey === "episode" ? "" : "none";
@@ -528,17 +531,18 @@ function validate(step) {
   let ok = true, first = null;
   const mark = (el, bad) => { el.classList.toggle("err", bad); if (bad) { ok = false; first = first || el; } };
   if (step === 3) {
-    ["fname", "lname", "phone"].forEach(id => mark($("#" + id), !$("#" + id).value.trim()));
+    ["fname", "lname"].forEach(id => mark($("#" + id), !$("#" + id).value.trim()));
     mark($("#email"), !/^\S+@\S+\.\S+$/.test($("#email").value));
     mark($("#files"), !$("#later").checked && !/^https?:\/\/\S+/.test($("#files").value));
-    if (!$("#sms").checked) { ok = false; $("#sms").closest(".tick").style.color = "var(--rust)"; first = first || $("#sms"); }
+    if ($("#sms").checked && !$("#phone").value.trim()) { ok = false; mark($("#phone"), true); first = first || $("#phone"); }
   }
   if (step === 4 && !$("#terms").checked) { ok = false; $("#terms").closest(".tick").style.color = "var(--rust)"; first = $("#terms"); }
+  if (step === 4 && calc().plan.recurring && !$("#renew").checked) { ok = false; $("#renew").closest(".tick").style.color = "var(--rust)"; first = first || $("#renew"); }
   if (first) first.focus();
   return ok;
 }
 ["fname","lname","email","phone","files"].forEach(id => $("#" + id).addEventListener("input", e => e.target.classList.remove("err")));
-["sms","terms"].forEach(id => $("#" + id).addEventListener("change", e => e.target.closest(".tick").style.color = ""));
+["sms","terms","renew"].forEach(id => $("#" + id).addEventListener("change", e => e.target.closest(".tick").style.color = ""));
 $("#later").addEventListener("change", e => { $("#files").disabled = e.target.checked; $("#files").classList.remove("err"); });
 
 function go(n) { state.step = n; state.maxStep = Math.max(state.maxStep, n); render(); window.scrollTo({ top: $("#steps").offsetTop - 12, behavior: "smooth" }); }
@@ -553,7 +557,7 @@ async function next() {
     first_name: $("#fname").value, last_name: $("#lname").value, email: $("#email").value, phone: $("#phone").value,
     show: $("#show").value, hosts: $("#hosts").value, file_link: $("#later").checked ? "" : $("#files").value,
     files_later: $("#later").checked, reference: $("#ref").value, heard: $("#heard").value, notes: $("#notes").value,
-    sms_consent: true, first_seen: launch.firstSeen, utm: Object.fromEntries([...qs].filter(([k]) => k.startsWith("utm_") || k === "fbclid"))
+    sms_consent: $("#sms").checked && !!$("#phone").value.trim(), terms_version: "2026-12-21", terms_accepted_at: new Date().toISOString(), renewal_consent: calc().plan.recurring ? $("#renew").checked : false, first_seen: launch.firstSeen, utm: Object.fromEntries([...qs].filter(([k]) => k.startsWith("utm_") || k === "fbclid"))
   };
   if (!CONFIG.checkoutApi && /podhouse\.media$/.test(location.hostname)) {   // live site without checkout connected: never fake a payment
     alert("Online checkout is being set up. Please book a quick call or email hello@podhouse.media and we'll get you booked today."); return;
