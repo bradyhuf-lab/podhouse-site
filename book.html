@@ -563,7 +563,7 @@ async function next() {
   const c = calc();
   const order = {
     plan: val("plan"), episodes: c.eps, length: val("length"), cameras: state.extraCams ? `${3 + state.extraCams} cameras` : "Up to 3 cameras", extra_cams: state.extraCams, speed: val("speed"),
-    addons: state.addons, coupon: state.coupon, subtotal: c.sub, discount: c.disc, total: c.total,
+    addons: state.addons, coupon: state.coupon === "FIRST149" ? "FIRST99" : state.coupon,   /* worker accepts FIRST99 as the intro code (priced server-side) */  subtotal: c.sub, discount: c.disc, total: c.total,
     first_name: $("#fname").value, last_name: $("#lname").value, email: $("#email").value, phone: $("#phone").value,
     show: $("#show").value, hosts: $("#hosts").value, file_link: $("#later").checked ? "" : $("#files").value,
     files_later: $("#later").checked, reference: $("#ref").value, heard: $("#heard").value, notes: $("#notes").value,
