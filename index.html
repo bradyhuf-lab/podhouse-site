@@ -380,7 +380,7 @@ if(navigator.globalPrivacyControl){window.fbq=function(){};}else{!function(f,b,e
         <p class="lead">A real editor watches every minute of your episode, cuts between cameras on the moments that land, matches the color and cleans up the audio. Review link in 72 hours, revisions until you love it.</p>
         <div class="ctas stack">
           <a href="book.html" class="btn btn-glow btn-xl">Book your edit <span class="dot">→</span></a>
-          <a href="#" data-booking class="call-link">Want to learn more? <u>Book a 15-min call</u> →</a>
+          <a href="#" data-booking class="call-link">Want to learn more? <u>Book a 30-min call</u> →</a>
         </div>
         <a class="trial-pill" data-launch href="book.html?plan=episode&code=FIRST99"><b>Launch offer</b><span>First episode $99, full refund within 7 days if you're not happy · ends in <span data-launch-left>7 days</span> →</span></a>
       </div>
@@ -636,7 +636,7 @@ if(navigator.globalPrivacyControl){window.fbq=function(){};}else{!function(f,b,e
       <details><summary><span class="num">[ 11 ]</span><span>Can you get it onto Apple, Spotify and YouTube for me?</span></summary><p>Yes. Add Distribution and we'll publish each episode to your podcast host (like Buzzsprout, Transistor or Spotify for Creators), which sends it to Apple Podcasts, Spotify, YouTube and the rest in one go, with your title, description and thumbnail. It's included in Show launch.</p></details>
       <details><summary><span class="num">[ 12 ]</span><span>Do I need to pay for podcast hosting?</span></summary><p>Yes, but it's small. With Show launch we set up a hosting account in your name (we recommend Transistor, about $19 a month) and connect it to Apple, Spotify, YouTube and more. You pay the host directly, so you always own your show and your listeners.</p></details>
       <details><summary><span class="num">[ 13 ]</span><span>Who owns the final video?</span></summary><p>You do. Full rights to the finished episode and any clips.</p></details>
-      <details><summary><span class="num">[ 14 ]</span><span>Do I have to get on a call?</span></summary><p>No. You can book and pay online in about 3 minutes. Rather talk first? Book a free 15-minute call or email hello@podhouse.media.</p></details>
+      <details><summary><span class="num">[ 14 ]</span><span>Do I have to get on a call?</span></summary><p>No. You can book and pay online in about 3 minutes. Rather talk first? Book a free 30-minute call or email hello@podhouse.media.</p></details>
     </div>
   </div>
 </section>
@@ -655,8 +655,8 @@ if(navigator.globalPrivacyControl){window.fbq=function(){};}else{!function(f,b,e
 <section style="padding-top:0">
   <div class="wrap">
     <div class="final-card">
-      <h2>Questions before you book?<br><span class="it" style="color:var(--glow)">Grab 15 minutes with our producer.</span></h2>
-      <a href="#" data-booking class="btn btn-glow btn-xl">Book a free 15-min call <span class="dot">→</span></a>
+      <h2>Questions before you book?<br><span class="it" style="color:var(--glow)">Grab 30 minutes with our producer.</span></h2>
+      <a href="#" data-booking class="btn btn-glow btn-xl">Book a free 30-min call <span class="dot">→</span></a>
     </div>
   </div>
 </section>
@@ -722,8 +722,8 @@ const CONFIG = {
   trialText: "First episode $99. Not happy? Full refund within 7 days of your review link.",
   spotsTotal: 2,     // new shows you accept per month
   spotsLeft: 2,      // KEEP THIS TRUE: lower it as new shows book each month
-  manageUrl: "",     // Stripe customer portal login link (Stripe › Settings › Billing › Customer portal). Shows "Manage subscription" in the footer.
-  bookingUrl: "",    // paste your Google Calendar appointment booking link; empty = opens an email
+  manageUrl: "https://billing.stripe.com/p/login/00w14ndDegQCeK2bGBg7e00",     // Stripe customer portal login link (Stripe › Settings › Billing › Customer portal). Shows "Manage subscription" in the footer.
+  bookingUrl: "https://calendar.app.google/s12xae7urwRAH2TH7",    // paste your Google Calendar appointment booking link; empty = opens an email
   formEndpoint: ""   // paste a CRM / Zapier / GHL webhook URL; empty = preview only
 };
 /* ================================ */
@@ -818,7 +818,7 @@ if (q.has("review") || !/podhouse\.media$/.test(location.hostname)) document.bod
 ["utm_source","utm_medium","utm_campaign","utm_content","fbclid"].forEach(k => { const el = document.querySelector(`[name="${k}"]`); if (el && q.get(k)) el.value = q.get(k); });
 
 document.querySelectorAll("[data-booking]").forEach(a => {
-  a.href = CONFIG.bookingUrl || "mailto:hello@podhouse.media?subject=" + encodeURIComponent("15-min call about my podcast");
+  a.href = CONFIG.bookingUrl || "mailto:hello@podhouse.media?subject=" + encodeURIComponent("Call about my podcast");
   if (CONFIG.bookingUrl) { a.target = "_blank"; a.rel = "noopener"; }
 });
 document.querySelectorAll("[data-open]").forEach(a => a.addEventListener("click", e => {
