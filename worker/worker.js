@@ -76,7 +76,7 @@ async function checkout(o, env) {
     add("Weekly show (up to 4 episodes a month)", plan.price, 1, true);
     if (o.term === "monthly") add("Show setup (one-time)", SETUP_FEE);
   } else {
-    add("Show launch (2 episodes, show look, cover art, 5 clips, distribution setup)", plan.price);
+    add("Show launch (2 episodes, show look, cover art, intro/outro music, 5 clips, hosting setup, distribution to top 9 platforms)", plan.price);
   }
   if (lenX) add(`Extra length (${o.length === "120" ? "90–120" : "60–90"} min)`, lenX, eps);
   if (rush) add("Rush 24-hour turnaround", RUSH, eps);
