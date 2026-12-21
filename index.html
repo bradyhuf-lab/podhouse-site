@@ -80,7 +80,7 @@
   body.trial-on .trial-pill{display:inline-flex}
 
   .frame{background:var(--forest-2);border-radius:22px;padding:12px}
-  .ba{position:relative;aspect-ratio:16/10;border-radius:14px;overflow:hidden;user-select:none;touch-action:pan-y}
+  .ba{position:relative;aspect-ratio:16/9;background:#1b241f;border-radius:14px;overflow:hidden;user-select:none;touch-action:pan-y}
   .scene{position:absolute;inset:0;background:linear-gradient(180deg,#3b2f26 0%,#20180f 70%,#120d08 100%)}
   .scene .glow{position:absolute;right:10%;top:6%;width:42%;height:62%;background:radial-gradient(closest-side,rgba(255,196,120,.45),transparent)}
   .scene .table{position:absolute;left:0;right:0;bottom:0;height:22%;background:linear-gradient(180deg,#4a3324,#24180f)}
@@ -90,6 +90,7 @@
   .person.p1{left:12%} .person.p2{right:12%} .person.p2 .b{background:#6b3d2e} .person.p2 .h{background:#a9714f}
   .before{filter:hue-rotate(-28deg) saturate(.5) brightness(.8) contrast(.9)}
   .after{position:absolute;inset:0;clip-path:inset(0 0 0 50%)}
+  .ba-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
   .handle{position:absolute;top:0;bottom:0;left:50%;width:2px;background:var(--cream);pointer-events:none}
   .handle::after{content:"↔";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:42px;height:42px;border-radius:50%;background:var(--cream);color:var(--forest);display:grid;place-items:center;font-weight:700}
   .ba input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize;margin:0}
@@ -387,12 +388,8 @@ if(navigator.globalPrivacyControl){window.fbq=function(){};}else{!function(f,b,e
       <div>
         <div class="frame">
           <div class="ba">
-            <div class="scene before"><div class="glow"></div><div class="table"></div>
-              <div class="person p1"><div class="h"></div><div class="b"></div></div>
-              <div class="person p2"><div class="h"></div><div class="b"></div></div></div>
-            <div class="after" id="afterClip"><div class="scene"><div class="glow"></div><div class="table"></div>
-              <div class="person p1"><div class="h"></div><div class="b"></div></div>
-              <div class="person p2"><div class="h"></div><div class="b"></div></div></div></div>
+            <img class="ba-img" src="img/ba-raw.jpg" alt="Raw camera footage: flat, grey and washed out" width="1600" height="900">
+            <div class="after" id="afterClip"><img class="ba-img" src="img/ba-edit.jpg" alt="The same frame after our edit: color corrected and graded" width="1600" height="900"></div>
             <div class="handle" id="handle"></div>
             <span class="tag l">Raw</span><span class="tag r">Our edit</span>
             <input type="range" min="0" max="100" value="50" id="baRange" aria-label="Drag to compare raw and edited footage">
