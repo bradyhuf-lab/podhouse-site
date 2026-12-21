@@ -105,7 +105,7 @@
   .after{position:absolute;inset:0;clip-path:inset(0 0 0 50%)}
   .ba-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
   .handle{position:absolute;top:0;bottom:0;left:50%;width:2px;background:var(--cream);pointer-events:none}
-  .handle::after{content:"↔";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:42px;height:42px;border-radius:50%;background:var(--cream);color:var(--forest);display:grid;place-items:center;font-weight:700}
+  .handle::after{content:"\2194\FE0E";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:42px;height:42px;border-radius:50%;background:var(--cream);color:var(--forest);display:grid;place-items:center;font-weight:700}
   .ba input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize;margin:0}
   .tag{position:absolute;top:12px;font-size:12px;font-weight:600;padding:5px 10px;border-radius:999px;background:rgba(15,25,20,.7);color:var(--cream)}
   .tag.l{left:12px} .tag.r{right:12px;color:var(--glow)}
@@ -151,8 +151,8 @@
   .ep.big .ep-screen{aspect-ratio:16/9}
   .ep:hover .ep-screen{transform:translateY(-3px)}
   .ep.playing .ep-screen{transform:none}
-  .ep-play{position:absolute;right:18px;bottom:18px;width:52px;height:52px;border-radius:50%;background:var(--glow);color:var(--forest);display:grid;place-items:center;font-size:18px;padding-left:3px}
-  .ep.big .ep-play{width:76px;height:76px;font-size:26px;right:32px;bottom:32px}
+  .ep-play{position:absolute;right:18px;bottom:18px;width:52px;height:52px;border-radius:50%;background:var(--glow);color:var(--forest);display:grid;place-items:center;font-size:22px;padding-left:2px}
+  .ep.big .ep-play{width:76px;height:76px;font-size:30px;right:32px;bottom:32px}
   .ep-title{position:absolute;left:20px;top:18px;right:80px;font-weight:600;font-size:22px;letter-spacing:-.03em;line-height:1.05}
   .ep-title .it{display:block;color:var(--glow);font-size:.9em}
   .ep.big .ep-title{left:36px;top:32px;font-size:clamp(36px,5vw,64px)}
@@ -429,26 +429,26 @@ if(navigator.globalPrivacyControl){window.fbq=function(){};}else{!function(f,b,e
     <!-- On podhouse.media, swap these links for YouTube or Vimeo embeds (unlisted is fine). -->
     <div class="eps">
       <div class="ep big" data-full="https://www.dropbox.com/scl/fi/fa4zw9emhvvxubb01kqo4/241211_Podcast_16x9_V1.mp4?rlkey=mna0yw4uzobtbuuusfoho0jy1&amp;raw=1" data-preview="previews/overflow.mp4">
-        <span class="ep-screen"><video playsinline preload="metadata"></video><span class="ep-play">▶</span><span class="ep-title">Overflow Summit<span class="it">Full episode</span></span><span class="ep-tag">Multi-cam · edited by PodHouse</span></span>
+        <span class="ep-screen"><video playsinline preload="metadata"></video><span class="ep-play" aria-hidden="true"><svg viewBox="0 0 24 24" width="1em" height="1em"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z" fill="currentColor"/></svg></span><span class="ep-title">Overflow Summit<span class="it">Full episode</span></span><span class="ep-tag">Multi-cam · edited by PodHouse</span></span>
         <span class="meta"><b>Overflow Summit · Full episode</b><button type="button" class="full-btn" data-title="Overflow Summit">Watch full episode <span aria-hidden="true">⤢</span></button></span></div>
       <div class="ep" data-preview="previews/steadpoint-12.mp4">
-        <span class="ep-screen"><video playsinline preload="metadata"></video><span class="ep-play">▶</span><span class="ep-title">Steadpoint<span class="it">Episode 12</span></span><span class="ep-tag">Multi-cam · edited by PodHouse</span></span>
+        <span class="ep-screen"><video playsinline preload="metadata"></video><span class="ep-play" aria-hidden="true"><svg viewBox="0 0 24 24" width="1em" height="1em"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z" fill="currentColor"/></svg></span><span class="ep-title">Steadpoint<span class="it">Episode 12</span></span><span class="ep-tag">Multi-cam · edited by PodHouse</span></span>
         <span class="meta"><b>Steadpoint · Episode 12</b></span></div>
       <div class="ep" data-preview="previews/chipchat-5.mp4">
-        <span class="ep-screen"><video playsinline preload="metadata"></video><span class="ep-play">▶</span><span class="ep-title">Chip Chat<span class="it">Episode 5</span></span><span class="ep-tag">Multi-cam · edited by PodHouse</span></span>
+        <span class="ep-screen"><video playsinline preload="metadata"></video><span class="ep-play" aria-hidden="true"><svg viewBox="0 0 24 24" width="1em" height="1em"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z" fill="currentColor"/></svg></span><span class="ep-title">Chip Chat<span class="it">Episode 5</span></span><span class="ep-tag">Multi-cam · edited by PodHouse</span></span>
         <span class="meta"><b>Chip Chat · Episode 5</b></span></div>
       <div class="ep" data-preview="previews/casey-lau.mp4">
-        <span class="ep-screen"><video playsinline preload="metadata"></video><span class="ep-play">▶</span><span class="ep-title">Casey Lau<span class="it">Interview</span></span><span class="ep-tag">Multi-cam · edited by PodHouse</span></span>
+        <span class="ep-screen"><video playsinline preload="metadata"></video><span class="ep-play" aria-hidden="true"><svg viewBox="0 0 24 24" width="1em" height="1em"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z" fill="currentColor"/></svg></span><span class="ep-title">Casey Lau<span class="it">Interview</span></span><span class="ep-tag">Multi-cam · edited by PodHouse</span></span>
         <span class="meta"><b>Casey Lau · Interview</b></span></div>
       <div class="ep" data-preview="previews/steadpoint-5.mp4">
-        <span class="ep-screen"><video playsinline preload="metadata"></video><span class="ep-play">▶</span><span class="ep-title">Steadpoint<span class="it">Episode 5</span></span><span class="ep-tag">Multi-cam · edited by PodHouse</span></span>
+        <span class="ep-screen"><video playsinline preload="metadata"></video><span class="ep-play" aria-hidden="true"><svg viewBox="0 0 24 24" width="1em" height="1em"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z" fill="currentColor"/></svg></span><span class="ep-title">Steadpoint<span class="it">Episode 5</span></span><span class="ep-tag">Multi-cam · edited by PodHouse</span></span>
         <span class="meta"><b>Steadpoint · Episode 5</b></span></div>
     </div>
     <!-- Video testimonials: hidden until reviews are in. Remove style="display:none" to show. -->
     <div class="voices" style="display:none">
-      <div class="voice"><div class="v slot ph">▶</div><div><div class="stars">★★★★★</div><p class="ph">[Video testimonial · client name, show]</p></div></div>
-      <div class="voice"><div class="v slot ph">▶</div><div><div class="stars">★★★★★</div><p class="ph">[Video testimonial · client name, show]</p></div></div>
-      <div class="voice"><div class="v slot ph">▶</div><div><div class="stars">★★★★★</div><p class="ph">[Video testimonial · client name, show]</p></div></div>
+      <div class="voice"><div class="v slot ph">▶︎</div><div><div class="stars">★★★★★</div><p class="ph">[Video testimonial · client name, show]</p></div></div>
+      <div class="voice"><div class="v slot ph">▶︎</div><div><div class="stars">★★★★★</div><p class="ph">[Video testimonial · client name, show]</p></div></div>
+      <div class="voice"><div class="v slot ph">▶︎</div><div><div class="stars">★★★★★</div><p class="ph">[Video testimonial · client name, show]</p></div></div>
     </div>
   </div>
 </section>
