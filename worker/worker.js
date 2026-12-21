@@ -21,7 +21,6 @@ const SETUP_FEE = 250;                              // Weekly show, month to mon
 const ADDONS = {
   social: { name: "Grow on Social bundle (5 captioned clips + thumbnail)", price: 219, max: 10 },
   clip:  { name: "Vertical clips", price: 50, max: 20 },
-  pack:  { name: "Clip pack (5 clips)", price: 200, max: 10 },
   thumb: { name: "Custom thumbnail", price: 40, max: 10 },
   caps:  { name: "Captions + SRT", price: 40, max: 10 },
   lower: { name: "Lower thirds & graphics", price: 50, max: 10 },

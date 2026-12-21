@@ -398,7 +398,6 @@ const RUSH = 100;                                   // per episode
 const ADDONS = [
   { id: "social", name: "Grow on Social bundle", desc: "5 captioned vertical clips + a custom thumbnail. Most popular, save $21", price: 219, unit: "ep", max: 10 },
   { id: "clip",   name: "Vertical clips",          desc: "Captioned 9:16 cuts for Reels, Shorts & TikTok", price: 50,  unit: "clip", max: 20 },
-  { id: "pack",   name: "Clip pack",               desc: "5 vertical clips from one episode",              price: 200, unit: "ep",   max: 10 },
   { id: "thumb",  name: "Custom thumbnail",        desc: "Designed YouTube thumbnail, 2 options",          price: 40,  unit: "ep",   max: 10 },
   { id: "caps",   name: "Captions + SRT",          desc: "Burned-in captions or an SRT file",              price: 40,  unit: "ep",   max: 10 },
   { id: "lower",  name: "Lower thirds & graphics", desc: "Name titles, sponsor and topic cards",           price: 50,  unit: "ep",   max: 10 },
@@ -580,7 +579,7 @@ async function next() {
   $("#doneMsg").textContent = `A receipt for ${money(c.total)} is on its way to ${order.email}.`;
   $("#tlEta").textContent = `Within ${val("speed") === "rush" ? 24 : 72} hours of receiving all files. Leave timestamped notes in Dropbox Replay.`;
   if (order.files_later) { $("#tlFiles").textContent = "Share your files"; $("#tlFilesSub").textContent = "We'll text you an upload link. The clock starts once every file is in."; }
-  $("#oto").style.display = (state.addons.pack || 0) ? "none" : "";
+  $("#oto").style.display = (state.addons.social || 0) ? "none" : "";   // already bought the clips bundle: skip the clip offer
   $("#rollNote").style.display = val("plan") === "episode" ? "" : "none";
   go(5);
 }
