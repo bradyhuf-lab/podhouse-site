@@ -17,7 +17,7 @@ const PLANS = {
 };
 const LENGTH = { "60": 0, "90": 75, "120": 150 };   // extra per episode
 const RUSH = 100;                                   // per episode
-const SETUP_FEE = 250;                              // Weekly show, month to month only
+const EXTRA_CAM = 35;                               // per camera angle over 3, per episode
 const ADDONS = {
   social: { name: "Grow on Social bundle (5 captioned clips + thumbnail)", price: 219, max: 10 },
   clip:  { name: "Vertical clips", price: 50, max: 20 },
@@ -72,13 +72,14 @@ async function checkout(o, env) {
       add(free ? `Episode edit (buy 3, get 1 free: ${free} free)` : "Episode edit", plan.price, eps - free);
     }
   } else if (o.plan === "weekly") {
-    add("Weekly show (up to 4 episodes a month)", plan.price, 1, true);
-    if (o.term === "monthly") add("Show setup (one-time)", SETUP_FEE);
+    add("Weekly show (up to 4 episodes a month, 3-month minimum)", plan.price, 1, true);
   } else {
     add("Show launch (2 episodes, show look, cover art, intro/outro music, 5 clips, hosting setup, distribution to top 9 platforms)", plan.price);
   }
   if (lenX) add(`Extra length (${o.length === "120" ? "90–120" : "60–90"} min)`, lenX, eps);
   if (rush) add("Rush 24-hour turnaround", RUSH, eps);
+  const xc = clamp(int(o.extra_cams), 0, 6);
+  if (xc) add(`Extra camera angles (${xc} per episode)`, EXTRA_CAM * xc, eps);
   for (const [id, q] of Object.entries(o.addons || {})) {
     const a = ADDONS[id]; if (a) add(a.name, a.price, clamp(int(q), 0, a.max));
   }
@@ -120,7 +121,7 @@ async function checkout(o, env) {
   if (recurring) {
     if (!o.renewal_consent) throw userErr("Please confirm the monthly renewal terms.");
     const mo = items.find(i => i.recurring);
-    p.set("custom_text[submit][message]", `Weekly show renews automatically at $${mo.cents / 100}/month until you cancel. Cancel online anytime from the link in your receipt emails, or email hello@podhouse.media.`);
+    p.set("custom_text[submit][message]", `Weekly show bills $${mo.cents / 100}/month with a 3-month minimum, then renews monthly until you cancel. Cancel online anytime from the link in your receipt emails, or email hello@podhouse.media.`);
   }
   if (!o.terms_version) throw userErr("Please accept the Terms.");
   const s = await stripe("POST", "/v1/checkout/sessions", env, p);
