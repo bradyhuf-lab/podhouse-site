@@ -19,7 +19,7 @@ const LENGTH = { "60": 0, "90": 75, "120": 150 };   // extra per episode
 const RUSH = 100;                                   // per episode
 const SETUP_FEE = 250;                              // Weekly show, month to month only
 const ADDONS = {
-  social: { name: "Grow on Social bundle (5 clips + captions + thumbnail)", price: 249, max: 10 },
+  social: { name: "Grow on Social bundle (5 captioned clips + thumbnail)", price: 219, max: 10 },
   clip:  { name: "Vertical clips", price: 50, max: 20 },
   pack:  { name: "Clip pack (5 clips)", price: 200, max: 10 },
   thumb: { name: "Custom thumbnail", price: 40, max: 10 },

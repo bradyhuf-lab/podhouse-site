@@ -75,7 +75,9 @@
   .hero p.lead{font-size:19px;color:var(--mist);max-width:500px}
   .hero .ctas{display:flex;gap:12px;flex-wrap:wrap;margin-top:32px}
   .rating{margin-top:22px;font-size:14px;color:var(--mist);display:flex;gap:10px;align-items:center}
-  .trial-pill{text-decoration:none;cursor:pointer;display:none;margin-top:24px;font-size:14px;color:var(--cream);background:var(--forest-2);border-radius:999px;padding:8px 14px;align-items:center;gap:10px;width:max-content;max-width:100%}
+  .trial-pill{text-decoration:none;cursor:pointer;display:none;margin-top:24px;font-size:14px;color:var(--cream);background:var(--forest-2);border-radius:999px;padding:8px 14px;align-items:center;gap:10px;max-width:100%;line-height:1.35}
+  .trial-pill b{flex:none}
+  @media (max-width:640px){.trial-pill{border-radius:18px;align-items:flex-start}}
   .trial-pill b{background:var(--glow);color:var(--forest);border-radius:999px;padding:2px 8px;font-size:12px}
   body.trial-on .trial-pill{display:inline-flex}
 
@@ -275,7 +277,7 @@
   .final-card h2{font-size:clamp(44px,6vw,84px)}
   footer{padding:48px 0 110px;font-size:14px;color:var(--walnut)}
   footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;align-items:center}
-  footer nav{display:flex;gap:20px} footer a{text-decoration:none} footer a:hover{color:var(--forest)}
+  footer nav{display:flex;gap:10px 20px;flex-wrap:wrap} footer a{text-decoration:none} footer a:hover{color:var(--forest)}
 
   dialog.legal{max-width:640px;width:calc(100% - 32px);border:0;border-radius:24px;padding:34px;background:var(--bone);color:var(--forest);max-height:85vh}
   dialog.legal::backdrop{background:rgba(18,28,22,.55)}
@@ -399,7 +401,7 @@ if(navigator.globalPrivacyControl){window.fbq=function(){};}else{!function(f,b,e
         <div class="cap"><span>Drag to compare raw and edited</span></div>
         <div class="stats">
           <div><b><span data-turnaround>72</span>h</b><span>Typical turnaround</span></div>
-          <div><b>4K</b><span>Video + audio versions</span></div>
+          <div><b>4K</b><span>Masters, plus an audio-only file</span></div>
         </div>
       </div>
     </div>
@@ -518,7 +520,7 @@ if(navigator.globalPrivacyControl){window.fbq=function(){};}else{!function(f,b,e
           <tr><td>Audio-only version included</td><td class="us">Yes</td><td>Basic</td><td class="hide-sm">Varies</td></tr>
           <tr><td>Cuts on reactions and timing</td><td class="us">Yes</td><td class="no">No</td><td class="hide-sm">Sometimes</td></tr>
           <tr><td>Color matched across cameras</td><td class="us">Yes</td><td class="no">No</td><td class="no hide-sm">Extra</td></tr>
-          <tr><td>Unlimited revisions</td><td class="us">Yes</td><td>You redo it</td><td class="no hide-sm">2–3 rounds</td></tr>
+          <tr><td>Unlimited revisions for 14 days</td><td class="us">Yes</td><td>You redo it</td><td class="no hide-sm">2–3 rounds</td></tr>
           <tr><td>A person you can text</td><td class="us">Yes</td><td class="no">No</td><td class="hide-sm">Hit or miss</td></tr>
         </tbody>
       </table>
@@ -595,7 +597,7 @@ if(navigator.globalPrivacyControl){window.fbq=function(){};}else{!function(f,b,e
     <div class="addon-block">
       <div class="addon-head"><h3>Add-ons</h3><span class="muted">Add to any plan, per episode.</span></div>
       <div class="addon-grid">
-        <div class="addon star"><b>Grow on Social bundle</b><span class="muted">5 captioned clips + SRT captions + custom thumbnail. Save $31</span><em>$249<small>/ep</small></em></div>
+        <div class="addon star"><b>Grow on Social bundle</b><span class="muted">5 captioned vertical clips + a custom thumbnail. Save $21</span><em>$219<small>/ep</small></em></div>
         <div class="addon"><b>Vertical clips</b><span class="muted">Captioned 9:16 cuts for Reels, Shorts & TikTok</span><em>$50<small>/clip</small></em></div>
         <div class="addon"><b>Clip pack</b><span class="muted">5 vertical clips from one episode</span><em>$200<small>/ep</small></em></div>
         <div class="addon"><b>Custom thumbnail</b><span class="muted">Designed YouTube thumbnail, 2 options</span><em>$40<small>/ep</small></em></div>

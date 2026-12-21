@@ -15,6 +15,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@1,6..72,400&display=swap" rel="stylesheet">
 <style>
+  [hidden]{display:none !important}
   :root{
     --forest:#1F3A2E; --forest-2:#2B4A3C; --forest-line:#3E5A4C;
     --cream:#F4EEE2; --bone:#FBF8F1; --sand:#E8DDC8; --line:#D8CCB6;
@@ -200,7 +201,7 @@ if(navigator.globalPrivacyControl){window.fbq=function(){};}else{!function(f,b,e
 </head>
 <body>
 
-<div class="promo" id="promo" data-launch>Launch offer: <b>your first episode is $99</b> with code <b>FIRST99</b>, risk-free. Ends in <b data-launch-left>7 days</b>.</div>
+<div class="promo" id="promo" data-launch>Launch offer: <b>your first episode is $99</b> with code <b>FIRST99</b>, full refund within 7 days if you're not happy. Ends in <b data-launch-left>7 days</b>.</div>
 
 <header class="top">
   <div class="wrap">
@@ -375,8 +376,8 @@ if(navigator.globalPrivacyControl){window.fbq=function(){};}else{!function(f,b,e
       <div class="coupon"><input type="text" id="code" placeholder="Promo code" aria-label="Promo code"><button type="button" id="applyCode">Apply</button></div>
       <div class="cmsg" id="cmsg"></div>
       <div class="eta"><span>First review link</span><b id="eta">72 hours</b></div>
-      <div class="guar" data-launch><span class="seal">✓</span><span><b>First edit risk-free</b>Pay nothing if you don't love it. We refund your first episode in full, just reply to the review link.</span></div>
-      <div class="trust"><span>🔒 Secure card payment</span><span>✓ Unlimited revisions on every edit</span><span>✓ You own your files and footage</span></div>
+      <div class="guar" data-launch><span class="seal">✓</span><span><b>First edit risk-free with FIRST99</b>Not happy? Tell us within 7 days of your review link and we refund that order in full.</span></div>
+      <div class="trust"><span>🔒 Secure payment by card or bank (ACH)</span><span>✓ Unlimited revisions for 14 days</span><span>✓ You own your files and footage</span></div>
     </aside>
   </div>
 </main>
@@ -395,7 +396,7 @@ const PLANS = {
 const LENGTH = { "60": 0, "90": 75, "120": 150 };   // extra per episode
 const RUSH = 100;                                   // per episode
 const ADDONS = [
-  { id: "social", name: "Grow on Social bundle", desc: "5 captioned clips + SRT captions + custom thumbnail. Most popular, save $31", price: 249, unit: "ep", max: 10 },
+  { id: "social", name: "Grow on Social bundle", desc: "5 captioned vertical clips + a custom thumbnail. Most popular, save $21", price: 219, unit: "ep", max: 10 },
   { id: "clip",   name: "Vertical clips",          desc: "Captioned 9:16 cuts for Reels, Shorts & TikTok", price: 50,  unit: "clip", max: 20 },
   { id: "pack",   name: "Clip pack",               desc: "5 vertical clips from one episode",              price: 200, unit: "ep",   max: 10 },
   { id: "thumb",  name: "Custom thumbnail",        desc: "Designed YouTube thumbnail, 2 options",          price: 40,  unit: "ep",   max: 10 },
@@ -518,7 +519,7 @@ function buildReview(c) {
     ["Plan", c.plan.name + (val("plan") === "episode" ? ` × ${state.episodes}` : ""), 0],
     ["Episode", `${$(`input[name=length]:checked`).closest(".opt").querySelector(".name").textContent} · ${val("cams")} · ${val("speed") === "rush" ? "Rush 24h" : "Standard 72h"}`, 1],
     ["Extras", ex, 2],
-    ["Contact", `${$("#fname").value} ${$("#lname").value} · ${$("#email").value} · ${$("#phone").value}`, 3],
+    ["Contact", [`${$("#fname").value} ${$("#lname").value}`, $("#email").value, $("#phone").value].filter(x => x.trim()).join(" · "), 3],
     ["Show", $("#show").value || "—", 3],
     ["Files", files, 3]
   ];
