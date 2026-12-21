@@ -98,7 +98,8 @@ async function checkout(o, env) {
   const p = new URLSearchParams();
   const recurring = items.some(i => i.recurring);
   p.set("mode", recurring ? "subscription" : "payment");
-  p.set("success_url", `${env.SITE_URL}/book.html?paid=1&session_id={CHECKOUT_SESSION_ID}`);
+  const totalDollars = items.reduce((t, i) => t + i.cents * i.qty, 0) / 100;
+  p.set("success_url", `${env.SITE_URL}/book.html?paid=1&v=${totalDollars}&session_id={CHECKOUT_SESSION_ID}`);
   p.set("cancel_url", `${env.SITE_URL}/book.html`);
   p.set("customer_email", o.email);
   p.set("client_reference_id", orderId);
