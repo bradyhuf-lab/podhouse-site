@@ -135,12 +135,25 @@
   .ep-screen{position:relative;display:block;aspect-ratio:16/9;border-radius:20px;overflow:hidden;background:radial-gradient(120% 90% at 80% 10%,#3E5A4C 0%,var(--forest) 55%,#16291F 100%);color:var(--cream);transition:transform .2s}
   .ep.big .ep-screen{aspect-ratio:16/9}
   .ep:hover .ep-screen{transform:translateY(-3px)}
+  .ep.playing .ep-screen{transform:none}
   .ep-play{position:absolute;right:18px;bottom:18px;width:52px;height:52px;border-radius:50%;background:var(--glow);color:var(--forest);display:grid;place-items:center;font-size:18px;padding-left:3px}
   .ep.big .ep-play{width:76px;height:76px;font-size:26px;right:32px;bottom:32px}
   .ep-title{position:absolute;left:20px;top:18px;right:80px;font-weight:600;font-size:22px;letter-spacing:-.03em;line-height:1.05}
   .ep-title .it{display:block;color:var(--glow);font-size:.9em}
   .ep.big .ep-title{left:36px;top:32px;font-size:clamp(36px,5vw,64px)}
   .meta span{white-space:nowrap}
+  .ep-screen{cursor:pointer}
+  .full-btn{font:600 14px var(--sans);color:var(--forest);background:var(--sand);border:0;border-radius:999px;padding:8px 14px;cursor:pointer;white-space:nowrap;flex:none;align-self:flex-start}
+  .ep:not(.big) .meta{flex-direction:column;align-items:flex-start;gap:10px}
+  .full-btn:hover{background:var(--glow);color:var(--bone)}
+  .full-btn span{margin-left:4px}
+  dialog.player{width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#0b120e;color:var(--cream)}
+  dialog.player::backdrop{background:#0b120e}
+  dialog.player .pbar{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:14px 20px;z-index:2;background:linear-gradient(180deg,rgba(0,0,0,.6),transparent);pointer-events:none}
+  dialog.player .pbar b{font-size:15px}
+  dialog.player .pclose{pointer-events:auto;border:0;background:rgba(255,255,255,.16);color:#fff;width:44px;height:44px;border-radius:50%;font-size:22px;cursor:pointer}
+  dialog.player video,dialog.player iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000;object-fit:contain}
+  dialog.player .pnote{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;max-width:420px;padding:20px;display:none}
   .ep-tag{position:absolute;left:20px;bottom:18px;font-size:12px;color:var(--mist)}
   .ep.big .ep-tag{left:36px;bottom:32px;font-size:14px}
   .ep-screen video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000;opacity:0;transition:opacity .3s}
@@ -407,25 +420,25 @@ if(navigator.globalPrivacyControl){window.fbq=function(){};}else{!function(f,b,e
   <div class="wrap">
     <div class="head">
       <h2>Real episodes, <span class="it">edited by us</span></h2>
-      <p class="muted">Real shows we've cut. Tap a card for a quick preview, or open the full episode.</p>
+      <p class="muted">Real shows we've cut. Hit play for a quick preview, or watch the full episode right here.</p>
     </div>
     <!-- On podhouse.media, swap these links for YouTube or Vimeo embeds (unlisted is fine). -->
     <div class="eps">
-      <a class="ep big" href="https://www.dropbox.com/scl/fi/cslg082kusaxyqklwv4qp/260915_Steadpoint-Episode_12_V1.mp4?rlkey=bgjqfw3cqr2owm1vgljc8xplp&amp;dl=0" data-preview="previews/steadpoint-12.mp4" target="_blank" rel="noopener">
+      <div class="ep big" data-full="https://www.dropbox.com/scl/fi/cslg082kusaxyqklwv4qp/260915_Steadpoint-Episode_12_V1.mp4?rlkey=bgjqfw3cqr2owm1vgljc8xplp&amp;raw=1" data-preview="previews/steadpoint-12.mp4">
         <span class="ep-screen"><video playsinline preload="metadata"></video><span class="ep-play">▶</span><span class="ep-title">Steadpoint<span class="it">Episode 12</span></span><span class="ep-tag">Multi-cam · edited by PodHouse</span></span>
-        <span class="meta"><b>Steadpoint · Episode 12</b><span class="muted">Full episode ↗</span></span></a>
-      <a class="ep" href="https://www.dropbox.com/scl/fi/fa4zw9emhvvxubb01kqo4/241211_Podcast_16x9_V1.mp4?rlkey=mna0yw4uzobtbuuusfoho0jy1&amp;dl=0" data-preview="previews/overflow.mp4" target="_blank" rel="noopener">
+        <span class="meta"><b>Steadpoint · Episode 12</b><button type="button" class="full-btn" data-title="Steadpoint · Episode 12">Watch full episode <span aria-hidden="true">⤢</span></button></span></div>
+      <div class="ep" data-full="https://www.dropbox.com/scl/fi/fa4zw9emhvvxubb01kqo4/241211_Podcast_16x9_V1.mp4?rlkey=mna0yw4uzobtbuuusfoho0jy1&amp;raw=1" data-preview="previews/overflow.mp4">
         <span class="ep-screen"><video playsinline preload="metadata"></video><span class="ep-play">▶</span><span class="ep-title">Overflow Podcast<span class="it">Episode</span></span><span class="ep-tag">Multi-cam · edited by PodHouse</span></span>
-        <span class="meta"><b>Overflow Podcast</b><span class="muted">Full episode ↗</span></span></a>
-      <a class="ep" href="https://www.dropbox.com/scl/fi/0982ijffarifsq8eko8hh/251015_ChipChat_E5_V4.mp4?rlkey=7p9hkquseqjkfbgi1uy5aago5&amp;dl=0" data-preview="previews/chipchat-5.mp4" target="_blank" rel="noopener">
+        <span class="meta"><b>Overflow Podcast</b><button type="button" class="full-btn" data-title="Overflow Podcast">Watch full episode <span aria-hidden="true">⤢</span></button></span></div>
+      <div class="ep" data-full="https://www.dropbox.com/scl/fi/0982ijffarifsq8eko8hh/251015_ChipChat_E5_V4.mp4?rlkey=7p9hkquseqjkfbgi1uy5aago5&amp;raw=1" data-preview="previews/chipchat-5.mp4">
         <span class="ep-screen"><video playsinline preload="metadata"></video><span class="ep-play">▶</span><span class="ep-title">Chip Chat<span class="it">Episode 5</span></span><span class="ep-tag">Multi-cam · edited by PodHouse</span></span>
-        <span class="meta"><b>Chip Chat · Episode 5</b><span class="muted">Full episode ↗</span></span></a>
-      <a class="ep" href="https://www.dropbox.com/scl/fi/wfhpspkhxunweeijqetju/Casey-Lau.mp4?rlkey=nj76w7a6ppc3c6n5k7ct5e2vp&amp;dl=0" data-preview="previews/casey-lau.mp4" target="_blank" rel="noopener">
+        <span class="meta"><b>Chip Chat · Episode 5</b><button type="button" class="full-btn" data-title="Chip Chat · Episode 5">Watch full episode <span aria-hidden="true">⤢</span></button></span></div>
+      <div class="ep" data-full="https://www.dropbox.com/scl/fi/wfhpspkhxunweeijqetju/Casey-Lau.mp4?rlkey=nj76w7a6ppc3c6n5k7ct5e2vp&amp;raw=1" data-preview="previews/casey-lau.mp4">
         <span class="ep-screen"><video playsinline preload="metadata"></video><span class="ep-play">▶</span><span class="ep-title">Casey Lau<span class="it">Interview</span></span><span class="ep-tag">Multi-cam · edited by PodHouse</span></span>
-        <span class="meta"><b>Casey Lau · Interview</b><span class="muted">Full episode ↗</span></span></a>
-      <a class="ep" href="https://www.dropbox.com/scl/fi/zfgn1x7vp3yxyd5vxclu6/260121_Steadpoint_Epi5_V2.mp4?rlkey=bzyiawxp770xa02921d2270jl&amp;dl=0" data-preview="previews/steadpoint-5.mp4" target="_blank" rel="noopener">
+        <span class="meta"><b>Casey Lau · Interview</b><button type="button" class="full-btn" data-title="Casey Lau · Interview">Watch full episode <span aria-hidden="true">⤢</span></button></span></div>
+      <div class="ep" data-full="https://www.dropbox.com/scl/fi/zfgn1x7vp3yxyd5vxclu6/260121_Steadpoint_Epi5_V2.mp4?rlkey=bzyiawxp770xa02921d2270jl&amp;raw=1" data-preview="previews/steadpoint-5.mp4">
         <span class="ep-screen"><video playsinline preload="metadata"></video><span class="ep-play">▶</span><span class="ep-title">Steadpoint<span class="it">Episode 5</span></span><span class="ep-tag">Multi-cam · edited by PodHouse</span></span>
-        <span class="meta"><b>Steadpoint · Episode 5</b><span class="muted">Full episode ↗</span></span></a>
+        <span class="meta"><b>Steadpoint · Episode 5</b><button type="button" class="full-btn" data-title="Steadpoint · Episode 5">Watch full episode <span aria-hidden="true">⤢</span></button></span></div>
     </div>
     <!-- Video testimonials: hidden until reviews are in. Remove style="display:none" to show. -->
     <div class="voices" style="display:none">
@@ -656,6 +669,11 @@ if(navigator.globalPrivacyControl){window.fbq=function(){};}else{!function(f,b,e
 </footer>
 
 
+<dialog id="player" class="player" aria-label="Full episode">
+  <div class="pbar"><b id="pTitle"></b><button class="pclose" type="button" aria-label="Close">×</button></div>
+  <video id="pVideo" controls playsinline preload="metadata"></video>
+  <div class="pnote" id="pNote"><p>This episode can't play inside this preview window. It plays on podhouse.media.</p></div>
+</dialog>
 <dialog id="dlg-privacy" class="legal"><form method="dialog"><button class="x" aria-label="Close">×</button></form>
   <h3>Privacy policy</h3><p class="muted" style="font-size:13px">Last updated December 21, 2026</p>
   <p><b>Who we are.</b> PodHouse is a d/b/a of Huf Media LLC, based in Scottsdale, Arizona. Contact: hello@podhouse.media.</p>
@@ -748,14 +766,39 @@ document.getElementById("tTrial").onclick = () => setTrial(!document.body.classL
 document.getElementById("tPh").onclick = e => { document.body.classList.toggle("clean"); e.target.classList.toggle("on"); };
 
 
-/* Sample episodes: a 20-30 second preview plays right on the card; "Full episode" opens the whole thing in Dropbox. */
+/* Sample episodes: the play button plays a short preview right on the card.
+   "Watch full episode" opens the whole episode in a full-screen player on this page (Esc or × closes it).
+   data-full can be a direct video URL (now: Dropbox raw=1 stream) or a YouTube link for an unlisted upload. */
+const player = document.getElementById("player"), pv = document.getElementById("pVideo");
+function ytId(u){ if (!/youtu/.test(u)) return null; const m = u.match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([\w-]{11})/); return m && m[1]; }
+function openFull(url, title){
+  document.querySelectorAll(".ep video").forEach(v => v.pause());
+  document.getElementById("pTitle").textContent = title || "";
+  player.querySelector("iframe")?.remove(); document.getElementById("pNote").style.display = "none";
+  const yt = ytId(url);
+  if (yt) {
+    pv.style.display = "none"; pv.removeAttribute("src");
+    const f = document.createElement("iframe"); f.allow = "autoplay; fullscreen; picture-in-picture"; f.allowFullscreen = true;
+    f.src = `https://www.youtube-nocookie.com/embed/${yt}?autoplay=1&rel=0&modestbranding=1`; player.appendChild(f);
+  } else {
+    pv.style.display = ""; pv.onerror = () => { document.getElementById("pNote").style.display = "block"; };
+    pv.src = url; pv.play().catch(() => {});
+  }
+  player.showModal(); document.documentElement.style.overflow = "hidden";
+}
+function closeFull(){ pv.pause(); pv.removeAttribute("src"); pv.load(); player.querySelector("iframe")?.remove(); document.documentElement.style.overflow = ""; if (player.open) player.close(); }
+player.querySelector(".pclose").addEventListener("click", closeFull);
+player.addEventListener("close", closeFull);
+
 document.querySelectorAll(".ep").forEach(card => {
-  const v = card.querySelector("video"), pv = card.dataset.preview;
-  if (!pv) { v.remove(); return; }                       // no preview yet: the card just opens the full episode
-  v.poster = pv.replace(".mp4", ".jpg"); v.preload = "none"; v.src = pv;
+  const v = card.querySelector("video"), clip = card.dataset.preview, btn = card.querySelector(".full-btn");
+  const full = () => openFull(card.dataset.full, btn.dataset.title);
+  btn.addEventListener("click", full);
+  if (!clip) { v.remove(); card.querySelector(".ep-screen").addEventListener("click", full); return; }
+  v.poster = clip.replace(".mp4", ".jpg"); v.preload = "none"; v.src = clip;
   card.classList.add("ready");
-  card.querySelector(".ep-screen").addEventListener("click", e => {
-    e.preventDefault();
+  card.querySelector(".ep-screen").addEventListener("click", () => {
+    if (card.classList.contains("playing")) return;        // once playing, the video's own controls take over
     document.querySelectorAll(".ep.playing video").forEach(o => { if (o !== v) o.pause(); });
     card.classList.add("playing"); v.controls = true; v.play().catch(() => {});
   });
