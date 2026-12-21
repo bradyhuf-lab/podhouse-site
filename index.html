@@ -75,7 +75,7 @@
   .hero p.lead{font-size:19px;color:var(--mist);max-width:500px}
   .hero .ctas{display:flex;gap:12px;flex-wrap:wrap;margin-top:32px}
   .rating{margin-top:22px;font-size:14px;color:var(--mist);display:flex;gap:10px;align-items:center}
-  .trial-pill{display:none;margin-top:24px;font-size:14px;color:var(--cream);background:var(--forest-2);border-radius:999px;padding:8px 14px;align-items:center;gap:10px;width:max-content;max-width:100%}
+  .trial-pill{text-decoration:none;cursor:pointer;display:none;margin-top:24px;font-size:14px;color:var(--cream);background:var(--forest-2);border-radius:999px;padding:8px 14px;align-items:center;gap:10px;width:max-content;max-width:100%}
   .trial-pill b{background:var(--glow);color:var(--forest);border-radius:999px;padding:2px 8px;font-size:12px}
   body.trial-on .trial-pill{display:inline-flex}
 
@@ -184,6 +184,8 @@
   .small-n{font-size:13px;color:var(--mist);margin:0 0 18px}
   .spots{display:flex;gap:12px;align-items:center;background:var(--bone);border-radius:999px;padding:12px 20px;margin:-20px 0 24px;font-size:15px;width:max-content;max-width:100%}
   .dotlive{width:10px;height:10px;border-radius:50%;background:var(--rust);flex-shrink:0;box-shadow:0 0 0 4px rgba(176,74,35,.18)}
+  .refer-one{background:var(--bone);border-radius:var(--r);padding:30px;display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap}
+  .refer-one h3{font-size:30px;margin:6px 0}
   .refer{display:grid;grid-template-columns:1fr 1fr;gap:20px}
   .refer>div{background:var(--bone);border-radius:var(--r);padding:30px;display:flex;flex-direction:column;gap:10px}
   .refer>div.dk{background:var(--forest);color:var(--cream)} .refer>div.dk .muted{color:var(--mist)}
@@ -360,7 +362,7 @@
           <a href="book.html" class="btn btn-glow btn-xl">Book your edit <span class="dot">→</span></a>
           <a href="#" data-booking class="call-link">Want to learn more? <u>Book a 15-min call</u> →</a>
         </div>
-        <div class="trial-pill" data-launch><b>Launch offer</b><span>First episode $99, risk-free · ends in <span data-launch-left>7 days</span></span></div>
+        <a class="trial-pill" data-launch href="book.html?plan=episode&code=FIRST99"><b>Launch offer</b><span>First episode $99, risk-free · ends in <span data-launch-left>7 days</span> →</span></a>
       </div>
       <div>
         <div class="frame">
@@ -487,7 +489,7 @@
         <div><span class="num">[ 04 ]</span><span><b>Audio polish + audio-only version</b><span class="muted">Leveled voices, less noise, tighter pauses. An MP3/WAV for your podcast feed.</span></span></div>
         <div><span class="num">[ 05 ]</span><span><b>Intro bumper, music & sponsor reads</b><span class="muted">Your intro, licensed music and ad spots dropped in.</span></span></div>
         <div><span class="num">[ 06 ]</span><span><b>Producer sign-off + unlimited revisions</b><span class="muted">Our lead producer reviews every cut. Timestamped notes until it's right.</span></span></div>
-        <div class="incl-extra"><span class="num">Extras</span><span><b>Also available</b><span class="muted">Vertical clips, captions or SRT files, lower thirds and sponsor graphics, thumbnails, and publishing to YouTube and Spotify. Add them when you book.</span></span></div>
+        <div class="incl-extra"><span class="num">Extras</span><span><b>Also available</b><span class="muted">Vertical clips, captions or SRT files, lower thirds and sponsor graphics, thumbnails, and distribution to Apple, Spotify and YouTube. Add them when you book.</span></span></div>
       </div>
     </div>
     <div>
@@ -533,11 +535,11 @@
     <div class="hire">
       <div class="hire-l">
         <span class="num">What it costs to hire this out yourself</span>
-        <div class="hire-row"><span>Multi-cam editor, 10–13 hours</span><b>$300–450</b></div>
-        <div class="hire-row"><span>Colorist to match your cameras</span><b>$100–160</b></div>
-        <div class="hire-row"><span>Audio engineer to mix and master</span><b>$75–125</b></div>
-        <div class="hire-row tot"><span>Per episode, plus managing three people</span><b>$475–735</b></div>
-        <p class="hire-src">Typical 2026 freelance marketplace rates for a 60-min, multi-cam episode.</p>
+        <div class="hire-row"><span>Multi-cam editor, 10–13 hours</span><b>$750</b></div>
+        <div class="hire-row"><span>Colorist to match your cameras</span><b>$275</b></div>
+        <div class="hire-row"><span>Audio engineer to mix and master</span><b>$200</b></div>
+        <div class="hire-row tot"><span>Per episode, plus managing three people</span><b>$1,225</b></div>
+        <p class="hire-src">Based on typical rates for experienced US freelancers, for a 60-min, multi-cam episode.</p>
       </div>
       <div class="hire-r"><span class="num">PodHouse</span><b>$350</b><span>All three, one team, one review link.<br>Or <b class="hi">$213/episode</b> on Weekly show.</span></div>
     </div>
@@ -569,7 +571,7 @@
         <h3>Show launch</h3>
         <div class="amt">$1,500</div>
         <div class="sub">One-time · for new shows · any length</div>
-        <ul><li>2 fully edited episodes</li><li>Animated intro from your artwork</li><li>Trailer for YouTube & socials</li><li>Your show look, saved</li><li>Upload to YouTube & Spotify</li></ul>
+        <ul><li>2 fully edited episodes</li><li>Your show look & grade, saved</li><li>Podcast cover art + YouTube thumbnail template</li><li>Show description, titles & show notes</li><li>5 launch clips for social</li><li>Distribution setup: live on Apple, Spotify & YouTube</li></ul>
         <a href="book.html?plan=launch" class="btn btn-ink">Launch my show <span class="dot">→</span></a>
       </div>
     </div>
@@ -583,7 +585,7 @@
         <div class="addon"><b>Captions + SRT</b><span class="muted">Burned-in captions or an SRT file</span><em>$40<small>/ep</small></em></div>
         <div class="addon"><b>Lower thirds & graphics</b><span class="muted">Name titles, sponsor and topic cards</span><em>$50<small>/ep</small></em></div>
         <div class="addon"><b>Show notes</b><span class="muted">Summary, timestamps and links</span><em>$50<small>/ep</small></em></div>
-        <div class="addon"><b>Publishing</b><span class="muted">Upload to YouTube & Spotify with title and description</span><em>$40<small>/ep</small></em></div>
+        <div class="addon"><b>Distribution</b><span class="muted">We publish to your podcast host, which sends it to Apple, Spotify, YouTube & more in one go</span><em>$40<small>/ep</small></em></div>
         <div class="addon"><b>Extra length</b><span class="muted">Each 30 min of raw footage over 60 min</span><em>$75<small>/30 min</small></em></div>
         <div class="addon"><b>Rush edit</b><span class="muted">Review link in 24 hours instead of 72</span><em>$100<small>/ep</small></em></div>
       </div>
@@ -592,17 +594,6 @@
     <div class="trial" data-launch>
       <div><h3>Your first episode: $99. Risk-free.</h3><p class="muted" style="margin-top:6px"><b style="color:var(--rust)">Launch offer ends in <span data-launch-left>7 days</span>.</b> New clients get their first edit for $99 with code FIRST99, and pay nothing if they don't love it. Upgrade to Weekly show within 7 days and your first payment counts toward your first month.</p></div>
       <a href="book.html?plan=episode&code=FIRST99" class="btn btn-rust">Get my $99 edit <span class="dot">→</span></a>
-    </div>
-  </div>
-</section>
-
-<!-- REFERRALS + PARTNERS -->
-<section id="refer" style="padding-top:0">
-  <div class="wrap">
-    <div class="head"><h2>Share PodHouse, <span class="it">get paid in edits</span></h2><p class="muted">Know a show that should look better? Send them our way.</p></div>
-    <div class="refer">
-      <div><span class="num">For clients</span><h3>Refer a show, get a free episode</h3><p class="muted">When a show you refer books its first paid edit, your next episode is on us. No limit on referrals.</p><a href="mailto:hello@podhouse.media?subject=Referral" class="btn btn-ink">Refer a show <span class="dot">→</span></a></div>
-      <div class="dk"><span class="num">For partners</span><h3>Earn 15% for 12 months</h3><p class="muted">Podcast coaches, studios and agencies earn 15% of every payment from the clients they send, for their first 12 months.</p><a href="mailto:hello@podhouse.media?subject=Partner%20program" class="btn btn-glow">Become a partner <span class="dot">→</span></a></div>
     </div>
   </div>
 </section>
@@ -622,10 +613,21 @@
       <details><summary><span class="num">[ 08 ]</span><span>What if I recorded remotely or on one camera?</span></summary><p>We edit remote recordings and single-camera shows too, using punch-ins and layouts to keep it moving.</p></details>
       <details><summary><span class="num">[ 09 ]</span><span>How do the monthly plans work?</span></summary><p>Weekly show covers up to 4 episodes a month for one show, each up to 60 min raw. Commit for 3 months and your $250 setup is free, plus a thumbnail template and 4 clips in month one. Unused episodes don't roll over. Pause or cancel anytime.</p></details>
       <details><summary><span class="num">[ 10 ]</span><span>Who actually edits my episodes?</span></summary><p>Our editing team cuts each episode, and our lead producer sets your show's look and reviews every edit before it reaches you.</p></details>
-      <details><summary><span class="num">[ 11 ]</span><span>Can you publish it for me?</span></summary><p>Yes. Add publishing and we'll post it to YouTube and Spotify with your title, description and thumbnail.</p></details>
+      <details><summary><span class="num">[ 11 ]</span><span>Can you get it onto Apple, Spotify and YouTube for me?</span></summary><p>Yes. Add Distribution and we'll publish each episode to your podcast host (like Buzzsprout, Transistor or Spotify for Creators), which sends it to Apple Podcasts, Spotify, YouTube and the rest in one go, with your title, description and thumbnail. It's included in Show launch.</p></details>
       <details><summary><span class="num">[ 12 ]</span><span>Who owns the final video?</span></summary><p>You do. Full rights to the finished episode and any clips.</p></details>
       <details><summary><span class="num">[ 13 ]</span><span>Do I have to get on a call?</span></summary><p>No. You can book and pay online in about 3 minutes. Rather talk first? Book a free 15-minute call or email hello@podhouse.media.</p></details>
     </div>
+  </div>
+</section>
+
+<!-- REFER A SHOW -->
+<section id="refer" style="padding-top:0">
+  <div class="wrap">
+    <div class="refer-one">
+      <div><span class="num">For clients</span><h3>Refer a show, get a free episode</h3><p class="muted">When a show you refer books its first paid edit, your next episode is on us. No limit on referrals.</p></div>
+      <a href="mailto:hello@podhouse.media?subject=Referral" class="btn btn-ink">Refer a show <span class="dot">→</span></a>
+    </div>
+    <p class="muted" style="margin-top:14px;font-size:14px">Coach, studio or agency? <a href="partners.html" style="color:var(--rust);font-weight:600">See our partner program →</a></p>
   </div>
 </section>
 
@@ -642,7 +644,7 @@
   <div class="wrap">
     <a href="#top" class="wordmark" style="font-size:22px">podhouse<b>.</b></a>
     <span>PodHouse Edit · <a href="mailto:hello@podhouse.media">hello@podhouse.media</a> · A Huf Media company</span>
-    <nav><a href="#pricing">Pricing</a><a href="#faq">FAQ</a><a href="#privacy" data-open="privacy">Privacy</a><a href="#terms" data-open="terms">Terms</a></nav>
+    <nav><a href="#pricing">Pricing</a><a href="partners.html">Partners</a><a href="#faq">FAQ</a><a href="#privacy" data-open="privacy">Privacy</a><a href="#terms" data-open="terms">Terms</a></nav>
   </div>
 </footer>
 
@@ -683,8 +685,8 @@ const CONFIG = {
   turnaroundHours: "72",   // only claim what the team can deliver
   trialEnabled: true,
   trialText: "First episode $99, risk-free: pay nothing if you don't love it.",
-  spotsTotal: 8,     // new shows you accept per month
-  spotsLeft: 8,      // KEEP THIS TRUE: lower it as new shows book each month
+  spotsTotal: 2,     // new shows you accept per month
+  spotsLeft: 2,      // KEEP THIS TRUE: lower it as new shows book each month
   bookingUrl: "",    // paste your Google Calendar appointment booking link; empty = opens an email
   formEndpoint: ""   // paste a CRM / Zapier / GHL webhook URL; empty = preview only
 };
