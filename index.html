@@ -158,6 +158,7 @@
   .ep.big .ep-tag{left:36px;bottom:32px;font-size:14px}
   .ep-screen video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000;opacity:0;transition:opacity .3s}
   .ep.ready .ep-screen video{opacity:1}
+  .ep.playing .ep-screen video,.ep-screen video:fullscreen,.ep-screen video:-webkit-full-screen{object-fit:contain}
   .ep.ready .ep-title{text-shadow:0 2px 18px rgba(0,0,0,.6)}
   .ep.ready .ep-screen::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(15,25,20,.55),transparent 45%,rgba(15,25,20,.5));pointer-events:none}
   .ep.playing .ep-screen::after,.ep.playing .ep-title,.ep.playing .ep-play,.ep.playing .ep-tag{display:none}
