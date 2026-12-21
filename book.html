@@ -4,9 +4,22 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Book your edit · PodHouse</title>
+<meta property="og:title" content="Book your edit · PodHouse">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="PodHouse">
+<meta property="og:url" content="https://podhouse.media/book.html">
+<meta property="og:image" content="https://podhouse.media/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="PodHouse: Record your podcast. We'll do the rest.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://podhouse.media/img/og.jpg">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/img/favicon-32.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
 <meta name="description" content="Book a podcast edit with PodHouse: pick a plan, add extras, share your files and check out in a few minutes.">
 <meta name="theme-color" content="#1F3A2E">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231F3A2E'/%3E%3Ctext x='29' y='43' text-anchor='middle' font-family='Arial' font-weight='700' font-size='32' fill='%23F4EEE2' letter-spacing='-2'%3Eph%3C/text%3E%3Ccircle cx='49' cy='40' r='4' fill='%23E07A4F'/%3E%3C/svg%3E">
 <!-- Booking flow for PodHouse Edit. Edit PRICES and CONFIG in the script at the bottom.
      Pay sends the full order to CONFIG.checkoutApi (Cloudflare Worker, see worker/), which re-prices it,
      creates a Stripe Checkout for the exact total and logs it to Notion once paid. Empty = simulated checkout.
