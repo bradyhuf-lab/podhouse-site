@@ -5,6 +5,7 @@ compatibility_date = "2026-12-01"
 [vars]
 SITE_URL = "https://podhouse.media"
 ALLOWED_ORIGIN = "https://podhouse.media"
+WEEKLY_LAUNCH_COUPON = "WEEKLY595"   # Stripe coupon: $255 off, duration once (Weekly show first month $595)
 
 # Secrets (not in this file). Set each with:  npx wrangler secret put NAME
 #   STRIPE_SECRET_KEY      Stripe > Developers > API keys (use a restricted key if you like)

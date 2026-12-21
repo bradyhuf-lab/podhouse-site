@@ -6,7 +6,7 @@
 //
 // Secrets (set with `npx wrangler secret put NAME`):
 //   STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET, NOTION_TOKEN, NOTION_DB_ID
-// Plain vars (wrangler.toml): SITE_URL, ALLOWED_ORIGIN
+// Plain vars (wrangler.toml): SITE_URL, ALLOWED_ORIGIN, WEEKLY_LAUNCH_COUPON (Stripe coupon ID, $255 off once)
 //
 // Keep these prices identical to the PRICES block in book.html.
 
@@ -27,9 +27,9 @@ const ADDONS = {
   notes: { name: "Show notes", price: 50, max: 10 },
   pub:   { name: "Distribution to Apple, Spotify & YouTube", price: 40, max: 10 },
 };
-const INTRO_PRICE = 149;                            // FIRST149: first episode price for new clients
-const INTRO_CODES = ["FIRST149", "FIRST99"];       // FIRST99 = old code, kept so stale links still work (now $149)
-const LAUNCH_DAYS = 7;                              // FIRST149 window from a visitor's first visit (soft check)
+const LAUNCH_PRICES = { weekly: 595, launch: 999 };  // launch pricing for new clients (Weekly show: first month only)
+const LAUNCH_DAYS = 7;                              // launch window from a visitor's first visit (soft check)
+const PROMO_CODES = ["LAUNCH", "FIRST149", "FIRST99"];   // past codes, so the repeat check still finds old bookings
 
 export default {
   async fetch(req, env) {
@@ -65,19 +65,22 @@ async function checkout(o, env) {
   let codeUsed = "";
   if (o.plan === "episode") {
     const free = Math.floor(eps / 4);
-    if (INTRO_CODES.includes(code) && eps === 1) {
-      if (Date.now() - Number(o.first_seen || Date.now()) > LAUNCH_DAYS * 864e5) throw userErr("The FIRST149 launch offer has ended.");
-      if (!showKey(o.show)) throw userErr("Please add your show name to use FIRST149.");
-      if (await isReturningCustomer(o.email, env)) throw userErr("FIRST149 is for new clients only.");
-      if (await priorIntro(env, { show: showKey(o.show) }).catch(() => null)) throw userErr("FIRST149 has already been used for this show.");   // Notion down: allow, the webhook re-checks
-      add("First episode edit (FIRST149)", INTRO_PRICE); codeUsed = "FIRST149";
-    } else {
-      add(free ? `Episode edit (buy 3, get 1 free: ${free} free)` : "Episode edit", plan.price, eps - free);
-    }
+    add(free ? `Episode edit (buy 3, get 1 free: ${free} free)` : "Episode edit", plan.price, eps - free);
+  }
+  const launchOk = code === "LAUNCH" && LAUNCH_PRICES[o.plan] !== undefined;
+  if (launchOk) {
+    if (Date.now() - Number(o.first_seen || Date.now()) > LAUNCH_DAYS * 864e5) throw userErr("Launch pricing has ended. Please refresh the page.");
+    if (!showKey(o.show)) throw userErr("Please add your show name to use launch pricing.");
+    if (await isReturningCustomer(o.email, env)) throw userErr("Launch pricing is for new clients only. Please refresh the page.");
+    if (await priorIntro(env, { show: showKey(o.show) }).catch(() => null)) throw userErr("Launch pricing has already been used for this show.");   // Notion down: allow, the webhook re-checks
+    codeUsed = "LAUNCH";
+  }
+  if (o.plan === "episode") {
+    // priced above
   } else if (o.plan === "weekly") {
     add("Weekly show (up to 4 episodes a month, 3-month minimum)", plan.price, 1, true);
   } else {
-    add("Show launch (2 episodes, show look, cover art, intro/outro music, 5 clips, hosting setup, distribution to top 9 platforms)", plan.price);
+    add(`Show launch${launchOk ? " (launch pricing)" : ""} (2 episodes, show look, cover art, intro/outro music, 5 clips, hosting setup, distribution to top 9 platforms)`, launchOk ? LAUNCH_PRICES.launch : plan.price);
   }
   if (lenX) add(`Extra length (${o.length === "120" ? "90–120" : "60–90"} min)`, lenX, eps);
   if (rush) add("Rush 24-hour turnaround", RUSH, eps);
@@ -103,7 +106,9 @@ async function checkout(o, env) {
   const p = new URLSearchParams();
   const recurring = items.some(i => i.recurring);
   p.set("mode", recurring ? "subscription" : "payment");
-  const totalDollars = items.reduce((t, i) => t + i.cents * i.qty, 0) / 100;
+  const weeklyOff = launchOk && o.plan === "weekly" ? plan.price - LAUNCH_PRICES.weekly : 0;   // first month only, via a Stripe coupon
+  const totalDollars = items.reduce((t, i) => t + i.cents * i.qty, 0) / 100 - weeklyOff;
+  if (o.total !== undefined && Math.abs(Number(o.total) - totalDollars) > 0.5) throw userErr("Prices have changed since this page loaded. Please refresh the page and try again.");   // never charge a different amount than the page showed
   p.set("success_url", `${env.SITE_URL}/book.html?paid=1&v=${totalDollars}&p=${encodeURIComponent(o.plan)}&s=${int(o.addons?.social) > 0 ? 1 : 0}&session_id={CHECKOUT_SESSION_ID}`);
   p.set("cancel_url", `${env.SITE_URL}/book.html`);
   p.set("customer_email", o.email);
@@ -124,7 +129,8 @@ async function checkout(o, env) {
   if (recurring) {
     if (!o.renewal_consent) throw userErr("Please confirm the monthly renewal terms.");
     const mo = items.find(i => i.recurring);
-    p.set("custom_text[submit][message]", `Weekly show bills $${mo.cents / 100}/month with a 3-month minimum, then renews monthly until you cancel. Cancel online anytime from the link in your receipt emails, or email hello@podhouse.media.`);
+    if (weeklyOff) p.set("discounts[0][coupon]", env.WEEKLY_LAUNCH_COUPON || "WEEKLY595");
+    p.set("custom_text[submit][message]", `${weeklyOff ? `Launch pricing: your first month is $${mo.cents / 100 - weeklyOff}. ` : ""}Weekly show bills $${mo.cents / 100}/month with a 3-month minimum, then renews monthly until you cancel. Cancel online anytime from the link in your receipt emails, or email hello@podhouse.media.`);
   }
   if (!o.terms_version) throw userErr("Please accept the Terms.");
   const s = await stripe("POST", "/v1/checkout/sessions", env, p);
@@ -152,7 +158,7 @@ async function webhook(req, env) {
   const m = s.metadata || {};
   const existing = await findBooking(m.order_id, env);
   const props = notionProps(s, m, paid);
-  if (INTRO_CODES.includes(m.promo)) Object.assign(props, await introCheck(s, m, env).catch(() => ({ "Status": { select: { name: "Check promo" } } })));   // never lose a booking over the check
+  if (PROMO_CODES.includes(m.promo)) Object.assign(props, await introCheck(s, m, env).catch(() => ({ "Status": { select: { name: "Check promo" } } })));   // never lose a booking over the check
   if (existing) await notion("PATCH", `/v1/pages/${existing}`, env, { properties: props });
   else await notion("POST", "/v1/pages", env, { parent: { database_id: env.NOTION_DB_ID }, properties: props });
   return new Response("ok");
@@ -200,8 +206,8 @@ async function findBooking(orderId, env) {
   return r.results?.[0]?.id || null;
 }
 
-// ---------- FIRST149 repeat check ----------
-// One FIRST149 per person, business and show. Changing the email doesn't help: we also match the
+// ---------- launch pricing repeat check ----------
+// One launch price per person, business and show. Changing the email doesn't help: we also match the
 // card/bank fingerprint Stripe gives every payment method and a normalized show name.
 // Matches are flagged in Notion ("Promo check") so Brady can charge the difference or cancel before editing.
 function showKey(name) {
@@ -222,7 +228,7 @@ async function priorIntro(env, { show, fp, exclude }) {
   if (fp) or.push({ property: "Pay fingerprint", rich_text: { equals: fp } });
   if (!or.length) return null;
   await ensureCheckProps(env);
-  const and = [{ or: INTRO_CODES.map(c => ({ property: "Promo", rich_text: { equals: c } })) }, { or }];
+  const and = [{ or: PROMO_CODES.map(c => ({ property: "Promo", rich_text: { equals: c } })) }, { or }];
   if (exclude) and.push({ property: "Order ID", rich_text: { does_not_equal: exclude } });
   const r = await notion("POST", `/v1/databases/${env.NOTION_DB_ID}/query`, env, { filter: { and }, page_size: 1 });
   return r.results?.[0] || null;
@@ -233,7 +239,7 @@ async function introCheck(s, m, env) {
   const txt = v => ({ rich_text: v ? [{ text: { content: v } }] : [] });
   return {
     "Pay fingerprint": txt(fp), "Show key": txt(m.show_key || ""),
-    "Promo check": { select: { name: hit ? "Possible repeat FIRST149" : "OK" } },
+    "Promo check": { select: { name: hit ? "Possible repeat launch pricing" : "OK" } },
     ...(hit ? { "Status": { select: { name: "Check promo" } } } : {}),
   };
 }
@@ -242,7 +248,7 @@ async function ensureCheckProps(env) {
   if (checkPropsReady) return;
   await notion("PATCH", `/v1/databases/${env.NOTION_DB_ID}`, env, { properties: {
     "Pay fingerprint": { rich_text: {} }, "Show key": { rich_text: {} },
-    "Promo check": { select: { options: [{ name: "OK", color: "green" }, { name: "Possible repeat FIRST149", color: "red" }] } },
+    "Promo check": { select: { options: [{ name: "OK", color: "green" }, { name: "Possible repeat launch pricing", color: "red" }] } },
   } });
   checkPropsReady = true;
 }
