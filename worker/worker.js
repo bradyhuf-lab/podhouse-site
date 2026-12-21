@@ -66,7 +66,9 @@ async function checkout(o, env) {
     const free = Math.floor(eps / 4);
     if (code === "FIRST99" && eps === 1) {
       if (Date.now() - Number(o.first_seen || Date.now()) > LAUNCH_DAYS * 864e5) throw userErr("The FIRST99 launch offer has ended.");
+      if (!showKey(o.show)) throw userErr("Please add your show name to use FIRST99.");
       if (await isReturningCustomer(o.email, env)) throw userErr("FIRST99 is for new clients only.");
+      if (await priorFirst99(env, { show: showKey(o.show) }).catch(() => null)) throw userErr("FIRST99 has already been used for this show.");   // Notion down: allow, the webhook re-checks
       add("First episode edit (FIRST99)", FIRST99); codeUsed = "FIRST99";
     } else {
       add(free ? `Episode edit (buy 3, get 1 free: ${free} free)` : "Episode edit", plan.price, eps - free);
@@ -93,7 +95,7 @@ async function checkout(o, env) {
     file_link: o.files_later ? "" : (o.file_link || ""), files_later: o.files_later ? "yes" : "no",
     reference: o.reference || "", heard: o.heard || "", notes: o.notes || "", sms_consent: o.sms_consent ? "yes" : "no",
     utm: Object.entries(o.utm || {}).map(([k, v]) => `${k}=${v}`).join("&"),
-    terms_version: String(o.terms_version || ""), terms_accepted_at: String(o.terms_accepted_at || ""),
+    show_key: showKey(o.show), terms_version: String(o.terms_version || ""), terms_accepted_at: String(o.terms_accepted_at || ""),
     renewal_consent: o.renewal_consent ? "yes" : "no",
   };
 
@@ -149,6 +151,7 @@ async function webhook(req, env) {
   const m = s.metadata || {};
   const existing = await findBooking(m.order_id, env);
   const props = notionProps(s, m, paid);
+  if (m.promo === "FIRST99") Object.assign(props, await first99Check(s, m, env).catch(() => ({ "Status": { select: { name: "Check promo" } } })));   // never lose a booking over the check
   if (existing) await notion("PATCH", `/v1/pages/${existing}`, env, { properties: props });
   else await notion("POST", "/v1/pages", env, { parent: { database_id: env.NOTION_DB_ID }, properties: props });
   return new Response("ok");
@@ -194,6 +197,53 @@ async function findBooking(orderId, env) {
     filter: { property: "Order ID", rich_text: { equals: orderId } }, page_size: 1,
   });
   return r.results?.[0]?.id || null;
+}
+
+// ---------- FIRST99 repeat check ----------
+// One FIRST99 per person, business and show. Changing the email doesn't help: we also match the
+// card/bank fingerprint Stripe gives every payment method and a normalized show name.
+// Matches are flagged in Notion ("Promo check") so Brady can charge the difference or cancel before editing.
+function showKey(name) {
+  return String(name || "").toLowerCase().replace(/&/g, "and").replace(/[^a-z0-9 ]/g, " ")
+    .split(/\s+/).filter(w => w && !["the", "podcast", "pod", "show", "a"].includes(w)).join("");
+}
+async function payFingerprint(s, env) {
+  if (!s.payment_intent) return "";
+  try {
+    const pi = await stripe("GET", `/v1/payment_intents/${s.payment_intent}?expand[]=payment_method`, env);
+    const pm = pi.payment_method || {};
+    return pm.card?.fingerprint || pm.us_bank_account?.fingerprint || "";
+  } catch { return ""; }
+}
+async function priorFirst99(env, { show, fp, exclude }) {
+  const or = [];
+  if (show) or.push({ property: "Show key", rich_text: { equals: show } });
+  if (fp) or.push({ property: "Pay fingerprint", rich_text: { equals: fp } });
+  if (!or.length) return null;
+  await ensureCheckProps(env);
+  const and = [{ property: "Promo", rich_text: { equals: "FIRST99" } }, { or }];
+  if (exclude) and.push({ property: "Order ID", rich_text: { does_not_equal: exclude } });
+  const r = await notion("POST", `/v1/databases/${env.NOTION_DB_ID}/query`, env, { filter: { and }, page_size: 1 });
+  return r.results?.[0] || null;
+}
+async function first99Check(s, m, env) {
+  const fp = await payFingerprint(s, env);
+  const hit = await priorFirst99(env, { show: m.show_key, fp, exclude: m.order_id });
+  const txt = v => ({ rich_text: v ? [{ text: { content: v } }] : [] });
+  return {
+    "Pay fingerprint": txt(fp), "Show key": txt(m.show_key || ""),
+    "Promo check": { select: { name: hit ? "Possible repeat FIRST99" : "OK" } },
+    ...(hit ? { "Status": { select: { name: "Check promo" } } } : {}),
+  };
+}
+let checkPropsReady = false;   // adds the 3 columns to the Bookings database the first time they're needed
+async function ensureCheckProps(env) {
+  if (checkPropsReady) return;
+  await notion("PATCH", `/v1/databases/${env.NOTION_DB_ID}`, env, { properties: {
+    "Pay fingerprint": { rich_text: {} }, "Show key": { rich_text: {} },
+    "Promo check": { select: { options: [{ name: "OK", color: "green" }, { name: "Possible repeat FIRST99", color: "red" }] } },
+  } });
+  checkPropsReady = true;
 }
 
 // ---------- helpers ----------

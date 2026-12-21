@@ -317,7 +317,7 @@ if(navigator.globalPrivacyControl){window.fbq=function(){};}else{!function(f,b,e
           <div><label class="f" for="lname">Last name</label><input type="text" id="lname" autocomplete="family-name" required></div>
           <div><label class="f" for="email">Email</label><input type="email" id="email" autocomplete="email" required></div>
           <div><label class="f" for="phone">Phone <span class="opt-t">(optional)</span></label><input type="tel" id="phone" autocomplete="tel"></div>
-          <div><label class="f" for="show">Show name</label><input type="text" id="show" placeholder="The Morning Build"></div>
+          <div><label class="f" for="show">Show name <span class="opt-t" id="showReq"></span></label><input type="text" id="show" placeholder="The Morning Build"></div>
           <div><label class="f" for="hosts">Host & guest names <span class="opt-t">(for titles)</span></label><input type="text" id="hosts" placeholder="Jordan Lee, guest: Sam Ortiz"></div>
         </div>
 
@@ -506,6 +506,7 @@ function render() {
   $("#cmsg").textContent = cOk ? `✓ ${COUPONS[state.coupon].label} applied` : state.coupon ? (launch.live ? "FIRST99 works on a single-episode booking." : "The FIRST99 launch offer has ended.") : $("#cmsg").dataset.err || "";
   $("#cmsg").className = "cmsg" + (cOk ? " ok" : "");
   $("#commitGroup").style.display = planKey === "weekly" ? "" : "none";
+  $("#showReq").textContent = c.disc ? "(required for FIRST99)" : "";
   if (state.coupon) $("#code").value = state.coupon;
   // steps
   $$(".stage").forEach(s => s.classList.toggle("on", +s.dataset.stage === state.step));
@@ -542,13 +543,14 @@ function validate(step) {
     ["fname", "lname"].forEach(id => mark($("#" + id), !$("#" + id).value.trim()));
     mark($("#email"), !/^\S+@\S+\.\S+$/.test($("#email").value));
     mark($("#files"), !$("#later").checked && !/^https?:\/\/\S+/.test($("#files").value));
+    if (calc().disc) mark($("#show"), $("#show").value.trim().length < 2);   // FIRST99 needs the show name (one per show)
   }
   if (step === 4 && !$("#terms").checked) { ok = false; $("#terms").closest(".tick").style.color = "var(--rust)"; first = $("#terms"); }
   if (step === 4 && calc().plan.recurring && !$("#renew").checked) { ok = false; $("#renew").closest(".tick").style.color = "var(--rust)"; first = first || $("#renew"); }
   if (first) first.focus();
   return ok;
 }
-["fname","lname","email","phone","files"].forEach(id => $("#" + id).addEventListener("input", e => e.target.classList.remove("err")));
+["fname","lname","email","phone","files","show"].forEach(id => $("#" + id).addEventListener("input", e => e.target.classList.remove("err")));
 ["terms","renew"].forEach(id => $("#" + id).addEventListener("change", e => e.target.closest(".tick").style.color = ""));
 $("#later").addEventListener("change", e => { $("#files").disabled = e.target.checked; $("#files").classList.remove("err"); });
 
