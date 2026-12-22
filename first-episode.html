@@ -408,6 +408,8 @@
   .hero h1{font-size:clamp(38px,4.4vw,62px);line-height:1.04}
   body:has(dialog[open]) .sticky{display:none}
   .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+  .quote{margin-top:20px;border:1px solid rgba(31,58,46,.18);border-radius:16px;padding:14px 18px;font-size:15px}
+  .quote div{display:flex;justify-content:space-between;gap:14px;padding:2px 0;color:var(--walnut)} .quote .t{color:var(--forest);font-weight:600;font-size:18px;border-top:1px solid rgba(31,58,46,.14);margin-top:8px;padding-top:9px} .quote .t:first-child{border:0;margin:0;padding:0}
   .form-foot{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-top:24px}
   .form-foot small{color:var(--walnut);max-width:420px}
   .route{display:none;margin-top:24px;background:var(--sand);border-radius:18px;padding:22px}
@@ -481,9 +483,9 @@ if(navigator.globalPrivacyControl){window.fbq=function(){};}else{!function(f,b,e
       <p class="muted">Hit play. Your trial episode gets this same full edit.</p>
     </div>
     <div class="eps three">
-      <div class="ep big" data-full="https://youtu.be/KfWS42RsAlM" data-preview="previews/overflow.mp4">
-        <span class="ep-screen"><video playsinline preload="metadata"></video><span class="ep-play" aria-hidden="true"><svg viewBox="0 0 24 24" width="1em" height="1em"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z" fill="currentColor"/></svg></span><span class="ep-title">Overflow Summit<span class="it">Full episode</span></span><span class="ep-tag">Multi-cam · Edited by PodHouse</span></span>
-        <span class="meta"><b>Overflow Summit · Full episode</b><a class="full-btn" href="https://youtu.be/KfWS42RsAlM" target="_blank" rel="noopener" style="text-decoration:none">Watch full episode on YouTube <span aria-hidden="true">↗</span></a></span></div>
+      <div class="ep big" data-preview="previews/overflow.mp4">
+        <span class="ep-screen"><video playsinline preload="metadata"></video><span class="ep-play" aria-hidden="true"><svg viewBox="0 0 24 24" width="1em" height="1em"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z" fill="currentColor"/></svg></span><span class="ep-title">Overflow Summit<span class="it">Conversation</span></span><span class="ep-tag">Multi-cam · Edited by PodHouse</span></span>
+        <span class="meta"><b>Overflow Summit · Conversation</b></span></div>
       <div class="ep" data-preview="previews/steadpoint-12.mp4">
         <span class="ep-screen"><video playsinline preload="metadata"></video><span class="ep-play" aria-hidden="true"><svg viewBox="0 0 24 24" width="1em" height="1em"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z" fill="currentColor"/></svg></span><span class="ep-title">Steadpoint<span class="it">Episode 12</span></span><span class="ep-tag">Multi-cam · Edited by PodHouse</span></span>
         <span class="meta"><b>Steadpoint · Episode 12</b></span></div>
@@ -539,10 +541,11 @@ if(navigator.globalPrivacyControl){window.fbq=function(){};}else{!function(f,b,e
           <div><label class="f" for="name">Your name</label><input id="name" name="name" required autocomplete="name" placeholder="First and last name"></div>
           <div><label class="f" for="email">Email</label><input id="email" name="email" type="email" required autocomplete="email" placeholder="you@example.com"></div>
         </div>
+        <div class="quote" id="quote" aria-live="polite" hidden></div>
         <div class="errsum" id="errsum" role="alert" tabindex="-1"></div>
         <div class="form-foot">
           <small>No payment on this step. We use your answers to check the fit, price your episode and follow up about booking. See our <a href="/privacy">Privacy Policy</a>.</small>
-          <button type="submit" class="btn btn-rust" id="eligBtn"><span id="eligTxt">See my exact total</span> <span class="dot">→</span></button>
+          <button type="submit" class="btn btn-rust" id="eligBtn"><span id="eligTxt">See if I qualify</span> <span class="dot">→</span></button>
         </div>
       </form>
       <div class="route" id="routeReview">
@@ -750,6 +753,26 @@ const pass = [...q].filter(([k]) => k.startsWith("utm_") || k === "fbclid");
 const form = document.getElementById("elig");
 const LABELS = { show: "Show name", cadence: "How often you publish", cameras: "Number of cameras", length: "Raw episode length", name: "Your name", email: "Email" };
 let sent = false;
+function routeOf(f) {
+  const regular = f.cadence === "Weekly" || f.cadence === "Every 2 weeks";
+  return !regular ? "not-eligible"
+    : (f.cameras === "1" || f.cameras === "6+" || f.length === "Over 2 hours") ? "manual-review"
+    : (+f.cameras > 3 || f.length !== "Up to 60 minutes") ? "qualified-surcharge" : "qualified";
+}
+/* Live total under the questions. Same prices as the booking page. Also runs when the launch timer ends. */
+function render() {
+  if (sent) return;
+  const f = Object.fromEntries(new FormData(form)), box = document.getElementById("quote"), btn = document.getElementById("eligTxt");
+  if (!f.cadence || !f.cameras || !f.length) { box.hidden = true; btn.textContent = "See if I qualify"; return; }
+  const route = routeOf(f); box.hidden = false;
+  if (route === "not-eligible") { box.textContent = "The trial is built for weekly and every-two-weeks shows. Send this anyway and we'll tell you the best next step."; btn.textContent = "Send my details"; return; }
+  if (route === "manual-review") { box.textContent = "We'll check your setup and email you an exact price. Nothing to pay now."; btn.textContent = "Send for a quote"; return; }
+  const base = launch.live ? 199 : 350, len = f.length === "61–90 minutes" ? 75 : f.length === "91–120 minutes" ? 150 : 0, cams = Math.max(0, +f.cameras - 3);
+  const rows = [["First episode", base], ["Extra length", len], [`${cams} extra camera${cams > 1 ? "s" : ""}`, cams * 35]].filter(r => r[1]);
+  box.innerHTML = (rows.length > 1 ? rows.map(([k, v]) => `<div><span>${k}</span><span>$${v}</span></div>`).join("") : "") + `<div class="t"><span>Your total</span><span>$${rows.reduce((t, r) => t + r[1], 0)}</span></div>`;
+  btn.textContent = "Continue to booking";
+}
+form.addEventListener("change", render); render();
 form.addEventListener("submit", async e => {
   e.preventDefault();
   if (sent) return;
@@ -766,10 +789,7 @@ form.addEventListener("submit", async e => {
   }
   sum.style.display = "none";
   const f = Object.fromEntries(new FormData(form));
-  const regular = f.cadence === "Weekly" || f.cadence === "Every 2 weeks";
-  const route = !regular ? "not-eligible"
-    : (f.cameras === "1" || f.cameras === "6+" || f.length === "Over 2 hours") ? "manual-review"
-    : (+f.cameras > 3 || f.length !== "Up to 60 minutes") ? "qualified-surcharge" : "qualified";
+  const route = routeOf(f);
   sent = true;
   const btn = document.getElementById("eligBtn"); btn.disabled = true; document.getElementById("eligTxt").textContent = "Sending…";
   try {
