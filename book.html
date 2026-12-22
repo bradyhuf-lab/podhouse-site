@@ -46,6 +46,11 @@
   .wrap{max-width:1180px;margin:0 auto;padding:0 24px}
 
   .promo{background:var(--forest);color:var(--cream);text-align:center;font-size:14px;padding:9px 16px}
+  .xsum,.xmore{display:none}
+  .express .xsum{display:block;border:1px solid rgba(31,58,46,.18);border-radius:16px;padding:14px 16px;margin:0 0 20px;font-size:15px}
+  .xsum div{display:flex;justify-content:space-between;gap:14px;padding:3px 0} .xsum .t{border-top:1px solid rgba(31,58,46,.14);margin-top:8px;padding-top:10px;font-weight:600}
+  .xsum p{display:flex;gap:18px;margin-top:10px} .xsum button,.xmore{background:none;border:0;padding:6px 0;font:inherit;font-size:14px;color:var(--rust);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+  .express .xmore{display:block;margin-top:18px} .express:not(.more) [data-optional]{display:none!important} .express.more .xmore{display:none}
   .promo .clock,.clock{font-variant-numeric:tabular-nums;font-feature-settings:"tnum";letter-spacing:.02em}
   .price .was{font-size:.62em;font-weight:500;color:var(--walnut);text-decoration:line-through;text-decoration-thickness:1.5px;margin-right:6px}
   .total .was{display:block;text-align:right;font-size:15px;font-weight:500;color:var(--walnut);text-decoration:line-through;text-decoration-thickness:1.5px;letter-spacing:0}
@@ -315,13 +320,14 @@ if(navigator.globalPrivacyControl){window.fbq=function(){};}else{!function(f,b,e
       <section class="stage" data-stage="3">
         <h2>Your details & files</h2>
         <p class="sub muted">So your producer has everything before the edit starts.</p>
+        <div class="xsum" id="xsum"></div>
         <div class="grid2">
           <div><label class="f" for="fname">First name</label><input type="text" id="fname" autocomplete="given-name" required></div>
           <div><label class="f" for="lname">Last name</label><input type="text" id="lname" autocomplete="family-name" required></div>
           <div><label class="f" for="email">Email</label><input type="email" id="email" autocomplete="email" required></div>
-          <div><label class="f" for="phone">Phone <span class="opt-t">(optional)</span></label><input type="tel" id="phone" autocomplete="tel"></div>
+          <div data-optional><label class="f" for="phone">Phone <span class="opt-t">(optional)</span></label><input type="tel" id="phone" autocomplete="tel"></div>
           <div><label class="f" for="show">Show name <span class="opt-t" id="showReq"></span></label><input type="text" id="show" placeholder="The Morning Build"></div>
-          <div><label class="f" for="hosts">Host & guest names <span class="opt-t">(for titles)</span></label><input type="text" id="hosts" placeholder="Jordan Lee, guest: Sam Ortiz"></div>
+          <div data-optional><label class="f" for="hosts">Host & guest names <span class="opt-t">(for titles)</span></label><input type="text" id="hosts" placeholder="Jordan Lee, guest: Sam Ortiz"></div>
         </div>
 
         <label class="f" for="files">File link <span class="opt-t">(Dropbox, Google Drive, Riverside, Frame.io)</span></label>
@@ -329,13 +335,14 @@ if(navigator.globalPrivacyControl){window.fbq=function(){};}else{!function(f,b,e
         <label class="tick"><input type="checkbox" id="later"> I'll share files after I book (we'll email you an upload link)</label>
         <div class="note"><b>Heads up:</b><span>Please share the link only once <b>every camera and audio file</b> has finished uploading. Missing files are the #1 cause of delays.</span></div>
 
-        <div class="grid2">
+        <button type="button" class="xmore" id="xmore" aria-expanded="false">+ Add optional details (guest names, a show you like, notes)</button>
+        <div class="grid2" data-optional>
           <div><label class="f" for="ref">Reference video <span class="opt-t">(a show whose look you like)</span></label><input type="url" id="ref" placeholder="https://youtube.com/…"></div>
           <div><label class="f" for="heard">How did you hear about us?</label>
             <select id="heard"><option value="">Please select…</option><option>Instagram / Facebook ad</option><option>Instagram</option><option>YouTube</option><option>Google</option><option>Friend or referral</option><option>Podcast</option><option>Other</option></select></div>
         </div>
-        <label class="f" for="notes">Notes for your editor <span class="opt-t">(optional)</span></label>
-        <textarea id="notes" placeholder="Cut the first 5 minutes of mic checks. Our intro music is in the folder."></textarea>
+        <div data-optional><label class="f" for="notes">Notes for your editor <span class="opt-t">(optional)</span></label>
+        <textarea id="notes" placeholder="Cut the first 5 minutes of mic checks. Our intro music is in the folder."></textarea></div>
       </section>
 
       <!-- STEP 5 REVIEW -->
@@ -358,7 +365,7 @@ if(navigator.globalPrivacyControl){window.fbq=function(){};}else{!function(f,b,e
           <li><span class="n">2</span><span><b id="tlFiles">Files received</b><span class="muted" id="tlFilesSub">We check every camera and audio file before the clock starts.</span></span></li>
           <li><span class="n">3</span><span><b>Edit in progress</b><span class="muted">Cut, color matched, audio polished, reviewed by our producer.</span></span></li>
           <li><span class="n">4</span><span><b>Review link</b><span class="muted" id="tlEta">Within 72 hours. Leave timestamped notes in Dropbox Replay.</span></span></li>
-          <li><span class="n">5</span><span><b>Download & publish</b><span class="muted">4K video, audio-only version and any extras.</span></span></li>
+          <li><span class="n">5</span><span><b>Download & publish</b><span class="muted">Your final video at your source resolution, plus any extras.</span></span></li>
         </ol>
         <div class="oto" id="oto">
           <span class="tag">One-time offer</span>
@@ -460,10 +467,27 @@ const qs = new URLSearchParams(location.search);
 if (PLANS[qs.get("plan")]) $(`input[name=plan][value=${qs.get("plan")}]`).checked = true;
 const qcode = (qs.get("code") || "").toUpperCase();
 if (COUPONS[qcode]) state.coupon = qcode;
-// prefill from the /first-episode eligibility form
-if (["60", "90", "120"].includes(qs.get("length"))) $(`input[name=length][value="${qs.get("length")}"]`).checked = true;
-if (qs.get("cams")) state.extraCams = Math.max(0, Math.min(6, parseInt(qs.get("cams"), 10) || 0));
-[["show", "show"], ["name", "fname"], ["email", "email"]].forEach(([k, id]) => { if (qs.get(k) && $("#" + id)) $("#" + id).value = qs.get(k).slice(0, 120); });
+// Visitors from the /first-episode form skip straight to "Details & files" with their answers filled in: 2 steps instead of 5.
+// Their answers come from this tab's storage, never the URL. Coming back from Stripe (no plan in the URL) restores them too.
+let trial = null;
+try {
+  const back = !qs.get("plan") && !qs.get("paid") && !document.referrer.startsWith(location.origin);
+  if (qs.get("from") === "trial" || back) trial = JSON.parse(sessionStorage.getItem("ph_trial") || "null");
+} catch (e) {}
+const FIRST = trial ? 3 : 0;   // first step this visitor sees
+if (trial) {
+  $('input[name=plan][value="episode"]').checked = true;
+  if (["60", "90", "120"].includes(trial.length)) $(`input[name=length][value="${trial.length}"]`).checked = true;
+  state.extraCams = Math.max(0, Math.min(6, parseInt(trial.cams, 10) || 0));
+  ["show", "fname", "lname", "email"].forEach(id => { if (trial[id]) $("#" + id).value = String(trial[id]).slice(0, 120); });
+  state.step = state.maxStep = 3;
+  document.body.classList.add("express");
+  $("#promo").innerHTML = 'Launch pricing for new clients: <b>first episode $199</b>. Ends in <b class="clock" data-launch-clock></b>'; applyLaunch();
+  $(".intro h1").innerHTML = 'Your show qualifies. <span class="it">Let\'s book it.</span>';
+  $(".intro p").textContent = "Add your file link, check your total and pay. Your producer confirms everything by email before the edit starts.";
+  $$(".step-pill").forEach((p, i) => { if (i < 3) p.hidden = true; else p.querySelector("i").textContent = i - 2; });
+  $$('a[href="index.html"], a[href="index.html#faq"]').forEach(a => { a.href = a.getAttribute("href").replace("index.html", "first-episode.html"); });
+}
 
 // build add-on rows
 $("#addonList").innerHTML = ADDONS.map(a => `
@@ -529,13 +553,17 @@ function render() {
   $("#commitGroup").style.display = planKey === "weekly" ? "" : "none";
   $("#showReq").textContent = c.disc ? "(required for launch pricing)" : "";
   if (state.coupon) $("#code").value = state.coupon;
+  if (trial) $("#xsum").innerHTML = c.lines.filter(([, v]) => v).map(([k, v]) => `<div><span>${k}</span><span>${v < 0 ? "−" + money(-v) : money(v)}</span></div>`).join("")
+    + (c.disc ? `<div><span>Launch pricing (first episode $199)</span><span>−${money(c.disc)}</span></div>` : "")
+    + `<div class="t"><span>Your total</span><span>${money(c.total)}</span></div><p><button type="button" data-edit="1">Change length or cameras</button><button type="button" data-edit="2">Add extras</button></p>`;
   // steps
   $$(".stage").forEach(s => s.classList.toggle("on", +s.dataset.stage === state.step));
   $$(".step-pill").forEach((p, i) => { p.classList.toggle("on", i === state.step); p.classList.toggle("done", i < state.maxStep && i !== state.step); p.disabled = i > state.maxStep; });
+  const detour = trial && state.step < 3;   // express visitor editing length, cameras or extras
   const last = state.step === 4, done = state.step === 5;
-  const label = last ? `Pay ${money(c.total)}` : "Continue";
+  const label = last ? `Pay ${money(c.total)}` : detour ? "Save and go back" : "Continue";
   $("#nextTxt").textContent = $("#mTxt").textContent = label;
-  $("#backBtn").style.visibility = state.step > 0 && !done ? "visible" : "hidden";
+  $("#backBtn").style.visibility = state.step > FIRST && !done ? "visible" : "hidden";
   $("#navRow").style.display = done ? "none" : "";
   $("#mbar").style.display = done ? "none" : "";
   if (state.step === 4) buildReview(c);
@@ -554,7 +582,10 @@ function buildReview(c) {
   ];
   $("#revList").innerHTML = rows.map(([k, v, s]) => `<div><span class="k">${k}</span><span>${v.replace(/</g, "&lt;")}</span><button type="button" data-edit="${s}">Edit</button></div>`).join("");
 }
-$("#revList").addEventListener("click", e => { const b = e.target.closest("[data-edit]"); if (b) go(+b.dataset.edit); });
+let returnTo = 3;   // where an express visitor goes after changing something
+const edit = e => { const b = e.target.closest("[data-edit]"); if (b) { returnTo = state.step; go(+b.dataset.edit); } };
+$("#revList").addEventListener("click", edit); $("#xsum").addEventListener("click", edit);
+$("#xmore").addEventListener("click", () => { document.body.classList.add("more"); $("#phone").focus(); });
 
 function validate(step) {
   if (step !== 3 && step !== 4) return true;
@@ -578,6 +609,7 @@ $("#later").addEventListener("change", e => { $("#files").disabled = e.target.ch
 function go(n) { state.step = n; state.maxStep = Math.max(state.maxStep, n); render(); window.scrollTo({ top: $("#steps").offsetTop - 12, behavior: "smooth" }); }
 async function next() {
   if (!validate(state.step)) return;
+  if (trial && state.step < 3) return go(returnTo);
   if (state.step < 4) return go(state.step + 1);
   // checkout
   const c = calc();
@@ -587,7 +619,7 @@ async function next() {
     first_name: $("#fname").value, last_name: $("#lname").value, email: $("#email").value, phone: $("#phone").value,
     show: $("#show").value, hosts: $("#hosts").value, file_link: $("#later").checked ? "" : $("#files").value,
     files_later: $("#later").checked, reference: $("#ref").value, heard: $("#heard").value, notes: $("#notes").value,
-    sms_consent: false, terms_version: "2026-12-22b", terms_accepted_at: new Date().toISOString(), renewal_consent: calc().plan.recurring ? $("#renew").checked : false, first_seen: launch.firstSeen, utm: Object.fromEntries([...qs].filter(([k]) => k.startsWith("utm_") || k === "fbclid"))
+    sms_consent: false, terms_version: "2026-12-22b", terms_accepted_at: new Date().toISOString(), renewal_consent: calc().plan.recurring ? $("#renew").checked : false, first_seen: launch.firstSeen, utm: Object.fromEntries([...(trial && trial.utm || []), ...qs].filter(([k]) => k.startsWith("utm_") || k === "fbclid"))
   };
   if (!CONFIG.checkoutApi && /podhouse\.media$/.test(location.hostname)) {   // live site without checkout connected: never fake a payment
     alert("Online checkout is being set up. Please book a quick call or email hello@podhouse.media and we'll get you booked today."); return;
