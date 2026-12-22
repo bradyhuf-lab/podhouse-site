@@ -628,7 +628,14 @@ $("#applyCode").addEventListener("click", () => {
 });
 $("#code").addEventListener("keydown", e => { if (e.key === "Enter") $("#applyCode").click(); });
 if (qs.get("paid")) {   // Stripe success_url: book.html?paid=1&v=<total>
-  if (window.fbq) fbq("track", "Purchase", { value: Number(qs.get("v")) || 0, currency: "USD" });
+  {  // send Purchase once per Stripe session, so refreshing or reopening this page doesn't count the sale twice
+    const sid = qs.get("session_id") || "", key = "ph_purchase_" + sid;
+    let sent = false; try { sent = !!sid && localStorage.getItem(key) === "1"; } catch (e) {}
+    if (!sent && window.fbq) {
+      fbq("track", "Purchase", { value: Number(qs.get("v")) || 0, currency: "USD" }, sid ? { eventID: sid } : undefined);
+      try { if (sid) localStorage.setItem(key, "1"); } catch (e) {}
+    }
+  }
   $("#ordNo").textContent = "Payment received";
   $("#doneMsg").textContent = "Your Stripe receipt is on its way to your inbox. Your producer will email you shortly to confirm the details.";
   const paidPlan = qs.get("p") || "";              // worker adds the plan and whether the clips bundle was bought
