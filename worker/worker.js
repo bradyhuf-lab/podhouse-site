@@ -110,6 +110,7 @@ async function checkout(o, env) {
   if (o.total !== undefined && Math.abs(Number(o.total) - totalDollars) > 0.5) throw userErr("Prices have changed since this page loaded. Please refresh the page and try again.");   // never charge a different amount than the page showed
   p.set("success_url", `${env.SITE_URL}/book.html?paid=1&v=${totalDollars}&p=${encodeURIComponent(o.plan)}&s=${int(o.addons?.social) > 0 ? 1 : 0}&session_id={CHECKOUT_SESSION_ID}`);
   p.set("cancel_url", `${env.SITE_URL}/book.html`);
+  if (o.from === "portal" && env.PORTAL_URL) { p.set("success_url", `${env.PORTAL_URL}/#paid`); p.set("cancel_url", `${env.PORTAL_URL}/#book`); }   // returning clients go back to their portal
   p.set("customer_email", o.email);
   p.set("client_reference_id", orderId);
   p.set("billing_address_collection", "auto");

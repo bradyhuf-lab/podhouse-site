@@ -341,7 +341,7 @@
     .work,.voices,.plans,.steps,.addon-grid{grid-template-columns:1fr}
     .eps{grid-template-columns:repeat(2,minmax(0,1fr))}
     .ep.big .ep-screen{aspect-ratio:16/9}
-    .nav a:not(.btn){display:none}
+    .nav a:not(.btn):not(.login){display:none} .nav{gap:14px} .nav a{white-space:nowrap} .nav .btn{padding:9px 16px} .nav .btn .dot{display:none}
     section{padding:64px 0}
     .portrait{aspect-ratio:4/5;max-width:420px;max-height:none}
   }
@@ -382,6 +382,7 @@ if(navigator.globalPrivacyControl){window.fbq=function(){};}else{!function(f,b,e
       <a href="#work">Work</a>
       <a href="#pricing">Pricing</a>
       <a href="#faq">FAQ</a>
+      <a href="https://portal.podhouse.media" class="login" data-portal>Client login</a>
       <a href="book.html" class="btn btn-rust">Book your edit <span class="dot">→</span></a>
     </nav>
   </div>
@@ -862,5 +863,12 @@ document.getElementById("leadForm")?.addEventListener("submit", async e => {
 });
 </script>
 <script>document.querySelectorAll("[data-booking]").forEach(a => a.addEventListener("click", () => { if (window.fbq) fbq("track", "Contact"); }));</script>
+<script>
+/* Returning clients: Book buttons go to their portal. The flag only says "this device has booked before". */
+if (/(?:^|; )ph_client=1/.test(document.cookie) || (() => { try { return localStorage.ph_client === "1"; } catch { return false; } })()) {
+  document.querySelector("[data-portal]").textContent = "My episodes";
+  document.querySelectorAll('a[href^="book.html"]').forEach(a => { a.href = "https://portal.podhouse.media/#book"; });
+}
+</script>
 </body>
 </html>
