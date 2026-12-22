@@ -182,7 +182,13 @@
   .plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;align-items:stretch}
   .plan{background:var(--bone);border-radius:var(--r);padding:30px;display:flex;flex-direction:column;position:relative}
   .plan.pick{background:var(--forest);color:var(--cream)}
-  .launch-price{display:inline-block;margin:6px 0 2px;background:var(--glow);color:var(--forest);border-radius:10px;padding:5px 10px;font-size:13px}
+  /* launch pricing: quiet strikethrough + one honest countdown */
+  .amt .was{font-size:.46em;font-weight:500;color:var(--walnut);text-decoration:line-through;text-decoration-thickness:1.5px;text-decoration-color:rgba(110,101,85,.7);margin-right:10px;letter-spacing:-.01em;vertical-align:.38em}
+  .plan.pick .amt .was{color:var(--mist);text-decoration-color:rgba(185,196,180,.8)} .plan.pick .amt-note{color:var(--glow)}
+  .amt-note{font-size:13px;font-weight:600;color:var(--rust);margin:2px 0 4px}
+  .launch-bar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px 18px;border:1px solid rgba(31,58,46,.18);border-radius:16px;padding:12px 18px;margin:0 0 18px;font-size:14px;color:var(--walnut)}
+  .launch-bar b{color:var(--forest);font-weight:600}
+  .launch-bar .clock{font-variant-numeric:tabular-nums;font-feature-settings:"tnum";color:var(--forest);font-weight:600;letter-spacing:.02em}
   .plan .badge{position:absolute;top:24px;right:24px;background:var(--glow);color:var(--forest);font-size:12px;font-weight:700;border-radius:999px;padding:5px 10px}
   .plan h3{font-size:18px;font-weight:600;letter-spacing:-.01em}
   .plan .amt{font-size:60px;font-weight:600;letter-spacing:-.045em;margin:18px 0 4px;line-height:1}
@@ -386,14 +392,14 @@ if(navigator.globalPrivacyControl){window.fbq=function(){};}else{!function(f,b,e
   <div class="wrap">
     <div class="hero-card">
       <div>
-        <span class="eyebrow"><i></i>The 72-Hour Podcast Edit · by PodHouse</span>
+        <span class="eyebrow"><i></i>For podcasters with footage waiting to be edited</span>
         <h1>Record your podcast.<br><span class="it">We'll do the rest.</span></h1>
         <p class="lead">A real editor watches every minute of your episode, cuts between cameras on the moments that land, matches the color and cleans up the audio. Review link in 72 hours, revisions until you love it.</p>
         <div class="ctas stack">
           <a href="book.html" class="btn btn-glow btn-xl" data-hero-cta><span data-cta-label>Book your edit</span> <span class="dot">→</span></a>
           <a href="#" data-booking class="call-link">Want to learn more? <u>Book a 30-min call</u> →</a>
         </div>
-        <a class="trial-pill" data-launch href="#pricing"><b>Launch pricing</b><span>Weekly show first month $595 · Show launch $999 · ends in <span data-launch-left>17h 30m</span> →</span></a>
+        <a class="trial-pill" data-launch href="#pricing"><b>Launch pricing</b><span>First episode $199 · Weekly show $595 first month · ends in <span data-launch-left>17h 30m</span> →</span></a>
       </div>
       <div>
         <div class="frame">
@@ -453,7 +459,7 @@ if(navigator.globalPrivacyControl){window.fbq=function(){};}else{!function(f,b,e
     </div>
     <div class="whys">
       <div><b><span data-turnaround>72</span>h</b><h3>Back in three days</h3><p class="muted">Upload today and your review link lands within 72 hours. On a deadline? Rush gets it to you in 24.</p></div>
-      <div><b>100%</b><h3>Edited by a person</h3><p class="muted">Someone watches the whole episode, cuts on reactions and timing, and trims dead air without making it feel choppy. Auto-cut tools can't read the room.</p></div>
+      <div><b>100%</b><h3>Edited by a person</h3><p class="muted">Someone watches the whole episode, cuts on reactions and timing, and trims dead air without making it feel choppy. AI edits can't read the room.</p></div>
       <div><b>∞</b><h3>Revisions included</h3><p class="muted">Leave notes and ask for changes as many times as you need within 14 days of your review link. Free on every plan.</p></div>
       <div><b>$</b><h3>Price up front</h3><p class="muted">You see the full price before you book, based on your raw recording length. No surprise invoices after the edit.</p></div>
     </div>
@@ -507,7 +513,7 @@ if(navigator.globalPrivacyControl){window.fbq=function(){};}else{!function(f,b,e
       </div>
     </div>
     <div>
-      <div class="head" style="margin-bottom:28px"><h2>An auto-edit <span class="it">can't direct</span></h2></div>
+      <div class="head" style="margin-bottom:28px"><h2>An AI edit <span class="it">can't direct</span></h2></div>
       <table>
         <thead><tr><th></th><th class="us">PodHouse</th><th>AI tools</th><th class="hide-sm">Freelancer</th></tr></thead>
         <tbody>
@@ -556,11 +562,13 @@ if(navigator.globalPrivacyControl){window.fbq=function(){};}else{!function(f,b,e
       </div>
       <div class="hire-r"><span class="num">PodHouse</span><b>$350</b><span>All three, one team, one review link.<br>Or <b class="hi">$213/episode</b> on Weekly show.</span></div>
     </div>
-    <div class="spots" data-spots><span class="dotlive"></span><span><b data-spots-left>5</b> of <span data-spots-total>8</span> spots left for new shows in <span data-spots-month>January</span>. We cap new shows each month so every edit gets our full attention.</span></div>
+    <div class="spots"><span class="dotlive"></span><span>New-show slots are limited each month so every edit gets producer review.</span></div>
+    <div class="launch-bar" data-launch><span><b>Launch pricing for new clients.</b> Regular prices return when the timer ends.</span><span>Ends in <span class="clock" data-launch-clock>17:30:00</span></span></div>
     <div class="plans">
       <div class="plan">
         <h3>Per episode</h3>
-        <div class="amt"><span data-price-episode>$350</span></div>
+        <div class="amt"><s class="was" data-launch>$350</s><span data-launch>$199</span><span data-nolaunch data-price-episode>$350</span></div>
+        <div class="amt-note" data-launch>Your first episode, then $350</div>
         <div class="sub">Pay as you go · up to <span data-raw-length>60</span> min raw</div>
         <ul><li>Full multi-cam edit</li><li>Color matched across cameras</li><li>Audio cleaned, leveled and tightened</li><li>Intro, outro and sponsor reads dropped in</li><li>Up to 3 camera angles</li><li>4K delivery</li><li>Review link in 72 hours</li><li>Unlimited revisions for 14 days</li><li><b>Buy 3, get the 4th free</b></li></ul>
         <a href="book.html?plan=episode" class="btn btn-ink">Book an episode <span class="dot">→</span></a>
@@ -568,8 +576,8 @@ if(navigator.globalPrivacyControl){window.fbq=function(){};}else{!function(f,b,e
       <div class="plan pick">
         <span class="badge">Most popular</span>
         <h3>Weekly show</h3>
-        <div class="amt"><span data-price-monthly>$850</span></div>
-        <div class="launch-price" data-launch><b>Launch pricing:</b> first month $595 · ends in <span data-launch-left>17h 30m</span></div>
+        <div class="amt"><s class="was" data-launch>$850</s><span data-launch>$595</span><span data-nolaunch data-price-monthly>$850</span></div>
+        <div class="amt-note" data-launch>Your first month, then $850/mo</div>
         <div class="sub">per month · up to 4 episodes · $213/ep · 3-month minimum, then month to month</div>
         <ul><li>Everything in Per episode</li><li>1 episode a week, up to 60 min raw</li><li>Priority in the edit queue</li><li>One producer who knows your show</li></ul>
         <div class="bonus"><b>Included in your first 3 months</b>
@@ -582,8 +590,8 @@ if(navigator.globalPrivacyControl){window.fbq=function(){};}else{!function(f,b,e
       </div>
       <div class="plan">
         <h3>Show launch</h3>
-        <div class="amt">$1,500</div>
-        <div class="launch-price" data-launch><b>Launch pricing:</b> $999 · ends in <span data-launch-left>17h 30m</span></div>
+        <div class="amt"><s class="was" data-launch>$1,500</s><span data-launch>$999</span><span data-nolaunch>$1,500</span></div>
+        <div class="amt-note" data-launch>One-time launch price</div>
         <div class="sub">One-time · for new shows · any length</div>
         <ul><li>2 fully edited episodes</li><li>Your show look & grade, saved</li><li>Podcast cover art + YouTube thumbnail template</li><li>Intro & outro music and on-screen branding</li><li>Show description, titles & show notes</li><li>5 launch clips for social</li><li>Podcast hosting setup on your own account (you pay the host directly)</li><li>Submission & distribution to the top 9 podcast platforms: Apple, Spotify, YouTube & more</li></ul>
         <a href="book.html?plan=launch" class="btn btn-ink">Launch my show <span class="dot">→</span></a>
@@ -606,7 +614,7 @@ if(navigator.globalPrivacyControl){window.fbq=function(){};}else{!function(f,b,e
       <p class="addons" style="margin-top:14px;font-size:13px">Every plan covers up to 60 min of raw footage and 3 camera angles per episode. Longer episodes or more angles use the add-ons. Unused monthly episodes don't roll over.</p>
     </div>
     <div class="trial">
-      <div><h3>Your first episode is risk-free.</h3><p class="muted" style="margin-top:6px">Book one episode for $350. Not happy? Tell us within 7 days of your review link and we refund that order in full, no questions asked (you just can't use that edit). Upgrade to Weekly show within 7 days and what you paid counts toward your first month.</p></div>
+      <div><h3>Your first episode is risk-free.</h3><p class="muted" style="margin-top:6px">Book one episode for <span data-launch>$199 (normally $350)</span><span data-nolaunch>$350</span>. Not happy? Tell us within 7 days of your review link and we refund that order in full, no questions asked (you just can't use that edit). Upgrade to Weekly show within 7 days and what you paid counts toward your first month.</p></div>
       <a href="book.html?plan=episode" class="btn btn-rust">Book my first episode <span class="dot">→</span></a>
     </div>
   </div>
@@ -680,12 +688,12 @@ if(navigator.globalPrivacyControl){window.fbq=function(){};}else{!function(f,b,e
   <p><b>Your choices.</b> Email hello@podhouse.media to see, correct or delete your information, or to opt out of marketing emails.</p>
 </dialog>
 <dialog id="dlg-terms" class="legal"><form method="dialog"><button class="x" aria-label="Close">×</button></form>
-  <h3>Terms of service</h3><p class="muted" style="font-size:13px">Last updated December 21, 2026</p>
+  <h3>Terms of service</h3><p class="muted" style="font-size:13px">Last updated December 22, 2026</p>
   <p><b>1. Who we are.</b> PodHouse is a d/b/a of Huf Media LLC, based in Scottsdale, Arizona ("we"). These terms cover every order placed on podhouse.media.</p>
   <p><b>2. Orders and payment.</b> Orders are paid in full at checkout through Stripe, by card or by ACH Direct Debit from a US bank account. ACH payments usually take 3–5 business days to clear, and work starts once they do. Prices are in US dollars and may change; the price shown at checkout is the price you pay for that order.</p>
   <p><b>3. Weekly show plan.</b> <b>This is a subscription: $850 a month, billed in advance, with a 3-month minimum.</b> If you qualify for launch pricing, your first month is $595 and every month after is $850. After your first 3 monthly payments it renews automatically each month until you cancel. It covers one show, up to 4 episodes a month, each up to 60 minutes of raw footage and up to 3 camera angles; longer episodes and extra angles are billed at the add-on rates. Unused episodes don't roll over. Your first 3 months include show setup, a thumbnail template and 4 vertical clips at no extra cost. If you cancel before your third monthly payment, we'll send you an invoice for the remaining payments of the 3-month minimum, due within 7 days. If you upgrade from a per-episode order within 7 days, what you paid for that order is credited toward your first month. You can cancel online anytime through the "Manage subscription" link in your receipt emails and in this site's footer, or by emailing hello@podhouse.media; cancellation stops future automatic charges at the end of your current billing month, and episodes already submitted are still delivered. We give 30 days' notice before changing your monthly price.</p>
   <p><b>4. Show launch.</b> Show launch ($1,500) includes 2 edited episodes, a saved show look and grade, cover art and a YouTube thumbnail template, intro and outro music and on-screen branding, show description, titles and show notes, 5 launch clips, podcast hosting set up on your own hosting account, and submission to the top 9 podcast platforms. You pay your hosting provider directly (usually about $15–$20 a month), and you own the account and your show's feed. Platform approval times are set by each platform, not by us.</p>
-  <p><b>5. Offers, add-ons and promo codes.</b> Add-ons are priced as shown at checkout. Finished files are delivered by email with a download link. Distribution to YouTube requires your YouTube channel to be linked to your podcast hosting account. "Buy 3, get the 4th free" applies to per-episode orders placed together and has no cash value. The after-checkout offer of 5 clips for $150 is valid only on the page shown right after checkout. Promo codes can't be combined unless we say so, can't be exchanged for cash, are limited to one per customer, and may end at any time. Launch pricing (Weekly show first month $595, Show launch $999) is for new clients only, within the countdown shown when you first visit our site, and is limited to one per person, business and show, whatever email, card or account is used. After the first month, Weekly show bills at the regular monthly price. Repeat use may be charged at full price or cancelled.</p>
+  <p><b>5. Offers, add-ons and promo codes.</b> Add-ons are priced as shown at checkout. Finished files are delivered by email with a download link. Distribution to YouTube requires your YouTube channel to be linked to your podcast hosting account. "Buy 3, get the 4th free" applies to per-episode orders placed together and has no cash value. The after-checkout offer of 5 clips for $150 is valid only on the page shown right after checkout. Promo codes can't be combined unless we say so, can't be exchanged for cash, are limited to one per customer, and may end at any time. Launch pricing (first episode $199, Weekly show first month $595, Show launch $999) is for new clients only, within the countdown shown when you first visit our site, and is limited to one per person, business and show, whatever email, card or account is used. The $199 price covers the first episode of a Per episode order; any other episodes in that order are at the regular price. After the first month, Weekly show bills at the regular monthly price. Repeat use may be charged at full price or cancelled.</p>
   <p><b>6. Turnaround.</b> Standard edits are delivered as a review link within 72 hours (24 hours for Rush). The clock starts once your payment has cleared and we've received every camera and audio file in usable, accessible form. If files are missing, corrupt or not shared with us, the clock pauses until they're fixed. Hours are counted in Arizona time. Unusual or very long edits may take longer, and we'll tell you first.</p>
   <p><b>7. Revisions.</b> Unlimited reasonable revisions within the original scope of the order, requested within 14 days of receiving the review link. After 14 days, the edit is considered approved. New footage, a new creative direction or extra deliverables are quoted separately.</p>
   <p><b>8. First-edit guarantee.</b> If your first order with us is a single episode (Per episode plan) and you're not happy with it for any reason, tell us within 7 days of receiving its review link and we'll refund the full amount you paid for that order, including any add-ons. The guarantee covers your first episode only, once per person, business and show, and doesn't apply to Weekly show or Show launch. If you take the refund, you may not publish or use that edit.</p>
@@ -727,23 +735,34 @@ $$("[data-raw-length]").forEach(e => e.textContent = CONFIG.rawLengthMin);
 $$("[data-turnaround]").forEach(e => e.textContent = CONFIG.turnaroundHours);
 $$("[data-trial-text]").forEach(e => e.textContent = CONFIG.trialText);
 
-/* Launch pricing (Weekly show first month $595, Show launch $999) lasts 17h 30m from a visitor's first visit. */
-const LAUNCH_HOURS = 17.5;   // countdown starts at 17h 30m from a visitor's first visit
+/* Launch pricing (first episode $199, Weekly show first month $595, Show launch $999) runs 17h 30m from a visitor's first visit.
+   It's a real deadline: when the timer ends the launch prices disappear here and the checkout worker refuses them. */
+const LAUNCH_HOURS = 17.5;
 const launch = (() => {
   let t = Date.now();
   try { t = Number(localStorage.getItem("ph_first_seen")) || t; localStorage.setItem("ph_first_seen", t); } catch (e) {}
-  const end = t + LAUNCH_HOURS * 36e5, left = end - Date.now();
-  return { firstSeen: t, end, live: left > 0, left };
+  const end = t + LAUNCH_HOURS * 36e5;
+  return { firstSeen: t, end, get live() { return Date.now() < end; } };
 })();
 function launchLeft() {
-  const ms = Math.max(0, launch.end - Date.now()), d = Math.floor(ms / 864e5), h = Math.floor(ms % 864e5 / 36e5);
-  return d >= 1 ? `${d} day${d > 1 ? "s" : ""} ${h}h` : `${h}h ${Math.floor(ms % 36e5 / 6e4)}m`;
+  const ms = Math.max(0, launch.end - Date.now());
+  return `${Math.floor(ms / 36e5)}h ${Math.floor(ms % 36e5 / 6e4)}m`;
 }
+function launchClock() {
+  const s = Math.max(0, Math.floor((launch.end - Date.now()) / 1000)), p = n => String(n).padStart(2, "0");
+  return `${p(Math.floor(s / 3600))}:${p(Math.floor(s % 3600 / 60))}:${p(s % 60)}`;
+}
+let launchWasLive = launch.live;
 function applyLaunch() {
-  document.querySelectorAll("[data-launch]").forEach(e => e.style.display = launch.live ? "" : "none");
+  const live = launch.live;
+  document.querySelectorAll("[data-launch]").forEach(e => e.style.display = live ? "" : "none");
+  document.querySelectorAll("[data-nolaunch]").forEach(e => e.style.display = live ? "none" : "");
   document.querySelectorAll("[data-launch-left]").forEach(e => e.textContent = launchLeft());
+  document.querySelectorAll("[data-launch-clock]").forEach(e => e.textContent = launchClock());
+  if (launchWasLive && !live && typeof render === "function") render();   // timer just ended: reprice the summary
+  launchWasLive = live;
 }
-applyLaunch(); setInterval(applyLaunch, 60000);
+applyLaunch(); setInterval(applyLaunch, 1000);
 
 { const d = new Date(); if (d.getDate() > 24) d.setMonth(d.getMonth() + 1, 1);
   $$("[data-spots-month]").forEach(e => e.textContent = d.toLocaleString("en-US", { month: "long" }));

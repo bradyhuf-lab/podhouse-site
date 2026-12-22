@@ -46,6 +46,9 @@
   .wrap{max-width:1180px;margin:0 auto;padding:0 24px}
 
   .promo{background:var(--forest);color:var(--cream);text-align:center;font-size:14px;padding:9px 16px}
+  .promo .clock,.clock{font-variant-numeric:tabular-nums;font-feature-settings:"tnum";letter-spacing:.02em}
+  .price .was{font-size:.62em;font-weight:500;color:var(--walnut);text-decoration:line-through;text-decoration-thickness:1.5px;margin-right:6px}
+  .total .was{display:block;text-align:right;font-size:15px;font-weight:500;color:var(--walnut);text-decoration:line-through;text-decoration-thickness:1.5px;letter-spacing:0}
   .promo b{color:var(--glow)}
   .top{padding:18px 0}
   .top .wrap{display:flex;justify-content:space-between;align-items:center;gap:16px}
@@ -214,7 +217,7 @@ if(navigator.globalPrivacyControl){window.fbq=function(){};}else{!function(f,b,e
 </head>
 <body>
 
-<div class="promo" id="promo" data-launch>Launch pricing for new clients: <b>Weekly show first month $595</b> (normally $850) and <b>Show launch $999</b> (normally $1,500). Ends in <b data-launch-left>17h 30m</b>.</div>
+<div class="promo" id="promo" data-launch>Launch pricing for new clients: <b>first episode $199</b>, <b>Weekly show $595</b> first month, <b>Show launch $999</b>. Ends in <b class="clock" data-launch-clock>17:30:00</b></div>
 
 <header class="top">
   <div class="wrap">
@@ -249,13 +252,13 @@ if(navigator.globalPrivacyControl){window.fbq=function(){};}else{!function(f,b,e
         <p class="sub muted">Same full edit on every plan. Pick by how often you record.</p>
         <div class="cards c3">
           <label class="opt"><input type="radio" name="plan" value="episode" checked><div class="box">
-            <span class="name">Per episode</span><span class="price">$350<small> /episode</small></span>
-            <span class="desc">Pay as you go. Buy 3, get the 4th free. Up to 60 min raw. Your first episode is risk-free.</span></div></label>
+            <span class="name">Per episode</span><span class="price"><s class="was" data-launch>$350</s><span data-launch>$199</span><span data-nolaunch>$350</span><small> /episode</small></span>
+            <span class="desc">Pay as you go. Buy 3, get the 4th free. Up to 60 min raw. Your first episode is risk-free. <b data-launch>Launch pricing: first episode $199.</b></span></div></label>
           <label class="opt"><input type="radio" name="plan" value="weekly"><div class="box">
-            <span class="name">Weekly show <span class="tag">Popular</span></span><span class="price">$850<small> /month</small></span>
-            <span class="desc">Up to 4 episodes a month. $600 in bonuses with a 3-month commitment. <b data-launch>Launch pricing: first month $595.</b></span></div></label>
+            <span class="name">Weekly show <span class="tag">Popular</span></span><span class="price"><s class="was" data-launch>$850</s><span data-launch>$595</span><span data-nolaunch>$850</span><small> /month</small></span>
+            <span class="desc">Up to 4 episodes a month. $600 in bonuses with a 3-month commitment. <b data-launch>Launch pricing: $595 first month, then $850.</b></span></div></label>
           <label class="opt"><input type="radio" name="plan" value="launch"><div class="box">
-            <span class="name">Show launch</span><span class="price">$1,500<small> one-time</small></span>
+            <span class="name">Show launch</span><span class="price"><s class="was" data-launch>$1,500</s><span data-launch>$999</span><span data-nolaunch>$1,500</span><small> one-time</small></span>
             <span class="desc">2 edited episodes, show look, cover art, intro & outro music, 5 clips, hosting setup, and distribution to the top 9 platforms. <b data-launch>Launch pricing: $999.</b></span></div></label>
         </div>
         <div class="group" id="commitGroup" style="display:none">
@@ -409,7 +412,7 @@ const ADDONS = [
   { id: "notes",  name: "Show notes",              desc: "Summary, timestamps and links",                  price: 50,  unit: "ep",   max: 10 },
   { id: "pub",    name: "Distribution",            desc: "We publish to your podcast host, which sends it to Apple, Spotify, YouTube & more in one go", price: 40, unit: "ep", max: 10 }
 ];
-const LAUNCH_PRICES = { weekly: 595, launch: 999 };   // launch pricing for new clients during the 7-day window (first month for Weekly show); the worker re-checks
+const LAUNCH_PRICES = { episode: 199, weekly: 595, launch: 999 };   // launch pricing for new clients during the countdown (first episode / first month / one-time); the worker re-checks
 const COUPONS = {};                                     // promo codes typed in the box (none right now)
 const CONFIG = {
   checkoutApi: "https://checkout.podhouse.media",   // your Cloudflare Worker URL, e.g. https://checkout.podhouse.media ; empty = simulated checkout
@@ -424,28 +427,43 @@ const EXTRA_CAM = 35;   // per extra camera angle over 3, per episode
 
 // preselect plan from URL (?plan=weekly)
 
-/* Launch pricing (Weekly show first month $595, Show launch $999) lasts 17h 30m from a visitor's first visit. */
-const LAUNCH_HOURS = 17.5;   // countdown starts at 17h 30m from a visitor's first visit
+/* Launch pricing (first episode $199, Weekly show first month $595, Show launch $999) runs 17h 30m from a visitor's first visit.
+   It's a real deadline: when the timer ends the launch prices disappear here and the checkout worker refuses them. */
+const LAUNCH_HOURS = 17.5;
 const launch = (() => {
   let t = Date.now();
   try { t = Number(localStorage.getItem("ph_first_seen")) || t; localStorage.setItem("ph_first_seen", t); } catch (e) {}
-  const end = t + LAUNCH_HOURS * 36e5, left = end - Date.now();
-  return { firstSeen: t, end, live: left > 0, left };
+  const end = t + LAUNCH_HOURS * 36e5;
+  return { firstSeen: t, end, get live() { return Date.now() < end; } };
 })();
 function launchLeft() {
-  const ms = Math.max(0, launch.end - Date.now()), d = Math.floor(ms / 864e5), h = Math.floor(ms % 864e5 / 36e5);
-  return d >= 1 ? `${d} day${d > 1 ? "s" : ""} ${h}h` : `${h}h ${Math.floor(ms % 36e5 / 6e4)}m`;
+  const ms = Math.max(0, launch.end - Date.now());
+  return `${Math.floor(ms / 36e5)}h ${Math.floor(ms % 36e5 / 6e4)}m`;
 }
+function launchClock() {
+  const s = Math.max(0, Math.floor((launch.end - Date.now()) / 1000)), p = n => String(n).padStart(2, "0");
+  return `${p(Math.floor(s / 3600))}:${p(Math.floor(s % 3600 / 60))}:${p(s % 60)}`;
+}
+let launchWasLive = launch.live;
 function applyLaunch() {
-  document.querySelectorAll("[data-launch]").forEach(e => e.style.display = launch.live ? "" : "none");
+  const live = launch.live;
+  document.querySelectorAll("[data-launch]").forEach(e => e.style.display = live ? "" : "none");
+  document.querySelectorAll("[data-nolaunch]").forEach(e => e.style.display = live ? "none" : "");
   document.querySelectorAll("[data-launch-left]").forEach(e => e.textContent = launchLeft());
+  document.querySelectorAll("[data-launch-clock]").forEach(e => e.textContent = launchClock());
+  if (launchWasLive && !live && typeof render === "function") render();   // timer just ended: reprice the summary
+  launchWasLive = live;
 }
-applyLaunch(); setInterval(applyLaunch, 60000);
+applyLaunch(); setInterval(applyLaunch, 1000);
 
 const qs = new URLSearchParams(location.search);
 if (PLANS[qs.get("plan")]) $(`input[name=plan][value=${qs.get("plan")}]`).checked = true;
 const qcode = (qs.get("code") || "").toUpperCase();
 if (COUPONS[qcode]) state.coupon = qcode;
+// prefill from the /first-episode eligibility form
+if (["60", "90", "120"].includes(qs.get("length"))) $(`input[name=length][value="${qs.get("length")}"]`).checked = true;
+if (qs.get("cams")) state.extraCams = Math.max(0, Math.min(6, parseInt(qs.get("cams"), 10) || 0));
+[["show", "show"], ["name", "fname"], ["email", "email"]].forEach(([k, id]) => { if (qs.get(k) && $("#" + id)) $("#" + id).value = qs.get(k).slice(0, 120); });
 
 // build add-on rows
 $("#addonList").innerHTML = ADDONS.map(a => `
@@ -486,15 +504,16 @@ function calc() {
   ADDONS.forEach(a => { const q = state.addons[a.id] || 0; if (q) { lines.push([`${a.name} × ${q}`, a.price * q]); sub += a.price * q; } });
   let disc = 0;
   const lp = LAUNCH_PRICES[val("plan")];
-  if (lp && launch.live) disc = plan.price - lp;
+  if (lp && launch.live) disc = plan.price - lp;   // per episode: only the first episode is $199
   return { plan, eps, lines, sub, disc, total: sub - disc };
 }
 
 function render() {
   const c = calc(), planKey = val("plan");
   $("#lines").innerHTML = c.lines.map(([k, v]) => `<li${v < 0 ? ' class="disc"' : ''}><span>${k}</span><span>${v < 0 ? "−" + money(-v) : v === 0 ? "Free" : money(v)}</span></li>`).join("")
-    + (c.disc ? `<li class="disc"><span>Launch pricing${c.plan.recurring ? " (first month)" : ""}</span><span>−${money(c.disc)}</span></li>` : "");
-  $("#total").textContent = $("#mTotal").textContent = money(c.total);
+    + (c.disc ? `<li class="disc"><span>Launch pricing${c.plan.recurring ? " (first month)" : planKey === "episode" ? " (first episode $199)" : ""}</span><span>−${money(c.disc)}</span></li>` : "");
+  $("#total").innerHTML = (c.disc ? `<s class="was">${money(c.sub)}</s>` : "") + money(c.total);
+  $("#mTotal").textContent = money(c.total);
   $("#totSub").textContent = c.plan.recurring ? `Then ${money(c.plan.price)}/mo for up to ${c.plan.perMonth} episodes · 3-month minimum` : "One payment · no subscription";
   $("#renewWrap").hidden = !c.plan.recurring; $("#renewAmt").textContent = money(c.plan.price); $("#renewFirst").textContent = c.plan.recurring && c.disc ? `${money(c.plan.price - c.disc)} for my first month, then ` : "";
   $("#eta").textContent = val("speed") === "rush" ? "24 hours" : "72 hours";
@@ -568,7 +587,7 @@ async function next() {
     first_name: $("#fname").value, last_name: $("#lname").value, email: $("#email").value, phone: $("#phone").value,
     show: $("#show").value, hosts: $("#hosts").value, file_link: $("#later").checked ? "" : $("#files").value,
     files_later: $("#later").checked, reference: $("#ref").value, heard: $("#heard").value, notes: $("#notes").value,
-    sms_consent: false, terms_version: "2026-12-21c", terms_accepted_at: new Date().toISOString(), renewal_consent: calc().plan.recurring ? $("#renew").checked : false, first_seen: launch.firstSeen, utm: Object.fromEntries([...qs].filter(([k]) => k.startsWith("utm_") || k === "fbclid"))
+    sms_consent: false, terms_version: "2026-12-22", terms_accepted_at: new Date().toISOString(), renewal_consent: calc().plan.recurring ? $("#renew").checked : false, first_seen: launch.firstSeen, utm: Object.fromEntries([...qs].filter(([k]) => k.startsWith("utm_") || k === "fbclid"))
   };
   if (!CONFIG.checkoutApi && /podhouse\.media$/.test(location.hostname)) {   // live site without checkout connected: never fake a payment
     alert("Online checkout is being set up. Please book a quick call or email hello@podhouse.media and we'll get you booked today."); return;
