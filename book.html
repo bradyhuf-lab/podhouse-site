@@ -214,7 +214,7 @@ if(navigator.globalPrivacyControl){window.fbq=function(){};}else{!function(f,b,e
 </head>
 <body>
 
-<div class="promo" id="promo" data-launch>Launch offer: <b>your first episode is $149</b> with code <b>FIRST149</b>, full refund within 7 days if you're not happy. Ends in <b data-launch-left>7 days</b>.</div>
+<div class="promo" id="promo" data-launch>Launch pricing for new clients: <b>Weekly show first month $595</b> (normally $850) and <b>Show launch $999</b> (normally $1,500). Ends in <b data-launch-left>17h 30m</b>.</div>
 
 <header class="top">
   <div class="wrap">
@@ -250,13 +250,13 @@ if(navigator.globalPrivacyControl){window.fbq=function(){};}else{!function(f,b,e
         <div class="cards c3">
           <label class="opt"><input type="radio" name="plan" value="episode" checked><div class="box">
             <span class="name">Per episode</span><span class="price">$350<small> /episode</small></span>
-            <span class="desc">Pay as you go. Buy 3, get the 4th free. Up to 60 min raw.</span></div></label>
+            <span class="desc">Pay as you go. Buy 3, get the 4th free. Up to 60 min raw. Your first episode is risk-free.</span></div></label>
           <label class="opt"><input type="radio" name="plan" value="weekly"><div class="box">
             <span class="name">Weekly show <span class="tag">Popular</span></span><span class="price">$850<small> /month</small></span>
-            <span class="desc">Up to 4 episodes a month. $600 in bonuses with a 3-month commitment.</span></div></label>
+            <span class="desc">Up to 4 episodes a month. $600 in bonuses with a 3-month commitment. <b data-launch>Launch pricing: first month $595.</b></span></div></label>
           <label class="opt"><input type="radio" name="plan" value="launch"><div class="box">
             <span class="name">Show launch</span><span class="price">$1,500<small> one-time</small></span>
-            <span class="desc">2 edited episodes, show look, cover art, intro & outro music, 5 clips, hosting setup, and distribution to the top 9 platforms.</span></div></label>
+            <span class="desc">2 edited episodes, show look, cover art, intro & outro music, 5 clips, hosting setup, and distribution to the top 9 platforms. <b data-launch>Launch pricing: $999.</b></span></div></label>
         </div>
         <div class="group" id="commitGroup" style="display:none">
           <div class="note"><span>📅</span><span><b>3-month minimum.</b> Weekly show starts with a 3-month commitment, then continues month to month. Your first 3 months include $600 in bonuses: show setup (look, grade and intro bumper), a custom thumbnail template and 4 vertical clips.</span></div>
@@ -340,8 +340,8 @@ if(navigator.globalPrivacyControl){window.fbq=function(){};}else{!function(f,b,e
         <h2>Review & pay</h2>
         <p class="sub muted">Check everything, then head to secure checkout.</p>
         <div class="rev" id="revList"></div>
-        <label class="tick" id="renewWrap" hidden><input type="checkbox" id="renew"> <span class="small"><b>Subscription:</b> I understand Weekly show bills <b id="renewAmt">$850</b> every month with a 3-month minimum, then renews monthly until I cancel. I can cancel online from the "Manage subscription" link in my receipt emails, or by emailing hello@podhouse.media.</span></label>
-        <label class="tick"><input type="checkbox" id="terms"> <span class="small">I agree to the <a href="index.html#terms">Terms</a> and <a href="index.html#privacy">Privacy Policy</a>. If I used FIRST149, I can get a full refund within 7 days of my review link.</span></label>
+        <label class="tick" id="renewWrap" hidden><input type="checkbox" id="renew"> <span class="small"><b>Subscription:</b> I understand Weekly show bills <span id="renewFirst"></span><b id="renewAmt">$850</b> every month with a 3-month minimum, then renews monthly until I cancel. I can cancel online from the "Manage subscription" link in my receipt emails, or by emailing hello@podhouse.media.</span></label>
+        <label class="tick"><input type="checkbox" id="terms"> <span class="small">I agree to the <a href="index.html#terms">Terms</a> and <a href="index.html#privacy">Privacy Policy</a>. If this is my first episode with PodHouse, I can get a full refund within 7 days of my review link.</span></label>
       </section>
 
       <!-- DONE -->
@@ -381,7 +381,7 @@ if(navigator.globalPrivacyControl){window.fbq=function(){};}else{!function(f,b,e
       <div class="coupon"><input type="text" id="code" placeholder="Promo code" aria-label="Promo code"><button type="button" id="applyCode">Apply</button></div>
       <div class="cmsg" id="cmsg"></div>
       <div class="eta"><span>First review link</span><b id="eta">72 hours</b></div>
-      <div class="guar" data-launch><span class="seal">✓</span><span><b>First edit risk-free with FIRST149</b>Not happy? Tell us within 7 days of your review link and we refund that order in full.</span></div>
+      <div class="guar"><span class="seal">✓</span><span><b>Your first episode is risk-free</b>Not happy? Tell us within 7 days of your review link and we refund that order in full.</span></div>
       <div class="trust"><span>🔒 Secure payment by card or bank (ACH)</span><span>✓ Unlimited revisions for 14 days</span><span>✓ You own your files and footage</span></div>
     </aside>
   </div>
@@ -409,7 +409,8 @@ const ADDONS = [
   { id: "notes",  name: "Show notes",              desc: "Summary, timestamps and links",                  price: 50,  unit: "ep",   max: 10 },
   { id: "pub",    name: "Distribution",            desc: "We publish to your podcast host, which sends it to Apple, Spotify, YouTube & more in one go", price: 40, unit: "ep", max: 10 }
 ];
-const COUPONS = { FIRST149: { firstEpisode: 149, label: "First episode $149", plans: ["episode"] } }; // new clients only; enforce in Stripe
+const LAUNCH_PRICES = { weekly: 595, launch: 999 };   // launch pricing for new clients during the 7-day window (first month for Weekly show); the worker re-checks
+const COUPONS = {};                                     // promo codes typed in the box (none right now)
 const CONFIG = {
   checkoutApi: "https://checkout.podhouse.media",   // your Cloudflare Worker URL, e.g. https://checkout.podhouse.media ; empty = simulated checkout
   clipOfferLink: "https://buy.stripe.com/00w14ndDegQCeK2bGBg7e00"  // Stripe Payment Link for the one-time "5 clips for $150" offer
@@ -423,12 +424,12 @@ const EXTRA_CAM = 35;   // per extra camera angle over 3, per episode
 
 // preselect plan from URL (?plan=weekly)
 
-/* Launch offer: FIRST149 ($149 first episode + risk-free guarantee) lasts 7 days from a visitor's first visit. */
-const LAUNCH_DAYS = 7;
+/* Launch pricing (Weekly show first month $595, Show launch $999) lasts 17h 30m from a visitor's first visit. */
+const LAUNCH_HOURS = 17.5;   // countdown starts at 17h 30m from a visitor's first visit
 const launch = (() => {
   let t = Date.now();
   try { t = Number(localStorage.getItem("ph_first_seen")) || t; localStorage.setItem("ph_first_seen", t); } catch (e) {}
-  const end = t + LAUNCH_DAYS * 864e5, left = end - Date.now();
+  const end = t + LAUNCH_HOURS * 36e5, left = end - Date.now();
   return { firstSeen: t, end, live: left > 0, left };
 })();
 function launchLeft() {
@@ -443,7 +444,7 @@ applyLaunch(); setInterval(applyLaunch, 60000);
 
 const qs = new URLSearchParams(location.search);
 if (PLANS[qs.get("plan")]) $(`input[name=plan][value=${qs.get("plan")}]`).checked = true;
-const qcode = (qs.get("code") || "").toUpperCase().replace(/^FIRST99$/, "FIRST149");   // old FIRST99 links still land on the intro offer
+const qcode = (qs.get("code") || "").toUpperCase();
 if (COUPONS[qcode]) state.coupon = qcode;
 
 // build add-on rows
@@ -484,18 +485,18 @@ function calc() {
   if (state.extraCams) { lines.push([`Extra cameras: ${state.extraCams} × ${eps} ep`, EXTRA_CAM * state.extraCams * eps]); sub += EXTRA_CAM * state.extraCams * eps; }
   ADDONS.forEach(a => { const q = state.addons[a.id] || 0; if (q) { lines.push([`${a.name} × ${q}`, a.price * q]); sub += a.price * q; } });
   let disc = 0;
-  const cp = state.coupon && COUPONS[state.coupon];
-  if (cp && launch.live && cp.plans.includes(val("plan")) && eps === 1) disc = plan.price - cp.firstEpisode;
+  const lp = LAUNCH_PRICES[val("plan")];
+  if (lp && launch.live) disc = plan.price - lp;
   return { plan, eps, lines, sub, disc, total: sub - disc };
 }
 
 function render() {
   const c = calc(), planKey = val("plan");
   $("#lines").innerHTML = c.lines.map(([k, v]) => `<li${v < 0 ? ' class="disc"' : ''}><span>${k}</span><span>${v < 0 ? "−" + money(-v) : v === 0 ? "Free" : money(v)}</span></li>`).join("")
-    + (c.disc ? `<li class="disc"><span>${state.coupon} · ${COUPONS[state.coupon].label}</span><span>−${money(c.disc)}</span></li>` : "");
+    + (c.disc ? `<li class="disc"><span>Launch pricing${c.plan.recurring ? " (first month)" : ""}</span><span>−${money(c.disc)}</span></li>` : "");
   $("#total").textContent = $("#mTotal").textContent = money(c.total);
   $("#totSub").textContent = c.plan.recurring ? `Then ${money(c.plan.price)}/mo for up to ${c.plan.perMonth} episodes · 3-month minimum` : "One payment · no subscription";
-  $("#renewWrap").hidden = !c.plan.recurring; $("#renewAmt").textContent = money(c.plan.price);
+  $("#renewWrap").hidden = !c.plan.recurring; $("#renewAmt").textContent = money(c.plan.price); $("#renewFirst").textContent = c.plan.recurring && c.disc ? `${money(c.plan.price - c.disc)} for my first month, then ` : "";
   $("#eta").textContent = val("speed") === "rush" ? "24 hours" : "72 hours";
   // step 2 tweaks per plan
   $("#qtyGroup").style.display = planKey === "episode" ? "" : "none";
@@ -503,11 +504,11 @@ function render() {
   $$(".arow[data-row]").forEach(r => { const q = state.addons[r.dataset.row] || 0; r.classList.toggle("active", q > 0); r.querySelector(".qty span").textContent = q; });
   $('.qty[data-q="episodes"] span').textContent = state.episodes;
   $('.qty[data-q="extraCams"] span').textContent = state.extraCams;
-  const cOk = state.coupon && c.disc > 0;
-  $("#cmsg").textContent = cOk ? `✓ ${COUPONS[state.coupon].label} applied` : state.coupon ? (launch.live ? "FIRST149 works on a single-episode booking." : "The FIRST149 launch offer has ended.") : $("#cmsg").dataset.err || "";
+  const cOk = c.disc > 0;
+  $("#cmsg").textContent = cOk ? "✓ Launch pricing applied" : $("#cmsg").dataset.err || "";
   $("#cmsg").className = "cmsg" + (cOk ? " ok" : "");
   $("#commitGroup").style.display = planKey === "weekly" ? "" : "none";
-  $("#showReq").textContent = c.disc ? "(required for FIRST149)" : "";
+  $("#showReq").textContent = c.disc ? "(required for launch pricing)" : "";
   if (state.coupon) $("#code").value = state.coupon;
   // steps
   $$(".stage").forEach(s => s.classList.toggle("on", +s.dataset.stage === state.step));
@@ -544,7 +545,7 @@ function validate(step) {
     ["fname", "lname"].forEach(id => mark($("#" + id), !$("#" + id).value.trim()));
     mark($("#email"), !/^\S+@\S+\.\S+$/.test($("#email").value));
     mark($("#files"), !$("#later").checked && !/^https?:\/\/\S+/.test($("#files").value));
-    if (calc().disc) mark($("#show"), $("#show").value.trim().length < 2);   // FIRST149 needs the show name (one per show)
+    if (calc().disc) mark($("#show"), $("#show").value.trim().length < 2);   // launch pricing needs the show name (one per show)
   }
   if (step === 4 && !$("#terms").checked) { ok = false; $("#terms").closest(".tick").style.color = "var(--rust)"; first = $("#terms"); }
   if (step === 4 && calc().plan.recurring && !$("#renew").checked) { ok = false; $("#renew").closest(".tick").style.color = "var(--rust)"; first = first || $("#renew"); }
@@ -563,11 +564,11 @@ async function next() {
   const c = calc();
   const order = {
     plan: val("plan"), episodes: c.eps, length: val("length"), cameras: state.extraCams ? `${3 + state.extraCams} cameras` : "Up to 3 cameras", extra_cams: state.extraCams, speed: val("speed"),
-    addons: state.addons, coupon: state.coupon === "FIRST149" ? "FIRST99" : state.coupon,   /* worker accepts FIRST99 as the intro code (priced server-side) */  subtotal: c.sub, discount: c.disc, total: c.total,
+    addons: state.addons, coupon: c.disc ? "LAUNCH" : state.coupon,   /* launch pricing; the worker re-prices and re-checks it */ subtotal: c.sub, discount: c.disc, total: c.total,
     first_name: $("#fname").value, last_name: $("#lname").value, email: $("#email").value, phone: $("#phone").value,
     show: $("#show").value, hosts: $("#hosts").value, file_link: $("#later").checked ? "" : $("#files").value,
     files_later: $("#later").checked, reference: $("#ref").value, heard: $("#heard").value, notes: $("#notes").value,
-    sms_consent: false, terms_version: "2026-12-21b", terms_accepted_at: new Date().toISOString(), renewal_consent: calc().plan.recurring ? $("#renew").checked : false, first_seen: launch.firstSeen, utm: Object.fromEntries([...qs].filter(([k]) => k.startsWith("utm_") || k === "fbclid"))
+    sms_consent: false, terms_version: "2026-12-21c", terms_accepted_at: new Date().toISOString(), renewal_consent: calc().plan.recurring ? $("#renew").checked : false, first_seen: launch.firstSeen, utm: Object.fromEntries([...qs].filter(([k]) => k.startsWith("utm_") || k === "fbclid"))
   };
   if (!CONFIG.checkoutApi && /podhouse\.media$/.test(location.hostname)) {   // live site without checkout connected: never fake a payment
     alert("Online checkout is being set up. Please book a quick call or email hello@podhouse.media and we'll get you booked today."); return;
@@ -600,7 +601,7 @@ $("#nextBtn").addEventListener("click", next); $("#mNext").addEventListener("cli
 $("#backBtn").addEventListener("click", () => go(state.step - 1));
 $$(".step-pill").forEach(p => p.addEventListener("click", () => { const n = +p.dataset.go; if (n <= state.maxStep && (n < state.step || validate(state.step))) go(n); }));
 $("#applyCode").addEventListener("click", () => {
-  const code = $("#code").value.trim().toUpperCase().replace(/^FIRST99$/, "FIRST149");
+  const code = $("#code").value.trim().toUpperCase();
   if (!code) { state.coupon = null; $("#cmsg").dataset.err = ""; }
   else if (COUPONS[code]) { state.coupon = code; $("#cmsg").dataset.err = ""; }
   else { state.coupon = null; $("#cmsg").dataset.err = "That code isn't valid."; }
