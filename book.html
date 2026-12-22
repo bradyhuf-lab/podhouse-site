@@ -374,7 +374,7 @@ if(navigator.globalPrivacyControl){window.fbq=function(){};}else{!function(f,b,e
           <li class="now"><span class="n">1</span><span><b>We confirm scope</b><span class="muted">Your producer emails you to confirm scope.</span></span></li>
           <li><span class="n">2</span><span><b id="tlFiles">Files received</b><span class="muted" id="tlFilesSub">We check every camera and audio file before the clock starts.</span></span></li>
           <li><span class="n">3</span><span><b>Edit in progress</b><span class="muted">Cut, color matched, audio polished, reviewed by our producer.</span></span></li>
-          <li><span class="n">4</span><span><b>Review link</b><span class="muted" id="tlEta">Within 72 hours. Leave timestamped notes in Dropbox Replay.</span></span></li>
+          <li><span class="n">4</span><span><b>Review link</b><span class="muted" id="tlEta">Within 72 hours. Leave timestamped notes online.</span></span></li>
           <li><span class="n">5</span><span><b>Download & publish</b><span class="muted">Your final video at your source resolution, plus any extras.</span></span></li>
         </ol>
         <div class="oto" id="oto">
@@ -649,7 +649,7 @@ async function next() {
   btns.forEach(b => b.disabled = false);
   $("#ordNo").textContent = "Order #PH-" + Math.floor(1000 + Math.random() * 9000);
   $("#doneMsg").textContent = `A receipt for ${money(c.total)} is on its way to ${order.email}.`;
-  $("#tlEta").textContent = `Within ${val("speed") === "rush" ? 24 : 72} hours of receiving all files. Leave timestamped notes in Dropbox Replay.`;
+  $("#tlEta").textContent = `Within ${val("speed") === "rush" ? 24 : 72} hours of receiving all files. Leave timestamped notes online.`;
   if (order.files_later) { $("#tlFiles").textContent = "Share your files"; $("#tlFilesSub").textContent = "Email your Dropbox, Google Drive, Riverside or Frame.io link to hello@podhouse.media. The clock starts once every file is in."; }
   $("#oto").style.display = (state.addons.social || 0) ? "none" : "";   // already bought the clips bundle: skip the clip offer
   $("#rollNote").style.display = val("plan") === "episode" ? "" : "none";
