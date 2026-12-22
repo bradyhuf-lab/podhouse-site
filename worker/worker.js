@@ -43,6 +43,7 @@ export default {
     try {
       if (req.method === "POST" && url.pathname === "/checkout") return json(await checkout(await req.json(), env), 200, cors);
       if (req.method === "POST" && url.pathname === "/webhook") return await webhook(req, env);
+      if (req.method === "POST" && url.pathname === "/lead") return json(await lead(await req.json(), env), 200, cors);
       return new Response("Not found", { status: 404 });
     } catch (e) {
       return json({ error: e.expose ? e.message : "Checkout failed. Please email hello@podhouse.media." }, e.expose ? 400 : 500, cors);
@@ -160,6 +161,30 @@ async function webhook(req, env) {
   if (existing) await notion("PATCH", `/v1/pages/${existing}`, env, { properties: props });
   else await notion("POST", "/v1/pages", env, { parent: { database_id: env.NOTION_DB_ID }, properties: props });
   return new Response("ok");
+}
+
+// ---------- /first-episode eligibility form: save every answer as a Notion row (Status "Lead") ----------
+async function lead(o, env) {
+  if (o.website) return { ok: true };                                   // honeypot: bots fill the hidden field
+  const email = String(o.email || "").trim();
+  if (!/^\S+@\S+\.\S+$/.test(email)) throw userErr("Please enter a valid email.");
+  const t = v => String(v || "").slice(0, 300);
+  const text = v => ({ rich_text: v ? [{ text: { content: String(v).slice(0, 2000) } }] : [] });
+  const answers = [
+    `Publishes: ${t(o.cadence)}`, `Cameras: ${t(o.cameras)}`, `Raw length: ${t(o.length)}`,
+    `Edits now: ${t(o.editor)}`, `Wants it back: ${t(o.timing)}`, `Route: ${t(o.route)}`, o.notes ? `Notes: ${t(o.notes)}` : "",
+  ].filter(Boolean).join("\n");
+  await notion("POST", "/v1/pages", env, { parent: { database_id: env.NOTION_DB_ID }, properties: {
+    "Name": { title: [{ text: { content: `Lead · ${t(o.show) || t(o.name) || email}` } }] },
+    "Client": text(t(o.name)),
+    "Email": { email },
+    "Status": { select: { name: "Lead" } },
+    "Reference": { url: /^https?:\/\//.test(o.link || "") ? String(o.link).slice(0, 500) : null },
+    "Notes": text(answers),
+    "UTM": text(t(o.utm)),
+    "Booked at": { date: { start: new Date().toISOString() } },
+  } });
+  return { ok: true };
 }
 
 function notionProps(s, m, paid) {
