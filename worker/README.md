@@ -72,7 +72,7 @@ The worker adds the 3 columns (Pay fingerprint, Show key, Promo check) to the Bo
 Tip: make a Notion view filtered to Status = Check promo.
 
 ## Launch pricing (replaces FIRST149, 2026-12-21)
-New clients within 7 days of their first visit get Weekly show's first month at $595 and Show launch at $999. Per episode is always $350, with the first episode covered by the money-back guarantee.
+New clients within the 17h 30m countdown from their first visit get Weekly show's first month at $595 and Show launch at $999. Per episode is always $350, with the first episode covered by the money-back guarantee.
 - Needs a Stripe coupon with ID `WEEKLY595`: $255 off, duration Once (Stripe > Product catalog > Coupons).
 - Same repeat rules as before: show name required, new customers only, one per show (Notion check + card fingerprint flag "Possible repeat launch pricing").
 - The worker refuses any order whose total doesn't match what the page showed, so a stale page can never be charged a different amount.

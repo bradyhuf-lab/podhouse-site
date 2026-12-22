@@ -28,7 +28,7 @@ const ADDONS = {
   pub:   { name: "Distribution to Apple, Spotify & YouTube", price: 40, max: 10 },
 };
 const LAUNCH_PRICES = { weekly: 595, launch: 999 };  // launch pricing for new clients (Weekly show: first month only)
-const LAUNCH_DAYS = 7;                              // launch window from a visitor's first visit (soft check)
+const LAUNCH_MS = 18.5 * 36e5;                      // 17h 30m countdown from a visitor's first visit + 1h grace for checkout (soft check)
 const PROMO_CODES = ["LAUNCH", "FIRST149", "FIRST99"];   // past codes, so the repeat check still finds old bookings
 
 export default {
@@ -69,7 +69,7 @@ async function checkout(o, env) {
   }
   const launchOk = code === "LAUNCH" && LAUNCH_PRICES[o.plan] !== undefined;
   if (launchOk) {
-    if (Date.now() - Number(o.first_seen || Date.now()) > LAUNCH_DAYS * 864e5) throw userErr("Launch pricing has ended. Please refresh the page.");
+    if (Date.now() - Number(o.first_seen || Date.now()) > LAUNCH_MS) throw userErr("Launch pricing has ended. Please refresh the page.");
     if (!showKey(o.show)) throw userErr("Please add your show name to use launch pricing.");
     if (await isReturningCustomer(o.email, env)) throw userErr("Launch pricing is for new clients only. Please refresh the page.");
     if (await priorIntro(env, { show: showKey(o.show) }).catch(() => null)) throw userErr("Launch pricing has already been used for this show.");   // Notion down: allow, the webhook re-checks
