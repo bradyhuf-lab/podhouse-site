@@ -747,7 +747,7 @@ document.querySelectorAll("[data-booking]").forEach(a => { a.href = CONFIG.booki
 /* Eligibility form (6 questions): save the answers to Notion, then route.
    Qualified (weekly / every 2 weeks, 2-5 cameras, up to 2 hours) -> booking page, straight to details with the exact total.
    1 camera, 6+ cameras or over 2 hours -> manual review. Monthly / not launched -> not eligible.
-   The qualified Lead event fires only for qualified routes, once. */
+   Lead fires only for Weekly / Every 2 weeks cadence, once. */
 const q = new URLSearchParams(location.search);
 const pass = [...q].filter(([k]) => k.startsWith("utm_") || k === "fbclid");
 const form = document.getElementById("elig");
@@ -796,8 +796,8 @@ form.addEventListener("submit", async e => {
     await fetch(CONFIG.leadApi, { method: "POST", headers: { "Content-Type": "application/json" }, signal: AbortSignal.timeout ? AbortSignal.timeout(6000) : undefined,
       body: JSON.stringify({ ...f, editor: "Not asked", timing: "Not asked", route, utm: pass.map(([k, v]) => `${k}=${v}`).join("&") }) });
   } catch (err) { /* never block the next step if saving the lead fails */ }
-  if (route.startsWith("qualified")) {
-    if (window.fbq) fbq("track", "Lead", { content_name: "Qualified $199 trial lead", value: 199, currency: "USD", publish_frequency: f.cadence, camera_count: f.cameras, length_bucket: f.length });
+  if (f.cadence === "Weekly" || f.cadence === "Every 2 weeks") { if (window.fbq) fbq("track", "Lead", { content_name: "Qualified $199 trial lead", value: 199, currency: "USD", publish_frequency: f.cadence, camera_count: f.cameras, length_bucket: f.length }); }   if (route.startsWith("qualified")) {
+      if (route.startsWith("qualified")) {
     const parts = f.name.trim().split(/\s+/);
     // Name, email and show travel in this tab's storage, never in the URL, so the Meta Pixel can't pick them up.
     try { sessionStorage.setItem("ph_trial", JSON.stringify({ show: f.show.trim(), fname: parts[0], lname: parts.slice(1).join(" "), email: f.email.trim(),
