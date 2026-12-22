@@ -332,7 +332,7 @@ if(navigator.globalPrivacyControl){window.fbq=function(){};}else{!function(f,b,e
 
         <label class="f" for="files">File link <span class="opt-t">(Dropbox, Google Drive, Riverside, Frame.io)</span></label>
         <input type="url" id="files" placeholder="https://www.dropbox.com/…">
-        <label class="tick"><input type="checkbox" id="later"> I'll share files after I book (we'll email you an upload link)</label>
+        <label class="tick"><input type="checkbox" id="later"> I'll email my file link after I book</label>
         <div class="note"><b>Heads up:</b><span>Please share the link only once <b>every camera and audio file</b> has finished uploading. Missing files are the #1 cause of delays.</span></div>
 
         <button type="button" class="xmore" id="xmore" aria-expanded="false">+ Add optional details (guest names, a show you like, notes)</button>
@@ -640,7 +640,7 @@ async function next() {
   $("#ordNo").textContent = "Order #PH-" + Math.floor(1000 + Math.random() * 9000);
   $("#doneMsg").textContent = `A receipt for ${money(c.total)} is on its way to ${order.email}.`;
   $("#tlEta").textContent = `Within ${val("speed") === "rush" ? 24 : 72} hours of receiving all files. Leave timestamped notes in Dropbox Replay.`;
-  if (order.files_later) { $("#tlFiles").textContent = "Share your files"; $("#tlFilesSub").textContent = "We'll email you an upload link. The clock starts once every file is in."; }
+  if (order.files_later) { $("#tlFiles").textContent = "Share your files"; $("#tlFilesSub").textContent = "Email your Dropbox, Google Drive, Riverside or Frame.io link to hello@podhouse.media. The clock starts once every file is in."; }
   $("#oto").style.display = (state.addons.social || 0) ? "none" : "";   // already bought the clips bundle: skip the clip offer
   $("#rollNote").style.display = val("plan") === "episode" ? "" : "none";
   if (val("plan") === "launch") $("#oto").style.display = "none";   // Show launch already includes 5 clips
