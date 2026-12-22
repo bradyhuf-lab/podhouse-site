@@ -60,6 +60,7 @@
   .wordmark{font-weight:700;font-size:24px;letter-spacing:-.055em;text-decoration:none}
   .wordmark b{color:var(--rust)}
   .known .promo,.known .mbar{display:none!important}
+  .paid .promo,.paid .mbar,.paid .summary,.paid .intro,.paid .steps{display:none!important} .paid .layout{grid-template-columns:minmax(0,760px);padding-top:28px}   /* after paying: no offer clock, no example order */
   .welcome{padding-top:56px;padding-bottom:96px} .welcome h1{font-size:clamp(34px,6vw,60px)} .welcome p{max-width:52ch;margin-top:16px;font-size:18px} .welcome-go{display:flex;flex-wrap:wrap;gap:12px 22px;align-items:center}
   .welcome-btn{background:var(--rust);color:var(--bone);text-decoration:none;font-weight:600;border-radius:99px;padding:14px 24px;font-size:16px} .welcome-go button{background:none;border:0;font:inherit;font-size:16px;color:var(--rust);text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:12px 0}
   .top-r{display:flex;gap:18px;align-items:center;font-size:14px}
@@ -687,6 +688,7 @@ if (qs.get("paid")) {   // Stripe success_url: book.html?paid=1&v=<total>
       try { if (sid) localStorage.setItem(key, "1"); } catch (e) {}
     }
   }
+  document.body.classList.add("paid");
   $("#ordNo").textContent = "Payment received";
   $("#doneMsg").textContent = "Your Stripe receipt is on its way to your inbox. Your producer will email you shortly to confirm the details.";
   const paidPlan = qs.get("p") || "";              // worker adds the plan and whether the clips bundle was bought
