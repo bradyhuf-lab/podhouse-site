@@ -27,7 +27,7 @@ const ADDONS = {
   notes: { name: "Show notes", price: 50, max: 10 },
   pub:   { name: "Distribution to Apple, Spotify & YouTube", price: 40, max: 10 },
 };
-const LAUNCH_PRICES = { weekly: 595, launch: 999 };  // launch pricing for new clients (Weekly show: first month only)
+const LAUNCH_PRICES = { episode: 199, weekly: 595, launch: 999 };  // launch pricing for new clients (Per episode: first episode only; Weekly show: first month only)
 const LAUNCH_MS = 18.5 * 36e5;                      // 17h 30m countdown from a visitor's first visit + 1h grace for checkout (soft check)
 const PROMO_CODES = ["LAUNCH", "FIRST149", "FIRST99"];   // past codes, so the repeat check still finds old bookings
 
@@ -63,10 +63,6 @@ async function checkout(o, env) {
 
   const code = String(o.coupon || "").toUpperCase();
   let codeUsed = "";
-  if (o.plan === "episode") {
-    const free = Math.floor(eps / 4);
-    add(free ? `Episode edit (buy 3, get 1 free: ${free} free)` : "Episode edit", plan.price, eps - free);
-  }
   const launchOk = code === "LAUNCH" && LAUNCH_PRICES[o.plan] !== undefined;
   if (launchOk) {
     if (Date.now() - Number(o.first_seen || Date.now()) > LAUNCH_MS) throw userErr("Launch pricing has ended. Please refresh the page.");
@@ -76,7 +72,9 @@ async function checkout(o, env) {
     codeUsed = "LAUNCH";
   }
   if (o.plan === "episode") {
-    // priced above
+    const free = Math.floor(eps / 4), paid = eps - free;
+    if (launchOk) add("First episode edit (launch pricing)", LAUNCH_PRICES.episode, 1);
+    add(free ? `Episode edit (buy 3, get 1 free: ${free} free)` : "Episode edit", plan.price, launchOk ? paid - 1 : paid);
   } else if (o.plan === "weekly") {
     add("Weekly show (up to 4 episodes a month, 3-month minimum)", plan.price, 1, true);
   } else {
