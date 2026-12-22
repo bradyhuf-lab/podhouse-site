@@ -344,7 +344,7 @@ if(navigator.globalPrivacyControl){window.fbq=function(){};}else{!function(f,b,e
         <p class="sub muted">Check everything, then head to secure checkout.</p>
         <div class="rev" id="revList"></div>
         <label class="tick" id="renewWrap" hidden><input type="checkbox" id="renew"> <span class="small"><b>Subscription:</b> I understand Weekly show bills <span id="renewFirst"></span><b id="renewAmt">$850</b> every month with a 3-month minimum, then renews monthly until I cancel. I can cancel online from the "Manage subscription" link in my receipt emails, or by emailing hello@podhouse.media.</span></label>
-        <label class="tick"><input type="checkbox" id="terms"> <span class="small">I agree to the <a href="index.html#terms">Terms</a> and <a href="index.html#privacy">Privacy Policy</a>. If this is my first episode with PodHouse, I can get a full refund within 7 days of my review link.</span></label>
+        <label class="tick"><input type="checkbox" id="terms"> <span class="small">I agree to the <a href="index.html#terms">Terms</a> and <a href="index.html#privacy">Privacy Policy</a>. If this is my first episode with PodHouse, I can get a full refund within 14 days of my review link.</span></label>
       </section>
 
       <!-- DONE -->
@@ -366,7 +366,7 @@ if(navigator.globalPrivacyControl){window.fbq=function(){};}else{!function(f,b,e
           <p class="muted">Captioned 9:16 clips from this episode for Reels, Shorts and TikTok. Normally $200. Only available on this screen.</p>
           <div class="oto-row"><button class="btn" type="button" id="otoYes">Add 5 clips for $150 <span class="dot">→</span></button><button class="back" type="button" id="otoNo">No thanks</button></div>
         </div>
-        <div class="note" id="rollNote" style="display:none"><span>⬆️</span><span><b>Recording weekly?</b> Upgrade to Weekly show within 7 days and what you paid today counts toward your first month.</span></div>
+        <div class="note" id="rollNote" style="display:none"><span>⬆️</span><span><b>Recording weekly?</b> Upgrade to Weekly show within 7 days of your review link and your episode price counts toward your first month (rush and add-ons don't).</span></div>
         <div class="nav"><a href="index.html" class="btn">Back to PodHouse <span class="dot">→</span></a></div>
         <p class="small" id="simNote" style="margin-top:14px"><span class="ph">Preview: no payment was taken and nothing was sent.</span></p>
       </section>
@@ -384,7 +384,7 @@ if(navigator.globalPrivacyControl){window.fbq=function(){};}else{!function(f,b,e
       <div class="coupon"><input type="text" id="code" placeholder="Promo code" aria-label="Promo code"><button type="button" id="applyCode">Apply</button></div>
       <div class="cmsg" id="cmsg"></div>
       <div class="eta"><span>First review link</span><b id="eta">72 hours</b></div>
-      <div class="guar"><span class="seal">✓</span><span><b>Your first episode is risk-free</b>Not happy? Tell us within 7 days of your review link and we refund that order in full.</span></div>
+      <div class="guar"><span class="seal">✓</span><span><b>Your first episode is risk-free</b>Not happy? Tell us within 14 days of your review link and we refund that order in full.</span></div>
       <div class="trust"><span>🔒 Secure payment by card or bank (ACH)</span><span>✓ Unlimited revisions for 14 days</span><span>✓ You own your files and footage</span></div>
     </aside>
   </div>
@@ -587,7 +587,7 @@ async function next() {
     first_name: $("#fname").value, last_name: $("#lname").value, email: $("#email").value, phone: $("#phone").value,
     show: $("#show").value, hosts: $("#hosts").value, file_link: $("#later").checked ? "" : $("#files").value,
     files_later: $("#later").checked, reference: $("#ref").value, heard: $("#heard").value, notes: $("#notes").value,
-    sms_consent: false, terms_version: "2026-12-22", terms_accepted_at: new Date().toISOString(), renewal_consent: calc().plan.recurring ? $("#renew").checked : false, first_seen: launch.firstSeen, utm: Object.fromEntries([...qs].filter(([k]) => k.startsWith("utm_") || k === "fbclid"))
+    sms_consent: false, terms_version: "2026-12-22b", terms_accepted_at: new Date().toISOString(), renewal_consent: calc().plan.recurring ? $("#renew").checked : false, first_seen: launch.firstSeen, utm: Object.fromEntries([...qs].filter(([k]) => k.startsWith("utm_") || k === "fbclid"))
   };
   if (!CONFIG.checkoutApi && /podhouse\.media$/.test(location.hostname)) {   // live site without checkout connected: never fake a payment
     alert("Online checkout is being set up. Please book a quick call or email hello@podhouse.media and we'll get you booked today."); return;

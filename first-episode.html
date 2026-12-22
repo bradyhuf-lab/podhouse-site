@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Your first podcast episode, edited in 72 hours · PodHouse</title>
+<title>Your first episode with PodHouse, edited by a human · PodHouse</title>
 <meta name="robots" content="noindex">
 <meta name="description" content="Your first multi-cam podcast episode, edited by a human in 72 hours. Color matched across every camera, 4K, revisions for 14 days, full refund if you're not happy.">
 <meta property="og:title" content="Your first episode, edited by a human in 72 hours · PodHouse">
@@ -393,6 +393,13 @@
   .fgrid textarea{min-height:84px;resize:vertical}
   .fgrid .bad{border-color:var(--rust)}
   .sticky.hide{opacity:0;pointer-events:none;transform:translateY(20px)} .sticky{transition:opacity .2s,transform .2s}
+  .addtbl{width:100%;margin:10px 0 12px;background:transparent;border-radius:0;font-size:14px}
+  .addtbl td{padding:7px 0;border-bottom:1px solid rgba(31,58,46,.12);color:var(--forest)} .addtbl td:last-child{text-align:right;font-weight:600}
+  .req{color:var(--rust)}
+  .errsum{display:none;margin-top:18px;border:1px solid var(--rust);border-radius:12px;padding:12px 14px;color:var(--rust);font-size:14px}
+  .sticky{padding-bottom:env(safe-area-inset-bottom)} .sticky .btn{min-height:48px}
+  .hero h1{font-size:clamp(38px,4.4vw,62px);line-height:1.04}
+  body:has(dialog[open]) .sticky{display:none}
   .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
   .form-foot{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-top:24px}
   .form-foot small{color:var(--walnut);max-width:420px}
@@ -405,7 +412,7 @@
 </style>
 <!-- Meta Pixel -->
 <script>/* Meta Pixel. Skipped when the browser sends Global Privacy Control, as our Privacy policy promises. */
-if(navigator.globalPrivacyControl){window.fbq=function(){};}else{!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','1155623054026915');fbq('track','PageView');fbq('track','ViewContent',{content_name:'First episode'});}</script>
+if(navigator.globalPrivacyControl){window.fbq=function(){};}else{!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','1155623054026915');fbq('track','PageView');fbq('track','ViewContent',{content_name:'PodHouse $199 First Episode',content_category:'Podcast editing trial',value:199,currency:'USD'});}</script>
 <noscript><img height="1" width="1" style="display:none" alt="" src="https://www.facebook.com/tr?id=1155623054026915&ev=PageView&noscript=1"></noscript>
 <!-- End Meta Pixel -->
 </head>
@@ -423,13 +430,13 @@ if(navigator.globalPrivacyControl){window.fbq=function(){};}else{!function(f,b,e
   <div class="wrap">
     <div class="hero-card">
       <div>
-        <span class="eyebrow"><i></i>For podcasters with footage waiting to be edited</span>
-        <h1>Your first episode, edited by a human in 72 hours. <span class="it"><span data-launch>$199.</span><span data-nolaunch>Risk-free.</span></span></h1>
-        <p class="lead">Send us your raw multi-cam recording. We'll cut it on reactions and timing, color-match every camera, polish the audio, and send your review link within 72 hours of your files arriving. <span data-launch>Normally $350.</span> What you pay counts toward Weekly show if you upgrade within 7 days.</p>
+        <span class="eyebrow"><i></i>For video podcasters publishing every week or two</span>
+        <h1>Your first episode with PodHouse, edited by a human in 72 hours. <span class="it"><span data-launch>$199.</span><span data-nolaunch>Risk-free.</span></span></h1>
+        <p class="lead">Send us your raw recording. We'll cut it on reactions and timing, color-match every camera, polish the audio, and send your review link within 72 hours of receiving all your files.</p>
         <div class="ctas stack">
           <a href="#eligibility" class="btn btn-glow btn-xl">Check if my show qualifies <span class="dot">→</span></a>
         </div>
-        <p class="micro">One trial per show · Up to 60 minutes raw · Up to 3 camera angles · Full refund if you're not happy</p>
+        <p class="micro">One trial per show · Up to 60 minutes raw · Up to 3 camera angles · Refund guarantee</p>
       </div>
       <div>
         <div class="frame">
@@ -442,7 +449,7 @@ if(navigator.globalPrivacyControl){window.fbq=function(){};}else{!function(f,b,e
           </div>
         </div>
         <div class="cap"><span>Drag to compare raw and edited</span></div>
-        <div class="chips"><span>72-hour review link</span><span>4K master</span><span>Unlimited revisions for 14 days</span></div>
+        <div class="chips"><span>72-hour review link</span><span>Human editor</span><span>Unlimited revisions for 14 days</span></div>
       </div>
     </div>
   </div>
@@ -453,7 +460,7 @@ if(navigator.globalPrivacyControl){window.fbq=function(){};}else{!function(f,b,e
   <div class="wrap">
     <div class="head">
       <h2>Real episodes, <span class="it">edited by us</span></h2>
-      <p class="muted">Hit play for a quick preview. This is the same full edit your first episode gets, not a stripped-down sample.</p>
+      <p class="muted">Hit play for a quick preview. This is the same full edit your trial episode gets, no stripped-down sample version.</p>
     </div>
     <div class="eps three">
       <div class="ep big" data-full="https://youtu.be/KfWS42RsAlM" data-preview="previews/overflow.mp4">
@@ -466,7 +473,7 @@ if(navigator.globalPrivacyControl){window.fbq=function(){};}else{!function(f,b,e
         <span class="ep-screen"><video playsinline preload="metadata"></video><span class="ep-play" aria-hidden="true"><svg viewBox="0 0 24 24" width="1em" height="1em"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z" fill="currentColor"/></svg></span><span class="ep-title">Casey Lau<span class="it">Interview</span></span><span class="ep-tag">Multi-cam · Edited by PodHouse</span></span>
         <span class="meta"><b>Casey Lau · Interview</b></span></div>
     </div>
-    <div class="after-grid"><b>Want this level of edit on your next episode? Start with one<span data-launch> for $199</span>.</b><a href="#eligibility" class="btn btn-ink">Check eligibility <span class="dot">→</span></a></div>
+    <div class="after-grid"><b>Want this level of edit on your next episode? Start with one<span data-launch> for $199</span>.</b><a href="#eligibility" class="btn btn-ink">Check if my show qualifies <span class="dot">→</span></a></div>
   </div>
 </section>
 
@@ -478,10 +485,10 @@ if(navigator.globalPrivacyControl){window.fbq=function(){};}else{!function(f,b,e
       <p class="muted">You already show up and hit record. The hours of syncing, cutting, color-matching and exporting afterward are what stall most shows. That's the part we take off your plate.</p>
     </div>
     <div class="whys">
-      <div><b>72h</b><h3>Back in three days</h3><p class="muted">Your review link lands within 72 hours of your files arriving. Need it faster? Rush gets it to you in 24.</p></div>
-      <div><b>100%</b><h3>Edited by a person</h3><p class="muted">Someone watches the whole episode, cuts on reactions and timing, and trims dead air without making it feel choppy. AI edits can't read the room.</p></div>
+      <div><b>72h</b><h3>Back in three days</h3><p class="muted">Your review link lands within 72 hours of receiving all your files. Need it faster? Rush review is available in 24 hours.</p></div>
+      <div><b>1:1</b><h3>Edited by a person</h3><p class="muted">Someone watches the whole episode, cuts on reactions and timing, and trims dead air without making it feel choppy. An AI edit can assemble footage; it can't read the room.</p></div>
       <div><b>∞</b><h3>Revisions included</h3><p class="muted">Leave timestamped notes and ask for changes as many times as you need within 14 days of your review link.</p></div>
-      <div><b>$</b><h3>Price up front</h3><p class="muted">Up to 60 minutes of raw footage and 3 camera angles are included. Longer episodes, extra angles and add-ons are priced before you pay.</p></div>
+      <div><b>$</b><h3>Price up front</h3><p class="muted"><span data-launch>Your trial is $199</span><span data-nolaunch>Your first episode is $350</span> for up to 60 minutes of raw footage and 3 camera angles. Longer episodes, extra angles, rush delivery and add-ons are priced before you book. No surprise invoice after the edit.</p></div>
     </div>
   </div>
 </section>
@@ -522,14 +529,26 @@ if(navigator.globalPrivacyControl){window.fbq=function(){};}else{!function(f,b,e
       <div class="head" style="margin-bottom:28px"><h2>Your first episode gets <span class="it">the full edit</span></h2></div>
       <p class="muted" style="margin:-12px 0 20px">No quality tiers and no watermarked sample. This is the same edit our Weekly shows get.</p>
       <div class="incl">
-        <div><span class="num">[ 01 ]</span><span><b>Human multi-cam cutting</b><span class="muted">A real editor watches every minute.</span></span></div>
-        <div><span class="num">[ 02 ]</span><span><b>4K master</b><span class="muted">At your source resolution, ready for YouTube and Spotify.</span></span></div>
+        <div><span class="num">[ 01 ]</span><span><b>Human-led camera cutting</b><span class="muted">A real editor watches every minute and makes the cuts.</span></span></div>
+        <div><span class="num">[ 02 ]</span><span><b>Final master at your source resolution, up to 4K</b><span class="muted">Ready for YouTube and Spotify.</span></span></div>
         <div><span class="num">[ 03 ]</span><span><b>Color balanced across cameras</b><span class="muted">One look on every angle.</span></span></div>
         <div><span class="num">[ 04 ]</span><span><b>Audio cleaned, leveled and tightened</b><span class="muted">Leveled voices, less noise, tighter pauses.</span></span></div>
-        <div><span class="num">[ 05 ]</span><span><b>Intro bumper, music & sponsor reads</b><span class="muted">Your intro, licensed music and ad spots dropped in.</span></span></div>
-        <div><span class="num">[ 06 ]</span><span><b>Producer sign-off + unlimited revisions for 14 days</b><span class="muted">Review link within 72 hours of receiving all files.</span></span></div>
+        <div><span class="num">[ 05 ]</span><span><b>Your intro, outro, music & sponsor reads</b><span class="muted">Send them over and we place them in the edit. Lower thirds and sponsor graphics are an add-on.</span></span></div>
+        <div><span class="num">[ 06 ]</span><span><b>Producer sign-off + unlimited revisions for 14 days</b><span class="muted">Review link within 72 hours of receiving all your files.</span></span></div>
       </div>
-      <div class="limits">Covers one episode for one show, up to 60 minutes of raw footage and 3 camera angles. Extra length is $75 per additional 30 minutes, each extra camera angle is $35, and Rush (24-hour review link) is $100. Clips, captions, thumbnails and other extras can be added when you book.</div>
+      <div class="limits"><b style="color:var(--forest)">Need more than the standard trial?</b>
+        <table class="addtbl"><tbody>
+          <tr><td>Extra raw length</td><td>$75 per additional 30 minutes</td></tr>
+          <tr><td>Extra camera angle</td><td>$35 per angle</td></tr>
+          <tr><td>Rush review link (24 hours)</td><td>$100</td></tr>
+          <tr><td>Vertical clip</td><td>$50 per clip</td></tr>
+          <tr><td>Captions / SRT</td><td>$40</td></tr>
+          <tr><td>Custom thumbnail</td><td>$40</td></tr>
+          <tr><td>Lower thirds / graphics</td><td>$50</td></tr>
+          <tr><td>Show notes</td><td>$50</td></tr>
+          <tr><td>Distribution</td><td>$40</td></tr>
+        </tbody></table>
+        Extra length is charged in 30-minute blocks: 61–90 minutes of raw footage adds $75. You'll see your exact total before you pay. Rush fees and add-ons don't count toward the Weekly upgrade credit.</div>
     </div>
     <div>
       <div class="head" style="margin-bottom:28px"><h2>Why not an AI tool <span class="it">or a freelancer?</span></h2></div>
@@ -568,16 +587,17 @@ if(navigator.globalPrivacyControl){window.fbq=function(){};}else{!function(f,b,e
     <div class="head"><h2>Start with one episode. <span class="it">Upgrade only if it earns it.</span></h2></div>
     <div class="offer-grid">
       <div class="offer">
-        <h3>Your first episode</h3>
+        <h3>First episode with PodHouse</h3>
         <div class="amt"><span data-launch>$199<s class="was">$350</s></span><span data-nolaunch>$350</span></div>
-        <p class="muted">One full multi-cam edit. Review link in 72 hours. Unlimited revisions for 14 days.</p>
+        <p class="muted">One full human edit for a show publishing weekly or every two weeks. Up to 60 minutes of raw footage and 3 camera angles. Review link within 72 hours of receiving all your files. Unlimited revisions for 14 days.</p>
         <div class="timer" data-launch><span><b style="color:var(--forest)">Launch pricing for new clients.</b> $350 returns when the timer ends.</span><span>Ends in <span class="clock" data-launch-clock>17:30:00</span> <span class="muted" data-launch-at></span></span></div>
-        <a href="#eligibility" class="btn btn-rust">Check eligibility <span class="dot">→</span></a>
+        <a href="#eligibility" class="btn btn-rust">Check if my show qualifies <span class="dot">→</span></a>
+        <p class="muted" style="font-size:14px">One trial per show. Extra length, extra camera angles, rush delivery and add-ons are priced before you pay.</p>
         <div class="scarce"><span class="dotlive"></span><span>Trial slots are limited each month so every edit gets producer review.</span></div>
       </div>
       <div class="side">
-        <div><h3>Love the edit? It counts toward Weekly.</h3><p>Upgrade to Weekly show within 7 days of your review link and what you paid for this episode goes toward your first month. Weekly show is $850/month for up to 4 episodes, with a 3-month minimum, then month to month.</p></div>
-        <div class="g"><h3>Risk-free first episode</h3><p class="muted">Not happy? Tell us within 7 days of your review link and we'll refund that order in full, no questions asked. You just can't use that edit.</p></div>
+        <div><h3>Love the edit? Your episode price counts toward Weekly.</h3><p>Upgrade to Weekly within 7 days of your trial review link and we'll apply the episode price you paid (<span data-launch>$199</span><span data-nolaunch>$350</span>) toward your first month. Weekly is $850/month for up to 4 episodes per month, with a 3-month minimum, then month to month.</p><p style="margin-top:8px">Rush fees and add-ons don't count toward the credit. Publishing every two weeks? We'll recommend the ongoing option that fits your schedule after the trial, with no obligation to upgrade.</p></div>
+        <div class="g"><h3>Risk-free first episode</h3><p class="muted">Not happy with the edit? Tell us within 14 days of your review link and we'll refund that order in full. You can ask for revisions in that time too, without losing the guarantee. If we refund it, you may not publish or otherwise use that edit.</p></div>
       </div>
     </div>
   </div>
@@ -587,35 +607,44 @@ if(navigator.globalPrivacyControl){window.fbq=function(){};}else{!function(f,b,e
 <section id="eligibility" style="padding-top:0">
   <div class="wrap">
     <div class="form-card">
-      <h2>See if your show <span class="it">qualifies</span></h2>
-      <p class="muted" style="margin-top:8px">This takes about a minute. We use it to make sure the first episode fits your show and to price any extra length or camera angles before you pay.</p>
+      <h2>See if your show qualifies <span class="it">for the <span data-launch>$199 </span>trial</span></h2>
+      <p class="muted" style="margin-top:8px">The trial is for an established video podcast publishing <b>weekly or every two weeks</b>. It covers one episode for one show, up to <b>60 minutes of raw footage</b> and <b>3 camera angles</b>.</p>
+      <p class="muted" style="margin-top:8px">Longer episodes and extra camera angles are welcome; we'll price them before you pay. Publishing monthly or not launched yet? Submit the form anyway and we'll tell you the best next step, but the trial may not apply. This takes about a minute.</p>
+      <p style="margin-top:10px;font-size:13px"><span class="req">*</span> Required</p>
       <form id="elig" novalidate>
         <div class="hp" aria-hidden="true"><label>Website <input name="website" tabindex="-1" autocomplete="off"></label></div>
         <div class="fgrid">
-          <div><label class="f" for="show">Show name</label><input id="show" name="show" required autocomplete="organization"></div>
-          <div><label class="f" for="link">Show link <span class="muted" style="font-weight:400">(YouTube, Spotify, Apple or website)</span></label><input id="link" name="link" type="url" placeholder="https://"></div>
-          <div><label class="f" for="cadence">How often do you publish?</label><select id="cadence" name="cadence" required><option value="">Choose one</option><option>Weekly</option><option>Every 2 weeks</option><option>Monthly</option><option>Not publishing yet</option></select></div>
-          <div><label class="f" for="cameras">How many camera angles do you record?</label><select id="cameras" name="cameras" required><option value="">Choose one</option><option>1</option><option>2</option><option>3</option><option>4+</option></select></div>
-          <div><label class="f" for="length">How long is a typical raw episode?</label><select id="length" name="length" required><option value="">Choose one</option><option>Under 30 min</option><option>30–60 min</option><option>61–90 min</option><option>Over 90 min</option></select></div>
-          <div><label class="f" for="editor">Who edits your show now?</label><select id="editor" name="editor" required><option value="">Choose one</option><option>I do</option><option>Freelancer</option><option>Agency or editor</option><option>AI tool</option><option>Nobody yet</option></select></div>
-          <div class="full"><label class="f" for="timing">When do you want your first edited episode back?</label><select id="timing" name="timing" required><option value="">Choose one</option><option>This week</option><option>Next 2 weeks</option><option>This month</option><option>Just researching</option></select></div>
-          <div><label class="f" for="name">Your name</label><input id="name" name="name" required autocomplete="name"></div>
-          <div><label class="f" for="email">Email</label><input id="email" name="email" type="email" required autocomplete="email"><small class="muted" style="display:block;font-size:12.5px;margin-top:6px">We only use this to reply about your show. No spam, ever. <a href="/privacy">Privacy</a></small></div>
-          <div class="full"><label class="f" for="notes">Anything we should know about your show or footage? <span class="muted" style="font-weight:400">(optional)</span></label><textarea id="notes" name="notes"></textarea></div>
+          <div><label class="f" for="show">Show name <span class="req">*</span></label><input id="show" name="show" required autocomplete="organization" placeholder="Your podcast name"></div>
+          <div><label class="f" for="link">Show link</label><input id="link" name="link" type="url" inputmode="url" placeholder="https://"><small class="muted" style="display:block;font-size:12.5px;margin-top:6px">YouTube, Spotify, Apple Podcasts or your website. Optional, but it helps us review fit faster.</small></div>
+          <div><label class="f" for="cadence">How often do you publish? <span class="req">*</span></label><select id="cadence" name="cadence" required><option value="">Choose one</option><option>Weekly</option><option>Every 2 weeks</option><option>Monthly</option><option>Not publishing yet</option></select></div>
+          <div><label class="f" for="cameras">How many camera angles do you record? <span class="req">*</span></label><select id="cameras" name="cameras" required><option value="">Choose one</option><option>1</option><option>2</option><option>3</option><option>4+</option></select></div>
+          <div><label class="f" for="length">How long is a typical raw episode? <span class="req">*</span></label><select id="length" name="length" required><option value="">Choose one</option><option>Under 30 minutes</option><option>30–60 minutes</option><option>61–90 minutes</option><option>Over 90 minutes</option></select></div>
+          <div><label class="f" for="editor">Who edits your show now? <span class="req">*</span></label><select id="editor" name="editor" required><option value="">Choose one</option><option>I do</option><option>Freelancer</option><option>Agency or editor</option><option>AI tool</option><option>Nobody yet</option></select></div>
+          <div class="full"><label class="f" for="timing">When do you want your first edited episode back? <span class="req">*</span></label><select id="timing" name="timing" required><option value="">Choose one</option><option>This week</option><option>Next 2 weeks</option><option>This month</option><option>Just researching</option></select></div>
+          <div><label class="f" for="name">Your name <span class="req">*</span></label><input id="name" name="name" required autocomplete="name" placeholder="First and last name"></div>
+          <div><label class="f" for="email">Email <span class="req">*</span></label><input id="email" name="email" type="email" required autocomplete="email" placeholder="you@example.com"><small class="muted" style="display:block;font-size:12.5px;margin-top:6px">We'll use your answers to check eligibility, price your episode and follow up about booking. No payment on this step. See our <a href="/privacy">Privacy Policy</a>.</small></div>
+          <div class="full"><label class="f" for="notes">Anything we should know about your show or footage?</label><textarea id="notes" name="notes" placeholder="Optional. Remote recording, single camera, sponsor reads, deadlines or anything unusual."></textarea></div>
         </div>
+        <div class="errsum" id="errsum" role="alert" tabindex="-1"></div>
         <div class="form-foot">
-          <small>No payment on this step. If your episode needs extra length, angles or rush delivery, you'll see the exact total before checkout.</small>
-          <button type="submit" class="btn btn-rust" id="eligBtn"><span id="eligTxt">Continue to booking</span> <span class="dot">→</span></button>
+          <small>No payment on this step. If your episode needs extra length, extra camera angles, rush delivery or add-ons, you'll see the exact total before you pay anything.</small>
+          <button type="submit" class="btn btn-rust" id="eligBtn"><span id="eligTxt">See my exact total</span> <span class="dot">→</span></button>
         </div>
       </form>
-      <div class="route" id="routeSoft">
-        <h3>Our first-episode offer is built for shows with more than one camera that publish regularly.</h3>
-        <p class="muted">We still edit remote, single-camera and brand-new shows. You can book your first episode now, or talk it through with us first.</p>
-        <div class="ctas"><a class="btn btn-rust" id="softGo" href="book.html?plan=episode">Book my first episode <span class="dot">→</span></a><a class="btn btn-ink" data-booking href="#">Book a 30-min call <span class="dot">→</span></a></div>
+      <div class="route" id="routeReview">
+        <h3>Thanks, we'll confirm fit and price</h3>
+        <p class="muted">Your show may still be a fit for the trial, but we need to check your setup before booking. We'll email you at <b data-email></b> with the best next step and exact price.</p>
+        <p class="muted" style="margin-top:8px">No payment has been taken.</p>
+      </div>
+      <div class="route" id="routeNo">
+        <h3>The trial is built for weekly and every-two-weeks shows</h3>
+        <p class="muted">Thanks for telling us about <b data-show></b>. Because you <span data-why></span>, the trial doesn't apply right now.</p>
+        <p class="muted" style="margin-top:8px">We may still be able to help with a regular episode edit at $350, or with launch support. Email <a href="mailto:hello@podhouse.media">hello@podhouse.media</a> and tell us what you're planning, and we'll recommend the right option.</p>
+        <p class="muted" style="margin-top:8px">No payment has been taken.</p>
       </div>
       <div class="route" id="routeResearch">
-        <h3>Thanks, we've got your details.</h3>
-        <p class="muted">No pressure. Take a look at more of our work, and when your next episode is recorded you can book here anytime. Questions? Email <a href="mailto:hello@podhouse.media">hello@podhouse.media</a>.</p>
+        <h3>Thanks, no pressure to book today</h3>
+        <p class="muted">Take another look at the episodes above and how we compare with an AI edit or a freelancer. When you're ready, the trial is for shows publishing weekly or every two weeks. Questions? Email <a href="mailto:hello@podhouse.media">hello@podhouse.media</a>.</p>
         <div class="ctas"><a class="btn btn-ink" href="#work">See the episodes again <span class="dot">→</span></a></div>
       </div>
     </div>
@@ -627,17 +656,20 @@ if(navigator.globalPrivacyControl){window.fbq=function(){};}else{!function(f,b,e
   <div class="wrap">
     <div class="head"><h2>Questions <span class="it">before you book</span></h2></div>
     <div class="faq">
-      <details open><summary><span class="num">[ 01 ]</span><span>How fast will I get my episode back?</span></summary><p>Your review link lands within 72 hours of receiving all your files. Rush gets it to you in 24 hours for $100. Each revision round takes up to another 48 hours.</p></details>
-      <details><summary><span class="num">[ 02 ]</span><span>What exactly does my first episode include?</span></summary><p>One episode for one show, up to 60 minutes of raw footage and 3 camera angles, with multi-cam cutting, color matching, audio polish, your intro, music and sponsor reads, producer sign-off, 4K delivery and unlimited revisions for 14 days.</p></details>
-      <details><summary><span class="num">[ 03 ]</span><span>Will you cut out ums, stutters and long pauses?</span></summary><p>Yes. We tighten false starts, filler and dead air while keeping your natural rhythm.</p></details>
-      <details><summary><span class="num">[ 04 ]</span><span>How do I send my files?</span></summary><p>After booking, share a Dropbox, Google Drive, Riverside or Frame.io link. Send each camera's original file plus any separate audio. MP4, MOV and WAV all work.</p></details>
-      <details><summary><span class="num">[ 05 ]</span><span>What if my episode is longer than 60 minutes or uses more cameras?</span></summary><p>Extra length is $75 per additional 30 minutes of raw footage, and each extra camera angle is $35. You'll see the total before you pay.</p></details>
-      <details><summary><span class="num">[ 06 ]</span><span>What if I recorded remotely or on one camera?</span></summary><p>We edit remote and single-camera shows too. Fill in the form and we'll point you to the best option for your setup.</p></details>
-      <details><summary><span class="num">[ 07 ]</span><span>Can you fix footage that's dark or soft?</span></summary><p>Exposure, color and framing, yes, a lot. Focus can't be fully repaired, and we'll tell you honestly before we start.</p></details>
-      <details><summary><span class="num">[ 08 ]</span><span>How does the upgrade credit work?</span></summary><p>Upgrade to Weekly show within 7 days of your review link and what you paid for your first episode goes toward your first month.</p></details>
-      <details><summary><span class="num">[ 09 ]</span><span>What if I don't like the edit?</span></summary><p>Tell us within 7 days of your review link and we'll refund that order in full. You just can't use that edit.</p></details>
-      <details><summary><span class="num">[ 10 ]</span><span>Do I have to get on a call?</span></summary><p>No. You can book online. If you'd rather talk first, <a href="#" data-booking>book a free 30-minute call</a> or email <a href="mailto:hello@podhouse.media">hello@podhouse.media</a>.</p></details>
-      <details><summary><span class="num">[ 11 ]</span><span>Who owns the final video?</span></summary><p>You do. Full rights to the finished episode and any clips you buy.</p></details>
+      <details open><summary><span class="num">[ 01 ]</span><span>Who qualifies for the trial?</span></summary><p>The trial is for an established video podcast publishing weekly or every two weeks. It covers one episode for one show, up to 60 minutes of raw footage and 3 camera angles. Longer episodes and extra camera angles can be added for the prices shown above.</p></details>
+      <details><summary><span class="num">[ 02 ]</span><span>What exactly does the trial cover?</span></summary><p>One full human edit: camera cutting, color matching, audio polish, your intro, outro, music and sponsor reads placed in the edit, producer sign-off, a final master at your source resolution up to 4K, unlimited revisions for 14 days, and a review link within 72 hours of receiving all your files.</p></details>
+      <details><summary><span class="num">[ 03 ]</span><span>How fast will I get my episode back?</span></summary><p>Your review link lands within 72 hours of receiving all your files. Rush review is available within 24 hours of receiving all your files for $100. The clock starts when we have every camera file, separate audio file, intro/outro, sponsor asset and note needed to begin. Each revision round takes up to another 48 hours.</p></details>
+      <details><summary><span class="num">[ 04 ]</span><span>What if my episode is longer than 60 minutes or uses more than 3 cameras?</span></summary><p>Extra length is $75 per additional 30 minutes of raw footage, and each extra camera angle is $35. We'll show the exact total before you pay.</p></details>
+      <details><summary><span class="num">[ 05 ]</span><span>What if I recorded remotely or on one camera?</span></summary><p>We edit remote shows too. If you publish weekly or every two weeks on one camera, submit the form and we'll confirm fit and price before booking.</p></details>
+      <details><summary><span class="num">[ 06 ]</span><span>Will you cut out ums, stutters and long pauses?</span></summary><p>Yes. We tighten false starts, filler and dead air while keeping your natural rhythm.</p></details>
+      <details><summary><span class="num">[ 07 ]</span><span>Can you add my intro, outro, branding and sponsor reads?</span></summary><p>Yes. Send us your intro bumper, outro, music, logos and sponsor reads, and we'll place them in the edit. Lower thirds and sponsor graphics are available as an add-on.</p></details>
+      <details><summary><span class="num">[ 08 ]</span><span>How do I send my files?</span></summary><p>After booking, share a Dropbox, Google Drive, Riverside or Frame.io link. Send each camera's original file plus any separate audio. MP4, MOV and WAV all work.</p></details>
+      <details><summary><span class="num">[ 09 ]</span><span>Can you fix footage that's dark or soft?</span></summary><p>Exposure, color and framing, yes, a lot. Focus can't be fully repaired, and we'll tell you honestly before we start.</p></details>
+      <details><summary><span class="num">[ 10 ]</span><span>How does the Weekly upgrade credit work?</span></summary><p>Upgrade to Weekly within 7 days of your trial review link and the episode price you paid comes off your first month. Weekly is $850/month for up to 4 episodes per month, with a 3-month minimum, then month to month. Rush fees and add-ons don't count toward the credit.</p></details>
+      <details><summary><span class="num">[ 11 ]</span><span>What if I publish every two weeks?</span></summary><p>You still qualify for the trial. After the trial, we'll recommend the ongoing option that fits your schedule. There's no obligation to upgrade.</p></details>
+      <details><summary><span class="num">[ 12 ]</span><span>What if I don't like the edit?</span></summary><p>Tell us within 14 days of your review link and we'll refund that order in full. You can ask for revisions in that time too, without losing the guarantee. If we refund it, you may not publish or otherwise use that edit.</p></details>
+      <details><summary><span class="num">[ 13 ]</span><span>Do I have to get on a call?</span></summary><p>No. If your show qualifies, you can book online. If you'd rather talk first, <a href="#" data-booking>book a free 30-minute call</a> or email <a href="mailto:hello@podhouse.media">hello@podhouse.media</a>.</p></details>
+      <details><summary><span class="num">[ 14 ]</span><span>Who owns the final video?</span></summary><p>Once you've paid in full, the final video is yours to publish and use. If the order is refunded, you may not publish or otherwise use that edit.</p></details>
     </div>
   </div>
 </section>
@@ -648,8 +680,9 @@ if(navigator.globalPrivacyControl){window.fbq=function(){};}else{!function(f,b,e
     <div class="final-card">
       <h2>Send us the episode <span class="it" style="color:var(--glow)">you've been putting off editing.</span></h2>
       <div>
-        <p style="color:var(--mist);max-width:420px;margin-bottom:18px">Human edit, color-matched cameras, polished audio, review link in 72 hours. <span data-launch>$199 for your first episode.</span><span data-nolaunch>Your first episode is risk-free.</span></p>
+        <p style="color:var(--mist);max-width:440px;margin-bottom:18px">One episode with PodHouse, edited by a human. Color-matched cameras, polished audio, review link within 72 hours of receiving all your files. <span data-launch>$199 for shows publishing weekly or every two weeks.</span><span data-nolaunch>Risk-free for shows publishing weekly or every two weeks.</span></p>
         <a href="#eligibility" class="btn btn-glow btn-xl">Check if my show qualifies <span class="dot">→</span></a>
+        <p style="color:var(--mist);font-size:13px;margin-top:14px">One trial per show · Up to 60 minutes raw · Up to 3 camera angles · Refund guarantee</p>
       </div>
     </div>
   </div>
@@ -659,9 +692,9 @@ if(navigator.globalPrivacyControl){window.fbq=function(){};}else{!function(f,b,e
   <div class="wrap">
     <a href="#top" class="wordmark" style="font-size:22px">podhouse<b>.</b></a>
     <span><a href="mailto:hello@podhouse.media">hello@podhouse.media</a></span>
-    <nav><a href="/privacy">Privacy</a><a href="/terms">Terms</a></nav>
+    <nav><a href="/privacy">Privacy Policy</a><a href="/terms">Terms</a></nav>
   </div>
-  <div class="wrap"><p class="fine">One first-episode offer per show, up to 60 minutes raw and 3 camera angles. Additional length, angles, rush delivery and add-ons are priced before you book. Launch pricing is for new clients and ends when the countdown ends. Weekly upgrade credit applies when you upgrade within 7 days of your review link. Refund requests must be made within 7 days of the review link; refunded edits may not be used.</p></div>
+  <div class="wrap"><p class="fine">Trial is one episode per show for shows publishing weekly or every two weeks, up to 60 minutes of raw footage and 3 camera angles. Additional length, camera angles, rush delivery and add-ons are priced before booking. Launch pricing is for new clients and ends when the countdown ends. The episode price may be credited toward the first month of Weekly when upgrading within 7 days of the trial review link; rush fees and add-ons do not count toward the credit. Refund requests can be made within 14 days of the review link; refunded edits may not be used. Full terms in our <a href="/terms">Terms</a>.</p></div>
 </footer>
 
 <dialog id="player" class="player" aria-label="Full episode">
@@ -744,39 +777,58 @@ function setBA(v){ clip.style.clipPath = `inset(0 0 0 ${v}%)`; handle.style.left
 range.addEventListener("input", e => setBA(e.target.value)); setBA(50);
 
 document.querySelectorAll("[data-booking]").forEach(a => { a.href = CONFIG.bookingUrl; a.target = "_blank"; a.rel = "noopener"; a.addEventListener("click", () => { if (window.fbq) fbq("track", "Contact"); }); });
-if (!launch.live) document.getElementById("eligTxt").textContent = "Continue to booking";
 
-/* Eligibility form: save the answers, then route. Everyone can book; the form prices extras and sets expectations. */
+/* Eligibility form: save every answer to Notion, then route.
+   Qualified (weekly / every 2 weeks, 2+ cameras) -> booking page with an itemized total before payment.
+   1 camera -> manual review. Monthly / not launched -> not eligible. Just researching -> no push.
+   The qualified Lead event fires only for qualified routes, once. */
 const q = new URLSearchParams(location.search);
 const pass = [...q].filter(([k]) => k.startsWith("utm_") || k === "fbclid");
 const form = document.getElementById("elig");
+const LABELS = { show: "Show name", cadence: "How often you publish", cameras: "Camera angles", length: "Raw episode length", editor: "Who edits your show now", timing: "When you want it back", name: "Your name", email: "Email" };
+let sent = false;
 form.addEventListener("submit", async e => {
   e.preventDefault();
-  let first = null;
+  if (sent) return;
+  const missing = [];
   form.querySelectorAll("[required]").forEach(el => {
     const bad = !el.value.trim() || (el.type === "email" && !el.checkValidity());
-    el.classList.toggle("bad", bad); if (bad && !first) first = el;
+    el.classList.toggle("bad", bad); el.setAttribute("aria-invalid", bad ? "true" : "false");
+    if (bad) missing.push(el);
   });
-  if (first) { first.focus(); return; }
+  const sum = document.getElementById("errsum");
+  if (missing.length) {
+    sum.innerHTML = "Please check: " + missing.map(el => LABELS[el.name] + (el.type === "email" && el.value ? " (enter a valid email)" : "")).join(", ") + ".";
+    sum.style.display = "block"; sum.focus(); return;
+  }
+  sum.style.display = "none";
   const f = Object.fromEntries(new FormData(form));
-  const research = f.timing === "Just researching";
-  const fits = (f.cadence === "Weekly" || f.cadence === "Every 2 weeks") && f.cameras !== "1";
-  const route = research ? "researching" : fits ? "checkout" : "soft";
-  const btn = document.getElementById("eligBtn"); btn.disabled = true; document.getElementById("eligTxt").textContent = "One moment…";
+  const regular = f.cadence === "Weekly" || f.cadence === "Every 2 weeks";
+  const route = f.timing === "Just researching" ? "researching"
+    : !regular ? "not-eligible"
+    : f.cameras === "1" ? "manual-review"
+    : (f.cameras === "4+" || f.length === "61–90 minutes" || f.length === "Over 90 minutes") ? "qualified-surcharge" : "qualified";
+  sent = true;
+  const btn = document.getElementById("eligBtn"); btn.disabled = true; document.getElementById("eligTxt").textContent = "Sending…";
   try {
     await fetch(CONFIG.leadApi, { method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ ...f, route, utm: pass.map(([k, v]) => `${k}=${v}`).join("&") }) });
-  } catch (err) { /* never block booking if saving the lead fails */ }
-  if (window.fbq) fbq("track", "Lead");
-  const p = new URLSearchParams([["plan", "episode"], ["show", f.show], ["name", f.name.split(" ")[0]], ["email", f.email], ...pass]);
-  if (f.length === "61–90 min") p.set("length", "90");
-  if (f.length === "Over 90 min") p.set("length", "120");
-  if (f.cameras === "4+") p.set("cams", "1");
-  const url = "book.html?" + p.toString();
-  if (route === "checkout") { location.href = url; return; }
+  } catch (err) { /* never block the next step if saving the lead fails */ }
+  if (route.startsWith("qualified")) {
+    if (window.fbq) fbq("track", "Lead", { content_name: "Qualified $199 trial lead", value: 199, currency: "USD", publish_frequency: f.cadence, camera_count: f.cameras, length_bucket: f.length });
+    const p = new URLSearchParams([["plan", "episode"], ["show", f.show], ["name", f.name.split(" ")[0]], ["email", f.email], ...pass]);
+    if (f.length === "61–90 minutes") p.set("length", "90");
+    if (f.length === "Over 90 minutes") p.set("length", "120");
+    if (f.cameras === "4+") p.set("cams", "1");
+    location.href = "book.html?" + p.toString();   // booking page shows the itemized total before payment
+    return;
+  }
   form.style.display = "none";
-  document.getElementById(research ? "routeResearch" : "routeSoft").style.display = "block";
-  document.getElementById("softGo").href = url;
+  const panel = document.getElementById({ "researching": "routeResearch", "not-eligible": "routeNo", "manual-review": "routeReview" }[route]);
+  panel.querySelectorAll("[data-email]").forEach(el => el.textContent = f.email);
+  panel.querySelectorAll("[data-show]").forEach(el => el.textContent = f.show);
+  panel.querySelectorAll("[data-why]").forEach(el => el.textContent = f.cadence === "Monthly" ? "publish monthly" : "haven't launched yet");
+  panel.style.display = "block"; panel.setAttribute("tabindex", "-1"); panel.focus();
 });
 /* sticky button shows once the hero has scrolled away, and hides at the form */
 { const st = document.getElementById("stick"), hero = document.getElementById("top"), el = document.getElementById("eligibility"); let heroIn = true, formIn = false;
