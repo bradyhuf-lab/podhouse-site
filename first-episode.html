@@ -796,8 +796,10 @@ form.addEventListener("submit", async e => {
     await fetch(CONFIG.leadApi, { method: "POST", headers: { "Content-Type": "application/json" }, signal: AbortSignal.timeout ? AbortSignal.timeout(6000) : undefined,
       body: JSON.stringify({ ...f, editor: "Not asked", timing: "Not asked", route, utm: pass.map(([k, v]) => `${k}=${v}`).join("&") }) });
   } catch (err) { /* never block the next step if saving the lead fails */ }
-  if (f.cadence === "Weekly" || f.cadence === "Every 2 weeks") { if (window.fbq) fbq("track", "Lead", { content_name: "Qualified $199 trial lead", value: 199, currency: "USD", publish_frequency: f.cadence, camera_count: f.cameras, length_bucket: f.length }); }   if (route.startsWith("qualified")) {
-      if (route.startsWith("qualified")) {
+  if (route !== "not-eligible" && window.fbq) {   // Weekly or Every 2 weeks, whatever the camera count or length
+    fbq("track", "Lead", { content_name: "Qualified $199 trial lead", value: 199, currency: "USD", publish_frequency: f.cadence, camera_count: f.cameras, length_bucket: f.length });
+  }
+  if (route.startsWith("qualified")) {
     const parts = f.name.trim().split(/\s+/);
     // Name, email and show travel in this tab's storage, never in the URL, so the Meta Pixel can't pick them up.
     try { sessionStorage.setItem("ph_trial", JSON.stringify({ show: f.show.trim(), fname: parts[0], lname: parts.slice(1).join(" "), email: f.email.trim(),
