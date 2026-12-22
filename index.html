@@ -563,7 +563,7 @@ if(navigator.globalPrivacyControl){window.fbq=function(){};}else{!function(f,b,e
       <div class="hire-r"><span class="num">PodHouse</span><b>$350</b><span>All three, one team, one review link.<br>Or <b class="hi">$213/episode</b> on Weekly show.</span></div>
     </div>
     <div class="spots"><span class="dotlive"></span><span>New-show slots are limited each month so every edit gets producer review.</span></div>
-    <div class="launch-bar" data-launch><span><b>Launch pricing for new clients.</b> Regular prices return when the timer ends.</span><span>Ends in <span class="clock" data-launch-clock>17:30:00</span></span></div>
+    <div class="launch-bar" data-launch><span><b>Launch pricing for new clients.</b> Regular prices return when the timer ends.</span><span>Ends in <span class="clock" data-launch-clock>17:30:00</span> <span data-launch-at></span></span></div>
     <div class="plans">
       <div class="plan">
         <h3>Per episode</h3>
@@ -673,7 +673,7 @@ if(navigator.globalPrivacyControl){window.fbq=function(){};}else{!function(f,b,e
 
 
 <dialog id="player" class="player" aria-label="Full episode">
-  <div class="pbar"><b id="pTitle"></b><button class="pclose" type="button" aria-label="Close">×</button></div>
+  <div class="pbar"><b id="pTitle"></b><span style="display:flex;gap:14px;align-items:center;pointer-events:auto"><a id="pYT" href="https://youtu.be/KfWS42RsAlM" target="_blank" rel="noopener" style="color:#fff;font-size:14px;opacity:.85">Trouble playing? Watch on YouTube ↗</a><button class="pclose" type="button" aria-label="Close">×</button></span></div>
   <video id="pVideo" controls playsinline preload="metadata"></video>
   <div class="pnote" id="pNote"><p>This episode can't play inside this preview window. It plays on podhouse.media.</p></div>
 </dialog>
@@ -763,6 +763,7 @@ function applyLaunch() {
   launchWasLive = live;
 }
 applyLaunch(); setInterval(applyLaunch, 1000);
+document.querySelectorAll("[data-launch-at]").forEach(e => e.textContent = "· " + new Date(launch.end).toLocaleString("en-US", { weekday: "short", hour: "numeric", minute: "2-digit", timeZoneName: "short" }));
 
 { const d = new Date(); if (d.getDate() > 24) d.setMonth(d.getMonth() + 1, 1);
   $$("[data-spots-month]").forEach(e => e.textContent = d.toLocaleString("en-US", { month: "long" }));
@@ -787,7 +788,7 @@ function ytId(u){ if (!/youtu/.test(u)) return null; const m = u.match(/(?:youtu
 function openFull(url, title){
   document.querySelectorAll(".ep video").forEach(v => v.pause());
   document.getElementById("pTitle").textContent = title || "";
-  player.querySelector("iframe")?.remove(); document.getElementById("pNote").style.display = "none";
+  player.querySelector("iframe")?.remove(); document.getElementById("pNote").style.display = "none"; document.getElementById("pYT").href = url;
   const yt = ytId(url);
   if (yt) {
     pv.style.display = "none"; pv.removeAttribute("src");

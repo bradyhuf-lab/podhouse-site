@@ -571,7 +571,7 @@ if(navigator.globalPrivacyControl){window.fbq=function(){};}else{!function(f,b,e
         <h3>Your first episode</h3>
         <div class="amt"><span data-launch>$199<s class="was">$350</s></span><span data-nolaunch>$350</span></div>
         <p class="muted">One full multi-cam edit. Review link in 72 hours. Unlimited revisions for 14 days.</p>
-        <div class="timer" data-launch><span><b style="color:var(--forest)">Launch pricing for new clients.</b> $350 returns when the timer ends.</span><span>Ends in <span class="clock" data-launch-clock>17:30:00</span></span></div>
+        <div class="timer" data-launch><span><b style="color:var(--forest)">Launch pricing for new clients.</b> $350 returns when the timer ends.</span><span>Ends in <span class="clock" data-launch-clock>17:30:00</span> <span class="muted" data-launch-at></span></span></div>
         <a href="#eligibility" class="btn btn-rust">Check eligibility <span class="dot">→</span></a>
         <div class="scarce"><span class="dotlive"></span><span>Trial slots are limited each month so every edit gets producer review.</span></div>
       </div>
@@ -600,7 +600,7 @@ if(navigator.globalPrivacyControl){window.fbq=function(){};}else{!function(f,b,e
           <div><label class="f" for="editor">Who edits your show now?</label><select id="editor" name="editor" required><option value="">Choose one</option><option>I do</option><option>Freelancer</option><option>Agency or editor</option><option>AI tool</option><option>Nobody yet</option></select></div>
           <div class="full"><label class="f" for="timing">When do you want your first edited episode back?</label><select id="timing" name="timing" required><option value="">Choose one</option><option>This week</option><option>Next 2 weeks</option><option>This month</option><option>Just researching</option></select></div>
           <div><label class="f" for="name">Your name</label><input id="name" name="name" required autocomplete="name"></div>
-          <div><label class="f" for="email">Email</label><input id="email" name="email" type="email" required autocomplete="email"></div>
+          <div><label class="f" for="email">Email</label><input id="email" name="email" type="email" required autocomplete="email"><small class="muted" style="display:block;font-size:12.5px;margin-top:6px">We only use this to reply about your show. No spam, ever. <a href="/privacy">Privacy</a></small></div>
           <div class="full"><label class="f" for="notes">Anything we should know about your show or footage? <span class="muted" style="font-weight:400">(optional)</span></label><textarea id="notes" name="notes"></textarea></div>
         </div>
         <div class="form-foot">
@@ -636,7 +636,7 @@ if(navigator.globalPrivacyControl){window.fbq=function(){};}else{!function(f,b,e
       <details><summary><span class="num">[ 07 ]</span><span>Can you fix footage that's dark or soft?</span></summary><p>Exposure, color and framing, yes, a lot. Focus can't be fully repaired, and we'll tell you honestly before we start.</p></details>
       <details><summary><span class="num">[ 08 ]</span><span>How does the upgrade credit work?</span></summary><p>Upgrade to Weekly show within 7 days of your review link and what you paid for your first episode goes toward your first month.</p></details>
       <details><summary><span class="num">[ 09 ]</span><span>What if I don't like the edit?</span></summary><p>Tell us within 7 days of your review link and we'll refund that order in full. You just can't use that edit.</p></details>
-      <details><summary><span class="num">[ 10 ]</span><span>Do I have to get on a call?</span></summary><p>No. You can book online. If you'd rather talk first, book a free 30-minute call or email hello@podhouse.media.</p></details>
+      <details><summary><span class="num">[ 10 ]</span><span>Do I have to get on a call?</span></summary><p>No. You can book online. If you'd rather talk first, <a href="#" data-booking>book a free 30-minute call</a> or email <a href="mailto:hello@podhouse.media">hello@podhouse.media</a>.</p></details>
       <details><summary><span class="num">[ 11 ]</span><span>Who owns the final video?</span></summary><p>You do. Full rights to the finished episode and any clips you buy.</p></details>
     </div>
   </div>
@@ -659,13 +659,13 @@ if(navigator.globalPrivacyControl){window.fbq=function(){};}else{!function(f,b,e
   <div class="wrap">
     <a href="#top" class="wordmark" style="font-size:22px">podhouse<b>.</b></a>
     <span><a href="mailto:hello@podhouse.media">hello@podhouse.media</a></span>
-    <nav><a href="index.html#privacy">Privacy</a><a href="index.html#terms">Terms</a></nav>
+    <nav><a href="/privacy">Privacy</a><a href="/terms">Terms</a></nav>
   </div>
   <div class="wrap"><p class="fine">One first-episode offer per show, up to 60 minutes raw and 3 camera angles. Additional length, angles, rush delivery and add-ons are priced before you book. Launch pricing is for new clients and ends when the countdown ends. Weekly upgrade credit applies when you upgrade within 7 days of your review link. Refund requests must be made within 7 days of the review link; refunded edits may not be used.</p></div>
 </footer>
 
 <dialog id="player" class="player" aria-label="Full episode">
-  <div class="pbar"><b id="pTitle"></b><button class="pclose" type="button" aria-label="Close">×</button></div>
+  <div class="pbar"><b id="pTitle"></b><span style="display:flex;gap:14px;align-items:center;pointer-events:auto"><a id="pYT" href="https://youtu.be/KfWS42RsAlM" target="_blank" rel="noopener" style="color:#fff;font-size:14px;opacity:.85">Trouble playing? Watch on YouTube ↗</a><button class="pclose" type="button" aria-label="Close">×</button></span></div>
   <video id="pVideo" controls playsinline preload="metadata"></video>
   <div class="pnote" id="pNote"><p>This episode can't play inside this preview window. It plays on podhouse.media.</p></div>
 </dialog>
@@ -703,13 +703,14 @@ function applyLaunch() {
   launchWasLive = live;
 }
 applyLaunch(); setInterval(applyLaunch, 1000);
+document.querySelectorAll("[data-launch-at]").forEach(e => e.textContent = "· " + new Date(launch.end).toLocaleString("en-US", { weekday: "short", hour: "numeric", minute: "2-digit", timeZoneName: "short" }));
 
 const player = document.getElementById("player"), pv = document.getElementById("pVideo");
 function ytId(u){ if (!/youtu/.test(u)) return null; const m = u.match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([\w-]{11})/); return m && m[1]; }
 function openFull(url, title){
   document.querySelectorAll(".ep video").forEach(v => v.pause());
   document.getElementById("pTitle").textContent = title || "";
-  player.querySelector("iframe")?.remove(); document.getElementById("pNote").style.display = "none";
+  player.querySelector("iframe")?.remove(); document.getElementById("pNote").style.display = "none"; document.getElementById("pYT").href = url;
   const yt = ytId(url);
   if (yt) {
     pv.style.display = "none"; pv.removeAttribute("src");
