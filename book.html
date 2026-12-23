@@ -344,7 +344,7 @@ if(navigator.globalPrivacyControl){window.fbq=function(){};}else{!function(f,b,e
         <label class="f" for="files">File link <span class="opt-t">(Dropbox, Google Drive, Riverside, Frame.io)</span></label>
         <input type="url" id="files" placeholder="https://www.dropbox.com/…">
         <label class="tick"><input type="checkbox" id="later"> I'll email my file link after I book</label>
-        <div class="note"><b>Heads up:</b><span>Please share the link only once <b>every camera and audio file</b> has finished uploading. Missing files are the #1 cause of delays.</span></div>
+        <div class="note"><b>Heads up:</b><span>Please share the link only once <b>every camera and audio file</b> has finished uploading, and anyone with the link can download them. Missing files are the #1 cause of delays.</span></div>
 
         <button type="button" class="xmore" id="xmore" aria-expanded="false">+ Add optional details (guest names, a show you like, notes)</button>
         <div class="grid2" data-optional>
@@ -371,6 +371,7 @@ if(navigator.globalPrivacyControl){window.fbq=function(){};}else{!function(f,b,e
         <h2>You're booked. <span class="it">Check your email.</span></h2>
         <span class="ordno" id="ordNo">Order #PH-0000</span>
         <p class="muted" style="margin-top:14px" id="doneMsg">A receipt is on its way to your inbox.</p>
+        <div class="note" id="paidBox" hidden style="margin-top:18px;display:grid;gap:12px;justify-items:start"><span><b>Your portal is ready.</b> Follow your episode, add files and message us there. There's no password: sign in with <b id="loginMail" style="overflow-wrap:anywhere"></b> and we'll email you a link.</span><a class="btn" id="paidGo" href="https://portal.podhouse.media">Open your portal <span class="dot">→</span></a></div>
         <ol class="timeline">
           <li class="now"><span class="n">1</span><span><b>We confirm scope</b><span class="muted">Your producer emails you to confirm scope.</span></span></li>
           <li><span class="n">2</span><span><b id="tlFiles">Files received</b><span class="muted" id="tlFilesSub">We check every camera and audio file before the clock starts.</span></span></li>
@@ -385,6 +386,7 @@ if(navigator.globalPrivacyControl){window.fbq=function(){};}else{!function(f,b,e
           <div class="oto-row"><button class="btn" type="button" id="otoYes">Add 5 clips for $150 <span class="dot">→</span></button><button class="back" type="button" id="otoNo">No thanks</button></div>
         </div>
         <div class="note" id="rollNote" style="display:none"><span>⬆️</span><span><b>Recording weekly?</b> Upgrade to Weekly show within 7 days of your review link and your episode price counts toward your first month (rush and add-ons don't).</span></div>
+        <p class="small" id="paidHelp" hidden style="margin-top:16px">Something not right, or booked with the wrong email? Write to <a href="mailto:hello@podhouse.media">hello@podhouse.media</a> and we'll fix it.</p>
         <div class="nav"><a href="index.html" class="btn">Back to PodHouse <span class="dot">→</span></a></div>
         <p class="small" id="simNote" style="margin-top:14px"><span class="ph">Preview: no payment was taken and nothing was sent.</span></p>
       </section>
@@ -643,7 +645,7 @@ async function next() {
       const r = await fetch(CONFIG.checkoutApi.replace(/\/$/, "") + "/checkout", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(order) });
       const j = await r.json();
       if (!r.ok || !j.url) throw new Error(j.error || r.status);
-      try { sessionStorage.ph_order = JSON.stringify({ later: order.files_later, rush: order.speed === "rush" }); } catch (e) {}   // so the confirmation page matches what they chose
+      try { sessionStorage.ph_order = JSON.stringify({ later: order.files_later, rush: order.speed === "rush", email: order.email }); } catch (e) {}   // so the confirmation page matches what they chose
       location.href = j.url; return;
     }
   } catch (err) { btns.forEach(b => b.disabled = false); alert(String(err.message).length > 3 && isNaN(err.message) ? err.message : "We couldn't start checkout. Please try again or email hello@podhouse.media."); render(); return; }
@@ -678,7 +680,6 @@ $("#code").addEventListener("keydown", e => { if (e.key === "Enter") $("#applyCo
     const w = $("#welcome"), m = document.querySelector("main"); w.hidden = false; m.hidden = true; document.body.classList.add("known");
     $("#welcomeNo").addEventListener("click", () => { w.hidden = true; m.hidden = false; document.body.classList.remove("known"); window.scrollTo(0, 0); });
   }
-  if (qs.get("paid")) $("#doneMsg").insertAdjacentHTML("afterend", '<p style="margin-top:10px">Follow your episode and message us in <a href="https://portal.podhouse.media">your portal</a>. Sign in with the email you just used.</p>');
 }
 if (qs.get("paid")) {   // Stripe success_url: book.html?paid=1&v=<total>
   {  // send Purchase once per Stripe session, so refreshing or reopening this page doesn't count the sale twice
@@ -690,11 +691,13 @@ if (qs.get("paid")) {   // Stripe success_url: book.html?paid=1&v=<total>
     }
   }
   document.body.classList.add("paid");
-  $("#ordNo").textContent = "Booking received";
+  $("#ordNo").textContent = "Booking confirmed";
   $("#doneMsg").textContent = "Your producer will email you shortly to confirm the details. If you paid by bank, that can take a few business days to clear, and we'll start as soon as it does.";
   {  // say what's true for this client: files already sent, files to come, or not known
     let o = null; try { o = JSON.parse(sessionStorage.ph_order || "null"); } catch (e) {}
     const portal = '<a href="https://portal.podhouse.media">your portal</a>';
+    $("#loginMail").textContent = o && o.email ? o.email : "the email you just booked with"; $("#paidBox").hidden = false; $("#paidHelp").hidden = false;   // the email stays in this tab, never in the address
+    $("#paidGo").firstChild.textContent = o && o.later ? "Add your files " : "Open your portal ";
     $("#tlFiles").textContent = !o ? "Your files" : o.later ? "Send us your files" : "We check your files";
     $("#tlFilesSub").innerHTML = !o ? `If you've already sent your file link, you're all set. If not, add it in ${portal} or reply to our email. The clock starts once every file is in.` : o.later ? `Add a Dropbox, Google Drive, Riverside or Frame.io link in ${portal}, or reply to our email with it. The clock starts once every file is in.` : "You've already sent your link, so there's nothing you need to do. The clock starts once we've checked that every file is there.";
     $("#tlEta").textContent = !o ? "Within 72 hours of every file being in, or 24 hours for rush. Leave timestamped notes online." : `Within ${o.rush ? 24 : 72} hours of every file being in. Leave timestamped notes online.`;
