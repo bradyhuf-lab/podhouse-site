@@ -138,7 +138,7 @@ async function checkout(o, env) {
     p.set("custom_text[submit][message]", `${weeklyOff ? `Launch pricing: your first month is $${mo.cents / 100 - weeklyOff}. ` : ""}Weekly show bills $${mo.cents / 100}/month with a 3-month minimum, then renews monthly until you cancel. Cancel online anytime from the link in your receipt emails, or email hello@podhouse.media.`);
   }
   if (!o.terms_version) throw userErr("Please accept the Terms.");
-  const s = await stripe("POST", "/v1/checkout/sessions", env, p);
+  const s = await stripe("POST", "/v1/checkout/sessions", env, p, test ? { "Stripe-Version": "2023-08-16" } : {});   // the first version that allows a $0 total
   return { url: s.url, order_id: orderId };
 }
 
@@ -284,10 +284,10 @@ async function ensureCheckProps(env) {
 }
 
 // ---------- helpers ----------
-async function stripe(method, path, env, params) {
+async function stripe(method, path, env, params, extra = {}) {
   const r = await fetch("https://api.stripe.com" + path, {
     method,
-    headers: { Authorization: `Bearer ${env.STRIPE_SECRET_KEY}`, "Content-Type": "application/x-www-form-urlencoded" },
+    headers: { Authorization: `Bearer ${env.STRIPE_SECRET_KEY}`, "Content-Type": "application/x-www-form-urlencoded", ...extra },
     body: method === "GET" ? undefined : params.toString(),
   });
   const j = await r.json();
