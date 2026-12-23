@@ -90,6 +90,10 @@ async function checkout(o, env) {
     const a = ADDONS[id]; if (a) add(a.name, a.price, clamp(int(q), 0, a.max));
   }
 
+  // A full booking at $0, to check Stripe, Notion and the portal end to end. Off unless the TEST_KEY secret exists: `npx wrangler secret put TEST_KEY` turns it on, `secret delete` turns it off.
+  const test = !!env.TEST_KEY && env.TEST_KEY.length >= 32 && o.test_key === env.TEST_KEY;
+  if (test) { if (o.plan === "weekly") throw userErr("Test bookings are for one-time plans."); items.forEach(i => { i.cents = 0; }); }
+
   const orderId = "PH-" + Date.now().toString(36).toUpperCase();
   const extras = Object.entries(o.addons || {}).filter(([id, q]) => ADDONS[id] && int(q) > 0).map(([id, q]) => `${ADDONS[id].name} x${int(q)}`).join(", ");
   const meta = {
@@ -108,8 +112,8 @@ async function checkout(o, env) {
   p.set("mode", recurring ? "subscription" : "payment");
   const weeklyOff = launchOk && o.plan === "weekly" ? plan.price - LAUNCH_PRICES.weekly : 0;   // first month only, via a Stripe coupon
   const totalDollars = items.reduce((t, i) => t + i.cents * i.qty, 0) / 100 - weeklyOff;
-  if (o.total !== undefined && Math.abs(Number(o.total) - totalDollars) > 0.5) throw userErr("Prices have changed since this page loaded. Please refresh the page and try again.");   // never charge a different amount than the page showed
-  p.set("success_url", `${env.SITE_URL}/book.html?paid=1&v=${totalDollars}&p=${encodeURIComponent(o.plan)}&s=${int(o.addons?.social) > 0 ? 1 : 0}&session_id={CHECKOUT_SESSION_ID}`);
+  if (!test && o.total !== undefined && Math.abs(Number(o.total) - totalDollars) > 0.5) throw userErr("Prices have changed since this page loaded. Please refresh the page and try again.");   // never charge a different amount than the page showed
+  p.set("success_url", `${env.SITE_URL}/book.html?paid=1&v=${totalDollars}&p=${encodeURIComponent(o.plan)}&s=${int(o.addons?.social) > 0 ? 1 : 0}&session_id={CHECKOUT_SESSION_ID}${test ? "&test=1" : ""}`);
   p.set("cancel_url", `${env.SITE_URL}/book.html`);
   if (o.from === "portal" && env.PORTAL_URL) { p.set("success_url", `${env.PORTAL_URL}/#paid`); p.set("cancel_url", `${env.PORTAL_URL}/#book`); }   // returning clients go back to their portal
   p.set("customer_email", o.email);
