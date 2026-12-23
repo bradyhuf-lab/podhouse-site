@@ -116,7 +116,7 @@ async function checkout(o, env) {
   p.set("success_url", `${env.SITE_URL}/book.html?paid=1&v=${totalDollars}&p=${encodeURIComponent(o.plan)}&s=${int(o.addons?.social) > 0 ? 1 : 0}&session_id={CHECKOUT_SESSION_ID}${test ? "&test=1" : ""}`);
   p.set("cancel_url", `${env.SITE_URL}/book.html`);
   if (o.from === "portal" && env.PORTAL_URL) { p.set("success_url", `${env.PORTAL_URL}/#paid`); p.set("cancel_url", `${env.PORTAL_URL}/#book`); }   // returning clients go back to their portal
-  p.set("customer_email", o.email);
+  if (!test) p.set("customer_email", o.email);   // in a test, whoever opens the page types their own
   p.set("client_reference_id", orderId);
   p.set("billing_address_collection", "auto");
   if (!recurring) p.set("invoice_creation[enabled]", "true");   // gives the client an invoice + receipt
