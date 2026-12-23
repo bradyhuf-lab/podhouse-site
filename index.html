@@ -431,7 +431,7 @@ if(navigator.globalPrivacyControl){window.fbq=function(){};}else{!function(f,b,e
     </div>
     <!-- On podhouse.media, swap these links for YouTube or Vimeo embeds (unlisted is fine). -->
     <div class="eps">
-      <div class="ep big" data-full="https://youtu.be/KfWS42RsAlM" data-preview="previews/overflow.mp4">
+      <div class="ep big" data-full="https://www.dropbox.com/scl/fi/fa4zw9emhvvxubb01kqo4/241211_Podcast_16x9_V1.mp4?rlkey=mna0yw4uzobtbuuusfoho0jy1&amp;raw=1" data-preview="previews/overflow.mp4">
         <span class="ep-screen"><video playsinline preload="metadata"></video><span class="ep-play" aria-hidden="true"><svg viewBox="0 0 24 24" width="1em" height="1em"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z" fill="currentColor"/></svg></span><span class="ep-title">Overflow Summit<span class="it">Full episode</span></span><span class="ep-tag">Multi-cam · edited by PodHouse</span></span>
         <span class="meta"><b>Overflow Summit · Full episode</b><button type="button" class="full-btn" data-title="Overflow Summit">Watch full episode <span aria-hidden="true">⤢</span></button></span></div>
       <div class="ep" data-preview="previews/steadpoint-12.mp4">
@@ -674,9 +674,9 @@ if(navigator.globalPrivacyControl){window.fbq=function(){};}else{!function(f,b,e
 
 
 <dialog id="player" class="player" aria-label="Full episode">
-  <div class="pbar"><b id="pTitle"></b><span style="display:flex;gap:14px;align-items:center;pointer-events:auto"><a id="pYT" href="https://youtu.be/KfWS42RsAlM" target="_blank" rel="noopener" style="color:#fff;font-size:14px;opacity:.85">Trouble playing? Watch on YouTube ↗</a><button class="pclose" type="button" aria-label="Close">×</button></span></div>
+  <div class="pbar"><b id="pTitle"></b><span style="display:flex;gap:14px;align-items:center;pointer-events:auto"><a id="pYT" hidden href="#" target="_blank" rel="noopener" style="color:#fff;font-size:14px;opacity:.85">Trouble playing? Watch on YouTube ↗</a><button class="pclose" type="button" aria-label="Close">×</button></span></div>
   <video id="pVideo" controls playsinline preload="metadata"></video>
-  <div class="pnote" id="pNote"><p>This episode can't play inside this preview window. It plays on podhouse.media.</p></div>
+  <div class="pnote" id="pNote"><p>The episode didn't load. Check your connection, then close this and try again.</p></div>
 </dialog>
 <dialog id="dlg-privacy" class="legal"><form method="dialog"><button class="x" aria-label="Close">×</button></form>
   <h3>Privacy policy</h3><p class="muted" style="font-size:13px">Last updated December 22, 2026</p>
@@ -789,14 +789,13 @@ function ytId(u){ if (!/youtu/.test(u)) return null; const m = u.match(/(?:youtu
 function openFull(url, title){
   document.querySelectorAll(".ep video").forEach(v => v.pause());
   document.getElementById("pTitle").textContent = title || "";
-  player.querySelector("iframe")?.remove(); document.getElementById("pNote").style.display = "none"; document.getElementById("pYT").href = url;
-  const yt = ytId(url);
+  player.querySelector("iframe")?.remove(); document.getElementById("pNote").style.display = "none"; const yt = ytId(url), link = document.getElementById("pYT"); link.href = url; link.hidden = !yt;   // the YouTube link only shows for a YouTube video
   if (yt) {
     pv.style.display = "none"; pv.removeAttribute("src");
     const f = document.createElement("iframe"); f.allow = "autoplay; fullscreen; picture-in-picture"; f.allowFullscreen = true;
     f.src = `https://www.youtube-nocookie.com/embed/${yt}?autoplay=1&rel=0&modestbranding=1`; player.appendChild(f);
   } else {
-    pv.style.display = ""; pv.onerror = () => { document.getElementById("pNote").style.display = "block"; };
+    pv.style.display = ""; pv.onerror = () => { if (!pv.getAttribute("src")) return; document.getElementById("pNote").style.display = "block"; };
     pv.src = url; pv.play().catch(() => {});
   }
   player.showModal(); document.documentElement.style.overflow = "hidden";
@@ -864,10 +863,9 @@ document.getElementById("leadForm")?.addEventListener("submit", async e => {
 </script>
 <script>document.querySelectorAll("[data-booking]").forEach(a => a.addEventListener("click", () => { if (window.fbq) fbq("track", "Contact"); }));</script>
 <script>
-/* Returning clients: Book buttons go to their portal. The flag only says "this device has booked before". */
+/* Returning clients: the header link says "My episodes". Book buttons always open book.html, so nobody has to sign in to buy. The flag only says "this device has booked before". */
 if (/(?:^|; )ph_client=1/.test(document.cookie) || (() => { try { return localStorage.ph_client === "1"; } catch { return false; } })()) {
   document.querySelector("[data-portal]").textContent = "My episodes";
-  document.querySelectorAll('a[href^="book.html"]').forEach(a => { a.href = "https://portal.podhouse.media/#book"; });
 }
 </script>
 </body>

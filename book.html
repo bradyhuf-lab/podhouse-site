@@ -62,7 +62,7 @@
   .known .promo,.known .mbar{display:none!important}
   .paid .promo,.paid .mbar,.paid .summary,.paid .intro,.paid .steps{display:none!important} .paid .layout{grid-template-columns:minmax(0,760px);padding-top:28px}   /* after paying: no offer clock, no example order */
   .welcome{padding-top:56px;padding-bottom:96px} .welcome h1{font-size:clamp(34px,6vw,60px)} .welcome p{max-width:52ch;margin-top:16px;font-size:18px} .welcome-go{display:flex;flex-wrap:wrap;gap:12px 22px;align-items:center}
-  .welcome-btn{background:var(--rust);color:var(--bone);text-decoration:none;font-weight:600;border-radius:99px;padding:14px 24px;font-size:16px} .welcome-go button{background:none;border:0;font:inherit;font-size:16px;color:var(--rust);text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:12px 0}
+  .welcome-btn{background:var(--rust);color:var(--bone);text-decoration:none;font-weight:600;border-radius:99px;padding:14px 24px;font-size:16px} .welcome-go{gap:12px} .welcome-btn.alt{background:none;border:1.5px solid var(--forest);color:var(--forest);font-family:inherit;line-height:inherit;cursor:pointer;padding:12.5px 24px} .welcome-btn:focus-visible{outline:3px solid var(--rust);outline-offset:3px}
   .top-r{display:flex;gap:18px;align-items:center;font-size:14px}
   .top-r a{text-decoration:none;color:var(--walnut)}
   .secure{display:inline-flex;gap:6px;align-items:center}
@@ -240,9 +240,9 @@ if(navigator.globalPrivacyControl){window.fbq=function(){};}else{!function(f,b,e
 </header>
 
 <section class="wrap welcome" id="welcome" hidden>
-  <h1>Welcome back. <span class="it">Book from your portal.</span></h1>
-  <p class="muted">Your show and details are already filled in there. Sign in with the email you booked with, no password needed.</p>
-  <p class="welcome-go"><a href="https://portal.podhouse.media/#book" class="welcome-btn">Open my portal</a> <button type="button" id="welcomeNo">Continue here anyway</button></p>
+  <h1>Have you <span class="it">booked with us before?</span></h1>
+  <p class="muted">If you have, your show and details are already filled in on your portal. If you're new, book right here. You don't need an account.</p>
+  <p class="welcome-go"><a href="https://portal.podhouse.media/#book" class="welcome-btn">Book from my portal</a> <button type="button" class="welcome-btn alt" id="welcomeNo">I'm new, book here</button></p>
 </section>
 
 <main class="wrap">
@@ -673,12 +673,12 @@ $("#applyCode").addEventListener("click", () => {
   render();
 });
 $("#code").addEventListener("keydown", e => { if (e.key === "Enter") $("#applyCode").click(); });
-/* Returning clients book from the portal instead (skipped for ad visitors and the payment confirmation). */
+/* Only devices that have paid or signed in as a client are asked this. New visitors go straight to booking, and "I'm new" forgets the flag so they're never asked again. */
 {
   let known = /(?:^|; )ph_client=1/.test(document.cookie); try { known = known || localStorage.ph_client === "1"; if (qs.get("paid")) localStorage.ph_client = "1"; } catch {}
   if (known && !qs.get("paid") && qs.get("from") !== "trial") {
     const w = $("#welcome"), m = document.querySelector("main"); w.hidden = false; m.hidden = true; document.body.classList.add("known");
-    $("#welcomeNo").addEventListener("click", () => { w.hidden = true; m.hidden = false; document.body.classList.remove("known"); window.scrollTo(0, 0); });
+    $("#welcomeNo").addEventListener("click", () => { try { delete localStorage.ph_client; } catch {} document.cookie = "ph_client=; Domain=podhouse.media; Path=/; Max-Age=0; Secure; SameSite=Lax"; w.hidden = true; m.hidden = false; document.body.classList.remove("known"); window.scrollTo(0, 0); });
   }
 }
 if (qs.get("paid")) {   // Stripe success_url: book.html?paid=1&v=<total>
