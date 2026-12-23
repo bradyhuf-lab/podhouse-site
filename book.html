@@ -643,6 +643,7 @@ async function next() {
       const r = await fetch(CONFIG.checkoutApi.replace(/\/$/, "") + "/checkout", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(order) });
       const j = await r.json();
       if (!r.ok || !j.url) throw new Error(j.error || r.status);
+      try { sessionStorage.ph_order = JSON.stringify({ later: order.files_later, rush: order.speed === "rush" }); } catch (e) {}   // so the confirmation page matches what they chose
       location.href = j.url; return;
     }
   } catch (err) { btns.forEach(b => b.disabled = false); alert(String(err.message).length > 3 && isNaN(err.message) ? err.message : "We couldn't start checkout. Please try again or email hello@podhouse.media."); render(); return; }
@@ -677,7 +678,7 @@ $("#code").addEventListener("keydown", e => { if (e.key === "Enter") $("#applyCo
     const w = $("#welcome"), m = document.querySelector("main"); w.hidden = false; m.hidden = true; document.body.classList.add("known");
     $("#welcomeNo").addEventListener("click", () => { w.hidden = true; m.hidden = false; document.body.classList.remove("known"); window.scrollTo(0, 0); });
   }
-  if (qs.get("paid")) $("#doneMsg").insertAdjacentHTML("afterend", '<p style="margin-top:10px">Follow your episode, send files and message us in <a href="https://portal.podhouse.media">your portal</a>. Sign in with the email you just used.</p>');
+  if (qs.get("paid")) $("#doneMsg").insertAdjacentHTML("afterend", '<p style="margin-top:10px">Follow your episode and message us in <a href="https://portal.podhouse.media">your portal</a>. Sign in with the email you just used.</p>');
 }
 if (qs.get("paid")) {   // Stripe success_url: book.html?paid=1&v=<total>
   {  // send Purchase once per Stripe session, so refreshing or reopening this page doesn't count the sale twice
@@ -689,8 +690,15 @@ if (qs.get("paid")) {   // Stripe success_url: book.html?paid=1&v=<total>
     }
   }
   document.body.classList.add("paid");
-  $("#ordNo").textContent = "Payment received";
-  $("#doneMsg").textContent = "Your Stripe receipt is on its way to your inbox. Your producer will email you shortly to confirm the details.";
+  $("#ordNo").textContent = "Booking received";
+  $("#doneMsg").textContent = "Your producer will email you shortly to confirm the details. If you paid by bank, that can take a few business days to clear, and we'll start as soon as it does.";
+  {  // say what's true for this client: files already sent, files to come, or not known
+    let o = null; try { o = JSON.parse(sessionStorage.ph_order || "null"); } catch (e) {}
+    const portal = '<a href="https://portal.podhouse.media">your portal</a>';
+    $("#tlFiles").textContent = !o ? "Your files" : o.later ? "Send us your files" : "We check your files";
+    $("#tlFilesSub").innerHTML = !o ? `If you've already sent your file link, you're all set. If not, add it in ${portal} or reply to our email. The clock starts once every file is in.` : o.later ? `Add a Dropbox, Google Drive, Riverside or Frame.io link in ${portal}, or reply to our email with it. The clock starts once every file is in.` : "You've already sent your link, so there's nothing you need to do. The clock starts once we've checked that every file is there.";
+    $("#tlEta").textContent = !o ? "Within 72 hours of every file being in, or 24 hours for rush. Leave timestamped notes online." : `Within ${o.rush ? 24 : 72} hours of every file being in. Leave timestamped notes online.`;
+  }
   const paidPlan = qs.get("p") || "";              // worker adds the plan and whether the clips bundle was bought
   $("#rollNote").style.display = paidPlan === "episode" ? "" : "none";
   $("#oto").style.display = qs.get("s") === "1" || paidPlan === "launch" ? "none" : "";
