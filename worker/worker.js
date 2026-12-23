@@ -46,6 +46,7 @@ export default {
       if (req.method === "POST" && url.pathname === "/lead") return json(await lead(await req.json(), env), 200, cors);
       return new Response("Not found", { status: 404 });
     } catch (e) {
+      if (!e.expose) console.error(url.pathname, e.stack || e.message);   // shows in Cloudflare > Observability; never the client's details
       return json({ error: e.expose ? e.message : "Checkout failed. Please email hello@podhouse.media." }, e.expose ? 400 : 500, cors);
     }
   },
@@ -147,6 +148,7 @@ async function isReturningCustomer(email, env) {
 async function webhook(req, env) {
   const body = await req.text();
   if (!(await verifyStripe(body, req.headers.get("Stripe-Signature") || "", env.STRIPE_WEBHOOK_SECRET))) {
+    if (req.headers.get("Stripe-Signature")) console.error("Stripe signature rejected: check STRIPE_WEBHOOK_SECRET");
     return new Response("Bad signature", { status: 400 });
   }
   const evt = JSON.parse(body);

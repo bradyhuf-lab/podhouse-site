@@ -2,6 +2,9 @@ name = "podhouse-checkout"
 main = "worker.js"
 compatibility_date = "2026-12-01"
 
+[observability]        # Cloudflare > Observability keeps 7 days of logs
+enabled = true
+
 [vars]
 SITE_URL = "https://podhouse.media"
 ALLOWED_ORIGIN = "https://podhouse.media"
