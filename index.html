@@ -431,7 +431,7 @@ if(navigator.globalPrivacyControl){window.fbq=function(){};}else{!function(f,b,e
     </div>
     <!-- On podhouse.media, swap these links for YouTube or Vimeo embeds (unlisted is fine). -->
     <div class="eps">
-      <div class="ep big" data-full="https://www.dropbox.com/scl/fi/fa4zw9emhvvxubb01kqo4/241211_Podcast_16x9_V1.mp4?rlkey=mna0yw4uzobtbuuusfoho0jy1&amp;raw=1" data-preview="previews/overflow.mp4">
+      <div class="ep big" data-full="previews/overflow-full.mp4" data-preview="previews/overflow.mp4">
         <span class="ep-screen"><video playsinline preload="metadata"></video><span class="ep-play" aria-hidden="true"><svg viewBox="0 0 24 24" width="1em" height="1em"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z" fill="currentColor"/></svg></span><span class="ep-title">Overflow Summit<span class="it">Full episode</span></span><span class="ep-tag">Multi-cam · edited by PodHouse</span></span>
         <span class="meta"><b>Overflow Summit · Full episode</b><button type="button" class="full-btn" data-title="Overflow Summit">Watch full episode <span aria-hidden="true">⤢</span></button></span></div>
       <div class="ep" data-preview="previews/steadpoint-12.mp4">
@@ -783,7 +783,7 @@ document.getElementById("tPh").onclick = e => { document.body.classList.toggle("
 
 /* Sample episodes: the play button plays a short preview right on the card.
    "Watch full episode" opens the whole episode in a full-screen player on this page (Esc or × closes it).
-   data-full can be a direct video URL (now: Dropbox raw=1 stream) or a YouTube link for an unlisted upload. */
+   data-full can be a video file on this site (now: previews/overflow-full.mp4, 1080p) or a YouTube link for an unlisted upload. */
 const player = document.getElementById("player"), pv = document.getElementById("pVideo");
 function ytId(u){ if (!/youtu/.test(u)) return null; const m = u.match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([\w-]{11})/); return m && m[1]; }
 function openFull(url, title){
