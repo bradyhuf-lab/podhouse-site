@@ -9,6 +9,7 @@ enabled = true
 SITE_URL = "https://podhouse.media"
 ALLOWED_ORIGIN = "https://podhouse.media"
 PORTAL_URL = "https://portal.podhouse.media"
+META_PIXEL_ID = "1155623054026915"
 WEEKLY_LAUNCH_COUPON = "WEEKLY595"   # Stripe coupon: $255 off, duration once (Weekly show first month $595)
 
 # Secrets (not in this file). Set each with:  npx wrangler secret put NAME
@@ -16,3 +17,5 @@ WEEKLY_LAUNCH_COUPON = "WEEKLY595"   # Stripe coupon: $255 off, duration once (W
 #   STRIPE_WEBHOOK_SECRET  Stripe > Developers > Webhooks > your endpoint > Signing secret
 #   NOTION_TOKEN           notion.so/my-integrations > New integration > Internal secret
 #   NOTION_DB_ID           the 32-character ID in your Bookings database link
+#   META_CAPI_TOKEN        Meta Events Manager > your dataset > Settings > Conversions API > Generate access token (optional; server-side Purchase stays off without it)
+#   META_TEST_CODE         temporary: the code from Events Manager > Test events, to see events there without counting them

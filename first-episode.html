@@ -440,7 +440,7 @@ if(navigator.globalPrivacyControl){window.fbq=function(){};}else{!function(f,b,e
     <div class="hero-card">
       <div>
         <span class="eyebrow"><i></i>For video podcasters publishing every week or two</span>
-        <h1>Your first episode with PodHouse, edited by a human in 72 hours. <span class="it"><span data-launch>$199.</span><span data-nolaunch>Risk-free.</span></span></h1>
+        <h1>Your first episode with PodHouse, edited by a human in 72 hours. <span class="it">$199.</span></h1>
         <p class="lead">Send us your raw recording. We cut it, match the color and clean up the audio. Your review link lands within 72 hours of us receiving all your files.</p>
         <div class="ctas stack">
           <a href="#eligibility" class="btn btn-glow btn-xl">Check if my show qualifies <span class="dot">→</span></a>
@@ -503,7 +503,7 @@ if(navigator.globalPrivacyControl){window.fbq=function(){};}else{!function(f,b,e
     <div class="offer-grid">
       <div class="offer">
         <h3>First episode with PodHouse</h3>
-        <div class="amt"><span data-launch>$199<s class="was">$350</s></span><span data-nolaunch>$350</span></div>
+        <div class="amt">$199<s class="was">$350</s></div>
         <ul class="gets">
           <li>Cut by a real editor who watches every minute</li>
           <li>Color matched across up to 3 cameras</li>
@@ -513,7 +513,7 @@ if(navigator.globalPrivacyControl){window.fbq=function(){};}else{!function(f,b,e
           <li>Final file at your source resolution, up to 4K</li>
           <li>Unlimited revisions for 14 days</li>
         </ul>
-        <div class="timer" data-launch><span><b style="color:var(--forest)">Launch pricing for new clients.</b> $350 returns when the timer ends.</span><span>Ends in <span class="clock" data-launch-clock>17:30:00</span> <span class="muted" data-launch-at></span></span></div>
+        <div class="timer"><span><b style="color:var(--forest)">Launch pricing for new clients.</b> One per show. Regular price is $350.</span></div>
         <a href="#eligibility" class="btn btn-rust">Check if my show qualifies <span class="dot">→</span></a>
         <div class="scarce"><span class="dotlive"></span><span>Trial slots are limited each month so every edit gets producer review.</span></div>
       </div>
@@ -529,7 +529,7 @@ if(navigator.globalPrivacyControl){window.fbq=function(){};}else{!function(f,b,e
 <section id="eligibility" style="padding-top:0">
   <div class="wrap">
     <div class="form-card">
-      <h2>See if your show qualifies <span class="it">for the <span data-launch>$199 </span>trial</span></h2>
+      <h2>See if your show qualifies <span class="it">for the $199 trial</span></h2>
       <p class="muted" style="margin-top:8px">For video podcasts publishing <b>weekly or every two weeks</b>. Not there yet? Send it anyway and we'll tell you the best next step.</p>
       <form id="elig" novalidate>
         <div class="hp" aria-hidden="true"><label>Website <input name="website" tabindex="-1" autocomplete="off"></label></div>
@@ -647,7 +647,7 @@ if(navigator.globalPrivacyControl){window.fbq=function(){};}else{!function(f,b,e
     <div class="final-card">
       <h2>Send us the episode <span class="it" style="color:var(--glow)">you've been putting off editing.</span></h2>
       <div>
-        <p style="color:var(--mist);max-width:440px;margin-bottom:18px"><span data-launch>$199 for your first episode.</span><span data-nolaunch>Your first episode is risk-free.</span> Review link within 72 hours of us receiving all your files.</p>
+        <p style="color:var(--mist);max-width:440px;margin-bottom:18px">$199 for your first episode. Review link within 72 hours of us receiving all your files.</p>
         <a href="#eligibility" class="btn btn-glow btn-xl">Check if my show qualifies <span class="dot">→</span></a>
       </div>
     </div>
@@ -660,7 +660,7 @@ if(navigator.globalPrivacyControl){window.fbq=function(){};}else{!function(f,b,e
     <span><a href="mailto:hello@podhouse.media">hello@podhouse.media</a></span>
     <nav><a href="/privacy">Privacy Policy</a><a href="/terms">Terms</a></nav>
   </div>
-  <div class="wrap"><p class="fine">Trial is one episode per show for shows publishing weekly or every two weeks, up to 60 minutes of raw footage and 3 camera angles. Additional length, camera angles, rush delivery and add-ons are priced before booking. Launch pricing is for new clients and ends when the countdown ends. The episode price may be credited toward the first month of Weekly when upgrading within 7 days of the trial review link; rush fees and add-ons do not count toward the credit. Refund requests can be made within 14 days of the review link; refunded edits may not be used. Full terms in our <a href="/terms">Terms</a>.</p></div>
+  <div class="wrap"><p class="fine">Trial is one episode per show for shows publishing weekly or every two weeks, up to 60 minutes of raw footage and 3 camera angles. Additional length, camera angles, rush delivery and add-ons are priced before booking. Launch pricing is for new clients, one per show. The episode price may be credited toward the first month of Weekly when upgrading within 7 days of the trial review link; rush fees and add-ons do not count toward the credit. Refund requests can be made within 14 days of the review link; refunded edits may not be used. Full terms in our <a href="/terms">Terms</a>.</p></div>
 </footer>
 
 <dialog id="player" class="player" aria-label="Full episode">
@@ -668,41 +668,15 @@ if(navigator.globalPrivacyControl){window.fbq=function(){};}else{!function(f,b,e
   <video id="pVideo" controls playsinline preload="metadata"></video>
   <div class="pnote" id="pNote"><p>This episode can't play inside this preview window. It plays on podhouse.media.</p></div>
 </dialog>
-<div class="sticky hide" id="stick"><a href="#eligibility" class="btn btn-rust"><span data-launch>Get my $199 edit</span><span data-nolaunch>Check eligibility</span> <span class="dot">→</span></a></div>
+<div class="sticky hide" id="stick"><a href="#eligibility" class="btn btn-rust">Get my $199 edit <span class="dot">→</span></a></div>
 <script>
 const CONFIG = {
   leadApi: "https://checkout.podhouse.media/lead",                 // checkout worker: saves each form to Notion (Status "Lead")
   bookingUrl: "https://calendar.app.google/s12xae7urwRAH2TH7",     // 30-min call
 };
-/* Launch pricing (first episode $199, Weekly show first month $595, Show launch $999) runs 17h 30m from a visitor's first visit.
-   It's a real deadline: when the timer ends the launch prices disappear here and the checkout worker refuses them. */
-const LAUNCH_HOURS = 17.5;
-const launch = (() => {
-  let t = Date.now();
-  try { t = Number(localStorage.getItem("ph_first_seen")) || t; localStorage.setItem("ph_first_seen", t); } catch (e) {}
-  const end = t + LAUNCH_HOURS * 36e5;
-  return { firstSeen: t, end, get live() { return Date.now() < end; } };
-})();
-function launchLeft() {
-  const ms = Math.max(0, launch.end - Date.now());
-  return `${Math.floor(ms / 36e5)}h ${Math.floor(ms % 36e5 / 6e4)}m`;
-}
-function launchClock() {
-  const s = Math.max(0, Math.floor((launch.end - Date.now()) / 1000)), p = n => String(n).padStart(2, "0");
-  return `${p(Math.floor(s / 3600))}:${p(Math.floor(s % 3600 / 60))}:${p(s % 60)}`;
-}
-let launchWasLive = launch.live;
-function applyLaunch() {
-  const live = launch.live;
-  document.querySelectorAll("[data-launch]").forEach(e => e.style.display = live ? "" : "none");
-  document.querySelectorAll("[data-nolaunch]").forEach(e => e.style.display = live ? "none" : "");
-  document.querySelectorAll("[data-launch-left]").forEach(e => e.textContent = launchLeft());
-  document.querySelectorAll("[data-launch-clock]").forEach(e => e.textContent = launchClock());
-  if (launchWasLive && !live && typeof render === "function") render();   // timer just ended: reprice the summary
-  launchWasLive = live;
-}
-applyLaunch(); setInterval(applyLaunch, 1000);
-document.querySelectorAll("[data-launch-at]").forEach(e => e.textContent = "· " + new Date(launch.end).toLocaleString("en-US", { weekday: "short", hour: "numeric", minute: "2-digit", timeZoneName: "short" }));
+/* The first episode is $199 for new clients who come through this page, with no countdown. Qualifying here saves the offer
+   (ph_offer) so book.html keeps $199 whenever they come back; the checkout worker still checks new client and one per show. */
+try { if (!localStorage.getItem("ph_first_seen")) localStorage.setItem("ph_first_seen", Date.now()); } catch (e) {}   // the homepage countdown runs from the first visit
 
 const player = document.getElementById("player"), pv = document.getElementById("pVideo");
 function ytId(u){ if (!/youtu/.test(u)) return null; const m = u.match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([\w-]{11})/); return m && m[1]; }
@@ -759,7 +733,7 @@ function routeOf(f) {
     : (f.cameras === "1" || f.cameras === "6+" || f.length === "Over 2 hours") ? "manual-review"
     : (+f.cameras > 3 || f.length !== "Up to 60 minutes") ? "qualified-surcharge" : "qualified";
 }
-/* Live total under the questions. Same prices as the booking page. Also runs when the launch timer ends. */
+/* Live total under the questions. Same prices as the booking page. */
 function render() {
   if (sent) return;
   const f = Object.fromEntries(new FormData(form)), box = document.getElementById("quote"), btn = document.getElementById("eligTxt");
@@ -767,7 +741,7 @@ function render() {
   const route = routeOf(f); box.hidden = false;
   if (route === "not-eligible") { box.textContent = "The trial is built for weekly and every-two-weeks shows. Send this anyway and we'll tell you the best next step."; btn.textContent = "Send my details"; return; }
   if (route === "manual-review") { box.textContent = "We'll check your setup and email you an exact price. Nothing to pay now."; btn.textContent = "Send for a quote"; return; }
-  const base = launch.live ? 199 : 350, len = f.length === "61–90 minutes" ? 75 : f.length === "91–120 minutes" ? 150 : 0, cams = Math.max(0, +f.cameras - 3);
+  const base = 199, len = f.length === "61–90 minutes" ? 75 : f.length === "91–120 minutes" ? 150 : 0, cams = Math.max(0, +f.cameras - 3);
   const rows = [["First episode", base], ["Extra length", len], [`${cams} extra camera${cams > 1 ? "s" : ""}`, cams * 35]].filter(r => r[1]);
   box.innerHTML = (rows.length > 1 ? rows.map(([k, v]) => `<div><span>${k}</span><span>$${v}</span></div>`).join("") : "") + `<div class="t"><span>Your total</span><span>$${rows.reduce((t, r) => t + r[1], 0)}</span></div>`;
   btn.textContent = "Continue to booking";
@@ -799,6 +773,7 @@ form.addEventListener("submit", async e => {
   if (route !== "not-eligible" && window.fbq) {   // Weekly or Every 2 weeks, whatever the camera count or length
     fbq("track", "Lead", { content_name: "Qualified $199 trial lead", value: 199, currency: "USD", publish_frequency: f.cadence, camera_count: f.cameras, length_bucket: f.length });
   }
+  if (route !== "not-eligible") try { localStorage.setItem("ph_offer", "first-episode"); } catch (err) {}
   if (route.startsWith("qualified")) {
     const parts = f.name.trim().split(/\s+/);
     // Name, email and show travel in this tab's storage, never in the URL, so the Meta Pixel can't pick them up.

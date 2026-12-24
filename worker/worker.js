@@ -6,7 +6,8 @@
 //
 // Secrets (set with `npx wrangler secret put NAME`):
 //   STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET, NOTION_TOKEN, NOTION_DB_ID
-// Plain vars (wrangler.toml): SITE_URL, ALLOWED_ORIGIN, WEEKLY_LAUNCH_COUPON (Stripe coupon ID, $255 off once)
+//   META_CAPI_TOKEN (optional: turns on the server-side Meta Purchase; off until it exists)
+// Plain vars (wrangler.toml): SITE_URL, ALLOWED_ORIGIN, WEEKLY_LAUNCH_COUPON (Stripe coupon ID, $255 off once), META_PIXEL_ID
 //
 // Keep these prices identical to the PRICES block in book.html.
 
@@ -32,7 +33,7 @@ const LAUNCH_MS = 18.5 * 36e5;                      // 17h 30m countdown from a 
 const PROMO_CODES = ["LAUNCH", "FIRST149", "FIRST99"];   // past codes, so the repeat check still finds old bookings
 
 export default {
-  async fetch(req, env) {
+  async fetch(req, env, ctx) {
     const url = new URL(req.url);
     const cors = {
       "Access-Control-Allow-Origin": env.ALLOWED_ORIGIN || "*",
@@ -41,19 +42,19 @@ export default {
     };
     if (req.method === "OPTIONS") return new Response(null, { headers: cors });
     try {
-      if (req.method === "POST" && url.pathname === "/checkout") return json(await checkout(await req.json(), env), 200, cors);
-      if (req.method === "POST" && url.pathname === "/webhook") return await webhook(req, env);
+      if (req.method === "POST" && url.pathname === "/checkout") return json(await checkout(await req.json(), env, req), 200, cors);
+      if (req.method === "POST" && url.pathname === "/webhook") return await webhook(req, env, ctx);
       if (req.method === "POST" && url.pathname === "/lead") return json(await lead(await req.json(), env), 200, cors);
       return new Response("Not found", { status: 404 });
     } catch (e) {
       if (!e.expose) console.error(url.pathname, e.stack || e.message);   // shows in Cloudflare > Observability; never the client's details
-      return json({ error: e.expose ? e.message : "Checkout failed. Please email hello@podhouse.media." }, e.expose ? 400 : 500, cors);
+      return json({ error: e.expose ? e.message : "Checkout failed. Please email hello@podhouse.media.", code: e.code }, e.expose ? 400 : 500, cors);
     }
   },
 };
 
 // ---------- checkout ----------
-async function checkout(o, env) {
+async function checkout(o, env, req) {
   const plan = PLANS[o.plan];
   if (!plan) throw userErr("Please pick a plan.");
   if (!/^\S+@\S+\.\S+$/.test(o.email || "")) throw userErr("Please enter a valid email.");
@@ -67,10 +68,11 @@ async function checkout(o, env) {
   let codeUsed = "";
   const launchOk = code === "LAUNCH" && LAUNCH_PRICES[o.plan] !== undefined;
   if (launchOk) {
-    if (Date.now() - Number(o.first_seen || Date.now()) > LAUNCH_MS) throw userErr("Launch pricing has ended. Please refresh the page.");
+    const adOffer = o.offer === "first-episode" && o.plan === "episode";   // qualified on the ad page: $199 has no countdown
+    if (!adOffer && Date.now() - Number(o.first_seen || Date.now()) > LAUNCH_MS) throw noLaunch("Launch pricing has ended.");
     if (!showKey(o.show)) throw userErr("Please add your show name to use launch pricing.");
-    if (await isReturningCustomer(o.email, env)) throw userErr("Launch pricing is for new clients only. Please refresh the page.");
-    if (await priorIntro(env, { show: showKey(o.show) }).catch(() => null)) throw userErr("Launch pricing has already been used for this show.");   // Notion down: allow, the webhook re-checks
+    if (await isReturningCustomer(o.email, env)) throw noLaunch("Launch pricing is for new clients only.");
+    if (await priorIntro(env, { show: showKey(o.show) }).catch(() => null)) throw noLaunch("Launch pricing has already been used for this show.");   // Notion down: allow, the webhook re-checks
     codeUsed = "LAUNCH";
   }
   if (o.plan === "episode") {
@@ -131,6 +133,11 @@ async function checkout(o, env) {
     p.set(`metadata[${k}]`, String(v).slice(0, 500));
     if (recurring) p.set(`subscription_data[metadata][${k}]`, String(v).slice(0, 500));
   }
+  // For the server-side Meta Purchase. Website bookings only, and never when the browser opts out of ad tracking.
+  if (o.ad && o.from !== "portal" && req.headers.get("Sec-GPC") !== "1") {
+    const ad = { fb_ua: req.headers.get("User-Agent"), fb_ip: req.headers.get("CF-Connecting-IP"), fbp: o.ad.fbp, fbc: o.ad.fbc };
+    for (const [k, v] of Object.entries(ad)) if (v && String(v).length <= 500) p.set(`metadata[${k}]`, String(v));   // a cut-off ID is useless, so skip it
+  }
   if (recurring) {
     if (!o.renewal_consent) throw userErr("Please confirm the monthly renewal terms.");
     const mo = items.find(i => i.recurring);
@@ -149,7 +156,7 @@ async function isReturningCustomer(email, env) {
 }
 
 // ---------- webhook -> Notion ----------
-async function webhook(req, env) {
+async function webhook(req, env, ctx) {
   const body = await req.text();
   if (!(await verifyStripe(body, req.headers.get("Stripe-Signature") || "", env.STRIPE_WEBHOOK_SECRET))) {
     if (req.headers.get("Stripe-Signature")) console.error("Stripe signature rejected: check STRIPE_WEBHOOK_SECRET");
@@ -162,12 +169,37 @@ async function webhook(req, env) {
   // ACH: "completed" arrives first with payment_status "unpaid"; log it as pending, the second event marks it paid.
   const paid = s.payment_status === "paid" || s.payment_status === "no_payment_required";
   const m = s.metadata || {};
+  // Same moment the Pixel fires (bank payments count when booked, not days later when they clear), so Meta can match the pair.
+  if (evt.type === "checkout.session.completed") ctx.waitUntil(metaPurchase(s, evt.created, env).catch(e => console.error("Meta purchase:", e.message)));
   const existing = await findBooking(m.order_id, env);
   const props = notionProps(s, m, paid);
   if (PROMO_CODES.includes(m.promo)) Object.assign(props, await introCheck(s, m, env).catch(() => ({ "Status": { select: { name: "Check promo" } } })));   // never lose a booking over the check
   if (existing) await notion("PATCH", `/v1/pages/${existing}`, env, { properties: props });
   else await notion("POST", "/v1/pages", env, { parent: { database_id: env.NOTION_DB_ID }, properties: props });
   return new Response("ok");
+}
+
+// ---------- Meta Conversions API: the same Purchase the Pixel sends from book.html ----------
+// event_id is the Stripe session ID, the same ID the Pixel uses, so Meta counts the pair once.
+async function metaPurchase(s, at, env) {
+  const m = s.metadata || {};
+  if (!env.META_CAPI_TOKEN || !env.META_PIXEL_ID || !m.fb_ua) return;          // not switched on, opted out, or not a website booking
+  if (!(s.amount_total > 0) && !env.META_TEST_CODE) return;                    // a $0 test booking isn't a sale
+  const hash = async v => { const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(v)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, "0")).join(""); };
+  const [first, ...rest] = String(m.name || "").toLowerCase().split(/\s+/).map(w => w.replace(/[^\p{L}\p{N}]/gu, "")).filter(Boolean);
+  let phone = String(m.phone || "").replace(/\D/g, "").replace(/^0+/, ""); if (phone.length === 10) phone = "1" + phone;
+  const user = { client_user_agent: m.fb_ua, client_ip_address: m.fb_ip, fbp: m.fbp, fbc: m.fbc };
+  const secret = { em: String(s.customer_details?.email || s.customer_email || "").trim().toLowerCase(), ph: phone.length >= 11 ? phone : "", fn: first || "", ln: rest.join("") };
+  for (const [k, v] of Object.entries(secret)) if (v) user[k] = [await hash(v)];
+  const r = await fetch(`https://graph.facebook.com/v25.0/${env.META_PIXEL_ID}/events`, {
+    method: "POST", headers: { "Content-Type": "application/json" }, signal: AbortSignal.timeout(10000),
+    body: JSON.stringify({
+      access_token: env.META_CAPI_TOKEN, ...(env.META_TEST_CODE ? { test_event_code: env.META_TEST_CODE } : {}),
+      data: [{ event_name: "Purchase", event_time: at, event_id: s.id, action_source: "website", event_source_url: `${env.SITE_URL}/book.html`,
+        user_data: user, custom_data: { currency: "USD", value: (s.amount_total || 0) / 100, order_id: m.order_id } }],
+    }),
+  });
+  if (!r.ok) { const j = await r.json().catch(() => ({})); throw new Error(`${r.status} ${j.error?.message || ""}`); }
 }
 
 // ---------- /first-episode eligibility form: save every answer as a Notion row (Status "Lead") ----------
@@ -317,6 +349,7 @@ async function verifyStripe(payload, header, secret) {
   return timingSafeEqual(hex, sig);
 }
 function timingSafeEqual(a, b) { if (a.length !== b.length) return false; let x = 0; for (let i = 0; i < a.length; i++) x |= a.charCodeAt(i) ^ b.charCodeAt(i); return x === 0; }
+function noLaunch(msg) { const e = userErr(msg); e.code = "no_launch"; return e; }   // the page switches to regular prices
 function userErr(msg) { const e = new Error(msg); e.expose = true; return e; }
 function int(v) { return Math.trunc(Number(v) || 0); }
 function clamp(v, lo, hi) { return Math.min(hi, Math.max(lo, v)); }

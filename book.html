@@ -268,8 +268,8 @@ if(navigator.globalPrivacyControl){window.fbq=function(){};}else{!function(f,b,e
         <p class="sub muted">Same full edit on every plan. Pick by how often you record.</p>
         <div class="cards c3">
           <label class="opt"><input type="radio" name="plan" value="episode" checked><div class="box">
-            <span class="name">Per episode</span><span class="price"><s class="was" data-launch>$350</s><span data-launch>$199</span><span data-nolaunch>$350</span><small> /episode</small></span>
-            <span class="desc">Pay as you go. Buy 3, get the 4th free. Up to 60 min raw. Your first episode is risk-free. <b data-launch>Launch pricing: first episode $199.</b></span></div></label>
+            <span class="name">Per episode</span><span class="price"><s class="was" data-launch="episode">$350</s><span data-launch="episode">$199</span><span data-nolaunch="episode">$350</span><small> /episode</small></span>
+            <span class="desc">Pay as you go. Buy 3, get the 4th free. Up to 60 min raw. Your first episode is risk-free. <b data-launch="episode">Launch pricing: first episode $199.</b></span></div></label>
           <label class="opt"><input type="radio" name="plan" value="weekly"><div class="box">
             <span class="name">Weekly show <span class="tag">Popular</span></span><span class="price"><s class="was" data-launch>$850</s><span data-launch>$595</span><span data-nolaunch>$850</span><small> /month</small></span>
             <span class="desc">Up to 4 episodes a month. $600 in bonuses with a 3-month commitment. <b data-launch>Launch pricing: $595 first month, then $850.</b></span></div></label>
@@ -448,14 +448,21 @@ const EXTRA_CAM = 35;   // per extra camera angle over 3, per episode
 // preselect plan from URL (?plan=weekly)
 
 /* Launch pricing (first episode $199, Weekly show first month $595, Show launch $999) runs 17h 30m from a visitor's first visit.
-   It's a real deadline: when the timer ends the launch prices disappear here and the checkout worker refuses them. */
+   It's a real deadline: when the timer ends the launch prices disappear here and the checkout worker refuses them.
+   Visitors who qualified on /first-episode keep the $199 first episode with no deadline (adOffer). The worker checks both. */
 const LAUNCH_HOURS = 17.5;
 const launch = (() => {
   let t = Date.now();
   try { t = Number(localStorage.getItem("ph_first_seen")) || t; localStorage.setItem("ph_first_seen", t); } catch (e) {}
   const end = t + LAUNCH_HOURS * 36e5;
-  return { firstSeen: t, end, get live() { return Date.now() < end; } };
+  return { firstSeen: t, end, get live() { return Date.now() < this.end; } };
 })();
+const adOffer = (() => { let on = new URLSearchParams(location.search).get("from") === "trial"; try { on = on || localStorage.getItem("ph_offer") === "first-episode"; } catch (e) {} return { on }; })();
+const launchOn = plan => launch.live || (adOffer.on && plan === "episode");
+function launchOff() {   // the worker said no (returning client, or this show already used it): show regular prices from now on
+  adOffer.on = false; launch.end = 0; try { localStorage.removeItem("ph_offer"); localStorage.setItem("ph_first_seen", 1); } catch (e) {}
+  $("#promo").hidden = true; applyLaunch(); render();
+}
 function launchLeft() {
   const ms = Math.max(0, launch.end - Date.now());
   return `${Math.floor(ms / 36e5)}h ${Math.floor(ms % 36e5 / 6e4)}m`;
@@ -467,8 +474,8 @@ function launchClock() {
 let launchWasLive = launch.live;
 function applyLaunch() {
   const live = launch.live;
-  document.querySelectorAll("[data-launch]").forEach(e => e.style.display = live ? "" : "none");
-  document.querySelectorAll("[data-nolaunch]").forEach(e => e.style.display = live ? "none" : "");
+  document.querySelectorAll("[data-launch]").forEach(e => e.style.display = (live || launchOn(e.dataset.launch)) ? "" : "none");
+  document.querySelectorAll("[data-nolaunch]").forEach(e => e.style.display = (live || launchOn(e.dataset.nolaunch)) ? "none" : "");
   document.querySelectorAll("[data-launch-left]").forEach(e => e.textContent = launchLeft());
   document.querySelectorAll("[data-launch-clock]").forEach(e => e.textContent = launchClock());
   if (launchWasLive && !live && typeof render === "function") render();   // timer just ended: reprice the summary
@@ -487,6 +494,12 @@ try {
   const back = !qs.get("plan") && !qs.get("paid") && !document.referrer.startsWith(location.origin);
   if (qs.get("from") === "trial" || back) trial = JSON.parse(sessionStorage.getItem("ph_trial") || "null");
 } catch (e) {}
+if (trial) adOffer.on = true;
+if (adOffer.on) {   // their first episode is $199 with no deadline, so the countdown only covers the other two plans
+  $("#promo").dataset.launch = "episode";
+  $("#promo").innerHTML = '<b>Your first episode is $199.</b> For new clients, one per show.' + (trial ? "" : ' <span data-launch><b>Weekly show $595</b> first month and <b>Show launch $999</b> end in <b class="clock" data-launch-clock></b></span>');
+  applyLaunch();
+}
 const FIRST = trial ? 3 : 0;   // first step this visitor sees
 if (trial) {
   $('input[name=plan][value="episode"]').checked = true;
@@ -495,7 +508,6 @@ if (trial) {
   ["show", "fname", "lname", "email"].forEach(id => { if (trial[id]) $("#" + id).value = String(trial[id]).slice(0, 120); });
   state.step = state.maxStep = 3;
   document.body.classList.add("express");
-  $("#promo").innerHTML = 'Launch pricing for new clients: <b>first episode $199</b>. Ends in <b class="clock" data-launch-clock></b>'; applyLaunch();
   $(".intro h1").innerHTML = 'Your show qualifies. <span class="it">Let\'s book it.</span>';
   $(".intro p").textContent = "Add your file link, check your total and pay. Your producer confirms everything by email before the edit starts.";
   $$(".step-pill").forEach((p, i) => { if (i < 3) p.hidden = true; else p.querySelector("i").textContent = i - 2; });
@@ -541,7 +553,7 @@ function calc() {
   ADDONS.forEach(a => { const q = state.addons[a.id] || 0; if (q) { lines.push([`${a.name} × ${q}`, a.price * q]); sub += a.price * q; } });
   let disc = 0;
   const lp = LAUNCH_PRICES[val("plan")];
-  if (lp && launch.live) disc = plan.price - lp;   // per episode: only the first episode is $199
+  if (lp && launchOn(val("plan"))) disc = plan.price - lp;   // per episode: only the first episode is $199
   return { plan, eps, lines, sub, disc, total: sub - disc };
 }
 
@@ -620,6 +632,13 @@ function validate(step) {
 $("#later").addEventListener("change", e => { $("#files").disabled = e.target.checked; $("#files").classList.remove("err"); });
 
 function go(n) { state.step = n; state.maxStep = Math.max(state.maxStep, n); render(); window.scrollTo({ top: $("#steps").offsetTop - 12, behavior: "smooth" }); }
+/* Meta's own ad cookies, so the worker's Purchase matches the Pixel's. Nothing is sent when the browser opts out (Global Privacy Control). */
+function adIds() {
+  if (navigator.globalPrivacyControl) return null;
+  const ck = n => (document.cookie.match(new RegExp("(?:^|; )" + n + "=([^;]*)")) || [])[1] || "";
+  const click = Object.fromEntries([...(trial && trial.utm || []), ...qs]).fbclid;
+  return { fbp: ck("_fbp"), fbc: ck("_fbc") || (click ? `fb.1.${Date.now()}.${click}` : "") };
+}
 async function next() {
   if (!validate(state.step)) return;
   if (trial && state.step < 3) return go(returnTo);
@@ -632,7 +651,7 @@ async function next() {
     first_name: $("#fname").value, last_name: $("#lname").value, email: $("#email").value, phone: $("#phone").value,
     show: $("#show").value, hosts: $("#hosts").value, file_link: $("#later").checked ? "" : $("#files").value,
     files_later: $("#later").checked, reference: $("#ref").value, heard: $("#heard").value, notes: $("#notes").value,
-    sms_consent: false, terms_version: "2026-12-22b", terms_accepted_at: new Date().toISOString(), renewal_consent: calc().plan.recurring ? $("#renew").checked : false, first_seen: launch.firstSeen, utm: Object.fromEntries([...(trial && trial.utm || []), ...qs].filter(([k]) => k.startsWith("utm_") || k === "fbclid"))
+    sms_consent: false, terms_version: "2026-12-24", terms_accepted_at: new Date().toISOString(), renewal_consent: calc().plan.recurring ? $("#renew").checked : false, first_seen: launch.firstSeen, offer: adOffer.on ? "first-episode" : "", ad: adIds(), utm: Object.fromEntries([...(trial && trial.utm || []), ...qs].filter(([k]) => k.startsWith("utm_") || k === "fbclid"))
   };
   if (!CONFIG.checkoutApi && /podhouse\.media$/.test(location.hostname)) {   // live site without checkout connected: never fake a payment
     alert("Online checkout is being set up. Please book a quick call or email hello@podhouse.media and we'll get you booked today."); return;
@@ -644,6 +663,7 @@ async function next() {
     if (CONFIG.checkoutApi) {
       const r = await fetch(CONFIG.checkoutApi.replace(/\/$/, "") + "/checkout", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(order) });
       const j = await r.json();
+      if (j.code === "no_launch") { launchOff(); throw new Error(`${j.error} Your total is now ${money(calc().total)}.`); }
       if (!r.ok || !j.url) throw new Error(j.error || r.status);
       try { sessionStorage.ph_order = JSON.stringify({ later: order.files_later, rush: order.speed === "rush", email: order.email }); } catch (e) {}   // so the confirmation page matches what they chose
       location.href = j.url; return;
@@ -660,7 +680,7 @@ async function next() {
   if (val("plan") === "launch") $("#oto").style.display = "none";   // Show launch already includes 5 clips
   go(5);
 }
-$("#otoYes").addEventListener("click", () => { $("#oto").innerHTML = '<span class="tag">Added</span><h3>5 clips added for $150</h3><p class="muted">They\'ll arrive with your episode. <span class="ph">Preview: no charge was made.</span></p>'; if (window.fbq) fbq("track", "Purchase", { value: 150, currency: "USD" }); });
+$("#otoYes").addEventListener("click", () => { location.href = CONFIG.clipOfferLink; });   // real Stripe page; no Meta event from the click
 $("#otoNo").addEventListener("click", () => { $("#oto").style.display = "none"; });
 $("#nextBtn").addEventListener("click", next); $("#mNext").addEventListener("click", next);
 $("#backBtn").addEventListener("click", () => go(state.step - 1));
@@ -675,7 +695,7 @@ $("#applyCode").addEventListener("click", () => {
 $("#code").addEventListener("keydown", e => { if (e.key === "Enter") $("#applyCode").click(); });
 /* Only devices that have paid or signed in as a client are asked this. New visitors go straight to booking, and "I'm new" forgets the flag so they're never asked again. */
 {
-  let known = /(?:^|; )ph_client=1/.test(document.cookie); try { known = known || localStorage.ph_client === "1"; if (qs.get("paid")) localStorage.ph_client = "1"; } catch {}
+  let known = /(?:^|; )ph_client=1/.test(document.cookie); try { known = known || localStorage.ph_client === "1"; if (qs.get("paid")) { localStorage.ph_client = "1"; localStorage.removeItem("ph_offer"); } } catch {}
   if (known && !qs.get("paid") && qs.get("from") !== "trial") {
     const w = $("#welcome"), m = document.querySelector("main"); w.hidden = false; m.hidden = true; document.body.classList.add("known");
     $("#welcomeNo").addEventListener("click", () => { try { delete localStorage.ph_client; } catch {} document.cookie = "ph_client=; Domain=podhouse.media; Path=/; Max-Age=0; Secure; SameSite=Lax"; w.hidden = true; m.hidden = false; document.body.classList.remove("known"); window.scrollTo(0, 0); });
@@ -708,7 +728,6 @@ if (qs.get("paid")) {   // Stripe success_url: book.html?paid=1&v=<total>
   $("#simNote").style.display = "none";
   go(5);
 }
-$("#otoYes").addEventListener("click", e => { if (CONFIG.clipOfferLink) { e.stopImmediatePropagation(); location.href = CONFIG.clipOfferLink; } }, true);
 render();
 </script>
 <script>document.querySelectorAll("[data-booking]").forEach(a => a.addEventListener("click", () => { if (window.fbq) fbq("track", "Contact"); }));</script>
