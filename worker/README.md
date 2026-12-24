@@ -45,7 +45,7 @@ To get pinged on each booking: in the database, ••• → Notifications / au
 2. `npx wrangler deploy`
 3. Add secrets: `npx wrangler secret put STRIPE_SECRET_KEY` (repeat for STRIPE_WEBHOOK_SECRET, NOTION_TOKEN, NOTION_DB_ID)
 4. Optional: Workers → your worker → Settings → Domains → add `checkout.podhouse.media`
-5. Optional: secret `META_CAPI_TOKEN` turns on the server-side Meta Purchase (Events Manager → your dataset → Settings → Conversions API → Generate access token). Off without it. It uses the Stripe session ID as the event ID, the same as the Pixel, so Meta counts each sale once.
+5. Optional: secret `META_CAPI_TOKEN` turns on the server-side Meta Lead and Purchase (Events Manager → your dataset → Settings → Conversions API → Generate access token). Off without it. Each one shares its event ID with the Pixel (the form's lead ID, or the Stripe session ID), so Meta counts it once.
 
 ## 3. Stripe
 1. Settings → Payment methods: turn on Cards and ACH Direct Debit (US bank account).

@@ -747,6 +747,12 @@ function render() {
   btn.textContent = "Continue to booking";
 }
 form.addEventListener("change", render); render();
+/* Meta's own ad cookies, so the lead our server reports matches the Pixel's. Nothing is sent when the browser opts out (Global Privacy Control). */
+function adIds() {
+  if (navigator.globalPrivacyControl) return null;
+  const ck = n => (document.cookie.match(new RegExp("(?:^|; )" + n + "=([^;]*)")) || [])[1] || "", click = Object.fromEntries(pass).fbclid;
+  return { fbp: ck("_fbp"), fbc: ck("_fbc") || (click ? `fb.1.${Date.now()}.${click}` : "") };
+}
 form.addEventListener("submit", async e => {
   e.preventDefault();
   if (sent) return;
@@ -763,15 +769,15 @@ form.addEventListener("submit", async e => {
   }
   sum.style.display = "none";
   const f = Object.fromEntries(new FormData(form));
-  const route = routeOf(f);
+  const route = routeOf(f), leadId = "lead_" + (crypto.randomUUID ? crypto.randomUUID() : Date.now() + "_" + Math.random().toString(36).slice(2));   // same ID in the browser and on the server, so Meta counts one lead
   sent = true;
   const btn = document.getElementById("eligBtn"); btn.disabled = true; document.getElementById("eligTxt").textContent = "Sending…";
   try {
     await fetch(CONFIG.leadApi, { method: "POST", headers: { "Content-Type": "application/json" }, signal: AbortSignal.timeout ? AbortSignal.timeout(6000) : undefined,
-      body: JSON.stringify({ ...f, editor: "Not asked", timing: "Not asked", route, utm: pass.map(([k, v]) => `${k}=${v}`).join("&") }) });
+      body: JSON.stringify({ ...f, editor: "Not asked", timing: "Not asked", route, event_id: leadId, ad: adIds(), utm: pass.map(([k, v]) => `${k}=${v}`).join("&") }) });
   } catch (err) { /* never block the next step if saving the lead fails */ }
   if (route !== "not-eligible" && window.fbq) {   // Weekly or Every 2 weeks, whatever the camera count or length
-    fbq("track", "Lead", { content_name: "Qualified $199 trial lead", value: 199, currency: "USD", publish_frequency: f.cadence, camera_count: f.cameras, length_bucket: f.length });
+    fbq("track", "Lead", { content_name: "Qualified $199 trial lead", value: 199, currency: "USD", publish_frequency: f.cadence, camera_count: f.cameras, length_bucket: f.length }, { eventID: leadId });
   }
   if (route !== "not-eligible") try { localStorage.setItem("ph_offer", "first-episode"); } catch (err) {}
   if (route.startsWith("qualified")) {

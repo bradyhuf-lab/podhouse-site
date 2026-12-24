@@ -6,7 +6,7 @@
 //
 // Secrets (set with `npx wrangler secret put NAME`):
 //   STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET, NOTION_TOKEN, NOTION_DB_ID
-//   META_CAPI_TOKEN (optional: turns on the server-side Meta Purchase; off until it exists)
+//   META_CAPI_TOKEN (optional: turns on the server-side Meta Lead and Purchase; off until it exists)
 // Plain vars (wrangler.toml): SITE_URL, ALLOWED_ORIGIN, WEEKLY_LAUNCH_COUPON (Stripe coupon ID, $255 off once), META_PIXEL_ID
 //
 // Keep these prices identical to the PRICES block in book.html.
@@ -44,7 +44,7 @@ export default {
     try {
       if (req.method === "POST" && url.pathname === "/checkout") return json(await checkout(await req.json(), env, req), 200, cors);
       if (req.method === "POST" && url.pathname === "/webhook") return await webhook(req, env, ctx);
-      if (req.method === "POST" && url.pathname === "/lead") return json(await lead(await req.json(), env), 200, cors);
+      if (req.method === "POST" && url.pathname === "/lead") return json(await lead(await req.json(), env, req, ctx), 200, cors);
       return new Response("Not found", { status: 404 });
     } catch (e) {
       if (!e.expose) console.error(url.pathname, e.stack || e.message);   // shows in Cloudflare > Observability; never the client's details
@@ -179,34 +179,50 @@ async function webhook(req, env, ctx) {
   return new Response("ok");
 }
 
-// ---------- Meta Conversions API: the same Purchase the Pixel sends from book.html ----------
-// event_id is the Stripe session ID, the same ID the Pixel uses, so Meta counts the pair once.
+// ---------- Meta Conversions API: the same Lead and Purchase the Pixel sends, from our server ----------
+// Each pair shares an event name and ID (the form's lead ID, or the Stripe session ID), so Meta counts it once.
+const metaOn = env => !!(env.META_CAPI_TOKEN && env.META_PIXEL_ID);
 async function metaPurchase(s, at, env) {
   const m = s.metadata || {};
-  if (!env.META_CAPI_TOKEN || !env.META_PIXEL_ID || !m.fb_ua) return;          // not switched on, opted out, or not a website booking
+  if (!metaOn(env) || !m.fb_ua) return;                                        // not switched on, opted out, or not a website booking
   if (!(s.amount_total > 0) && !env.META_TEST_CODE) return;                    // a $0 test booking isn't a sale
+  await metaSend(env, { event_name: "Purchase", event_time: at, event_id: s.id, event_source_url: `${env.SITE_URL}/book.html`,
+    custom_data: { currency: "USD", value: (s.amount_total || 0) / 100, order_id: m.order_id } },
+    { email: s.customer_details?.email || s.customer_email, name: m.name, phone: m.phone, ua: m.fb_ua, ip: m.fb_ip, fbp: m.fbp, fbc: m.fbc });
+}
+async function metaLead(o, env, req) {
+  const h = n => req.headers.get(n) || "";
+  if (!metaOn(env) || !o.ad || h("Sec-GPC") === "1" || !h("User-Agent")) return;                       // not switched on, or opted out of ad tracking
+  if (!/^lead_[\w-]{8,60}$/.test(o.event_id || "") || !["qualified", "qualified-surcharge", "manual-review"].includes(o.route)) return;   // same rule as the Pixel: weekly or every-2-weeks shows
+  const t = v => String(v || "").slice(0, 60);
+  await metaSend(env, { event_name: "Lead", event_time: Math.floor(Date.now() / 1000), event_id: o.event_id, event_source_url: `${env.SITE_URL}/first-episode`,
+    custom_data: { currency: "USD", value: 199, content_name: "Qualified $199 trial lead", publish_frequency: t(o.cadence), camera_count: t(o.cameras), length_bucket: t(o.length) } },
+    { email: o.email, name: o.name, ua: h("User-Agent"), ip: h("CF-Connecting-IP"), fbp: o.ad.fbp, fbc: o.ad.fbc });
+}
+async function metaSend(env, event, who) {   // names, emails and phones are hashed before they leave
   const hash = async v => { const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(v)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, "0")).join(""); };
-  const [first, ...rest] = String(m.name || "").toLowerCase().split(/\s+/).map(w => w.replace(/[^\p{L}\p{N}]/gu, "")).filter(Boolean);
-  let phone = String(m.phone || "").replace(/\D/g, "").replace(/^0+/, ""); if (phone.length === 10) phone = "1" + phone;
-  const user = { client_user_agent: m.fb_ua, client_ip_address: m.fb_ip, fbp: m.fbp, fbc: m.fbc };
-  const secret = { em: String(s.customer_details?.email || s.customer_email || "").trim().toLowerCase(), ph: phone.length >= 11 ? phone : "", fn: first || "", ln: rest.join("") };
+  const [first, ...rest] = String(who.name || "").toLowerCase().split(/\s+/).map(w => w.replace(/[^\p{L}\p{N}]/gu, "")).filter(Boolean);
+  let phone = String(who.phone || "").replace(/\D/g, "").replace(/^0+/, ""); if (phone.length === 10) phone = "1" + phone;
+  const id = v => (v && String(v).length <= 500 ? String(v) : undefined);
+  const user = { client_user_agent: who.ua, client_ip_address: who.ip || undefined, fbp: id(who.fbp), fbc: id(who.fbc) };
+  const secret = { em: String(who.email || "").trim().toLowerCase(), ph: phone.length >= 11 ? phone : "", fn: first || "", ln: rest.join("") };
   for (const [k, v] of Object.entries(secret)) if (v) user[k] = [await hash(v)];
   const r = await fetch(`https://graph.facebook.com/v25.0/${env.META_PIXEL_ID}/events`, {
     method: "POST", headers: { "Content-Type": "application/json" }, signal: AbortSignal.timeout(10000),
     body: JSON.stringify({
       access_token: env.META_CAPI_TOKEN, ...(env.META_TEST_CODE ? { test_event_code: env.META_TEST_CODE } : {}),
-      data: [{ event_name: "Purchase", event_time: at, event_id: s.id, action_source: "website", event_source_url: `${env.SITE_URL}/book.html`,
-        user_data: user, custom_data: { currency: "USD", value: (s.amount_total || 0) / 100, order_id: m.order_id } }],
+      data: [{ ...event, action_source: "website", user_data: user }],
     }),
   });
   if (!r.ok) { const j = await r.json().catch(() => ({})); throw new Error(`${r.status} ${j.error?.message || ""}`); }
 }
 
 // ---------- /first-episode eligibility form: save every answer as a Notion row (Status "Lead") ----------
-async function lead(o, env) {
+async function lead(o, env, req, ctx) {
   if (o.website) return { ok: true };                                   // honeypot: bots fill the hidden field
   const email = String(o.email || "").trim();
   if (!/^\S+@\S+\.\S+$/.test(email)) throw userErr("Please enter a valid email.");
+  ctx.waitUntil(metaLead(o, env, req).catch(e => console.error("Meta lead:", e.message)));   // on its own, so a Meta or Notion problem never blocks the other
   const t = v => String(v || "").slice(0, 300);
   const text = v => ({ rich_text: v ? [{ text: { content: String(v).slice(0, 2000) } }] : [] });
   const answers = [
