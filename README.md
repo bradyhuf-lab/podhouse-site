@@ -5,7 +5,7 @@ Static site for **podhouse.media**, hosted on GitHub Pages.
 - `index.html`: homepage (CONFIG block near the bottom; plan prices are in the pricing section)
 - `first-episode.html`: the ad landing page and its eligibility form
 - `site.css`, `site.js`: the look and behaviour both of those pages share. After changing either, bump the `?v=` number in both pages.
-- `book.html`: booking flow (prices and CONFIG block near the bottom)
+- `book.html`: booking flow (prices and CONFIG block near the bottom). Look comes from `site.css` plus its own style block. The old look is in commit `a6eedc7`.
 - `worker/`: Cloudflare Worker that creates the Stripe Checkout for the exact total and logs paid bookings to Notion. Setup in `worker/README.md`.
 
 Keep the prices in `book.html` and `worker/worker.js` the same.
