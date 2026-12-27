@@ -624,13 +624,18 @@ $("#code").addEventListener("keydown", e => { if (e.key === "Enter") $("#applyCo
     $("#welcomeNo").addEventListener("click", () => { try { delete localStorage.ph_client; } catch {} document.cookie = "ph_client=; Domain=podhouse.media; Path=/; Max-Age=0; Secure; SameSite=Lax"; w.hidden = true; m.hidden = false; document.body.classList.remove("known"); window.scrollTo(0, 0); });
   }
 }
-if (qs.get("paid")) {   // Stripe success_url: book.html?paid=1&v=<total>
-  {  // send Purchase once per Stripe session, so refreshing or reopening this page doesn't count the sale twice
+if (qs.get("paid")) {   // Stripe success_url: book.html?paid=1&session_id={CHECKOUT_SESSION_ID}
+  {  // Pixel Purchase only after the checkout worker confirms this Stripe session. A click on the $150 clip offer, a refresh, or a made-up ?paid=1 URL never counts as a sale.
     const sid = qs.get("session_id") || "", key = "ph_purchase_" + sid;
     let sent = false; try { sent = !!sid && localStorage.getItem(key) === "1"; } catch (e) {}
-    if (!sent && window.fbq && !qs.get("test")) {   // a $0 test booking isn't a sale
-      fbq("track", "Purchase", { value: Number(qs.get("v")) || 0, currency: "USD" }, sid ? { eventID: sid } : undefined);
-      try { if (sid) localStorage.setItem(key, "1"); } catch (e) {}
+    if (!sent && window.fbq && !qs.get("test") && /^cs_(test_|live_)?[A-Za-z0-9]+$/.test(sid) && CONFIG.checkoutApi) {
+      fetch(CONFIG.checkoutApi.replace(/\/$/, "") + "/session?session_id=" + encodeURIComponent(sid))
+        .then(r => r.json())
+        .then(j => {
+          if (!j || !j.ok || !(j.value > 0)) return;   // unpaid, missing, or a $0 test booking isn't a sale
+          fbq("track", "Purchase", { value: j.value, currency: j.currency || "USD" }, { eventID: sid });
+          try { localStorage.setItem(key, "1"); } catch (e) {}
+        }).catch(() => {});
     }
   }
   document.body.classList.add("paid");
