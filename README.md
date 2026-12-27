@@ -10,4 +10,4 @@ Static site for **podhouse.media**, hosted on GitHub Pages.
 
 Keep the prices in `book.html` and `worker/worker.js` the same.
 
-The look before the December 26, 2026 redesign is saved as the git tag `before-new-look`.
+The look before the December 26, 2026 redesign is commit `eaf25a9` in this repo.
