@@ -47,6 +47,19 @@ To get pinged on each booking: in the database, ••• → Notifications / au
 4. Optional: Workers → your worker → Settings → Domains → add `checkout.podhouse.media`
 5. Optional: secret `META_CAPI_TOKEN` turns on the server-side Meta Lead and Purchase (Events Manager → your dataset → Settings → Conversions API → Generate access token). Off without it. Each one shares its event ID with the Pixel (the form's lead ID, or the Stripe session ID), so Meta counts it once.
 
+### Meta Conversions API (server-side Lead and Purchase)
+The checkout worker already owns `/webhook` and `/lead`. Keep CAPI on this same worker so Stripe signatures stay on the raw body and the Pixel can share event IDs.
+
+1. In `worker/`: `npx wrangler secret put META_CAPI_TOKEN`  
+   Paste the token from Events Manager → dataset `1155623054026915` → Settings → Conversions API → Generate access token. Never put this token in HTML, `site.js`, or `wrangler.toml`.
+2. Confirm `META_PIXEL_ID = "1155623054026915"` in `wrangler.toml` (the worker also defaults to that ID).
+3. `npx wrangler deploy`
+4. Stripe → Developers → Webhooks: endpoint `https://checkout.podhouse.media/webhook`  
+   Events: `checkout.session.completed`, `checkout.session.async_payment_succeeded`.  
+   Signing secret goes in `npx wrangler secret put STRIPE_WEBHOOK_SECRET`.
+5. Optional while testing: `npx wrangler secret put META_TEST_CODE` with the Test events code, then delete that secret before ads go live.
+6. The thank-you page calls `GET /session?session_id=cs_…` and fires Pixel `Purchase` only after Stripe confirms a completed paid session. The `$150` clip-offer button does not fire `Purchase`.
+
 ## 3. Stripe
 1. Settings → Payment methods: turn on Cards and ACH Direct Debit (US bank account).
 2. Developers → Webhooks → Add endpoint: `https://<your-worker-url>/webhook`

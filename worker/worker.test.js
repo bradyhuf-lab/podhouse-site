@@ -1,0 +1,203 @@
+import { describe, it, beforeEach, afterEach } from "node:test";
+import assert from "node:assert/strict";
+import worker, { verifyStripe, pixelId, metaOn } from "./worker.js";
+
+const ORIGIN = "https://podhouse.media";
+const SECRET = "whsec_test_secret";
+
+async function sign(payload, secret, t = Math.floor(Date.now() / 1000)) {
+  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const mac = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(`${t}.${payload}`));
+  const hex = [...new Uint8Array(mac)].map(b => b.toString(16).padStart(2, "0")).join("");
+  return `t=${t},v1=${hex}`;
+}
+
+function env(extra = {}) {
+  return {
+    ALLOWED_ORIGIN: ORIGIN,
+    SITE_URL: ORIGIN,
+    STRIPE_SECRET_KEY: "sk_test_dummy",
+    STRIPE_WEBHOOK_SECRET: SECRET,
+    NOTION_TOKEN: "ntn_dummy",
+    NOTION_DB_ID: "db_dummy",
+    META_PIXEL_ID: "1155623054026915",
+    ...extra,
+  };
+}
+
+const ctx = { waitUntil() {} };
+
+describe("worker basics", () => {
+  it("defaults the Meta pixel ID and keeps CAPI off without a token", () => {
+    assert.equal(pixelId({}), "1155623054026915");
+    assert.equal(metaOn({ META_PIXEL_ID: "1155623054026915" }), false);
+    assert.equal(metaOn({ META_CAPI_TOKEN: "tok", META_PIXEL_ID: "1155623054026915" }), true);
+  });
+
+  it("restricts CORS to podhouse.media", async () => {
+    const r = await worker.fetch(new Request("https://checkout.podhouse.media/lead", { method: "OPTIONS" }), env(), ctx);
+    assert.equal(r.status, 200);
+    assert.equal(r.headers.get("Access-Control-Allow-Origin"), ORIGIN);
+    assert.match(r.headers.get("Access-Control-Allow-Methods"), /GET/);
+  });
+});
+
+describe("Stripe webhook signatures", () => {
+  it("accepts a signature over the raw body and rejects a tampered body", async () => {
+    const body = '{"id":"evt_1","type":"ping"}';
+    const header = await sign(body, SECRET);
+    assert.equal(await verifyStripe(body, header, SECRET), true);
+    assert.equal(await verifyStripe(body + " ", header, SECRET), false);
+    assert.equal(await verifyStripe(body, header, "wrong"), false);
+    assert.equal(await verifyStripe(body, "", SECRET), false);
+  });
+
+  it("rejects unsigned webhook posts before parsing JSON", async () => {
+    const r = await worker.fetch(new Request("https://checkout.podhouse.media/webhook", {
+      method: "POST", body: '{"type":"checkout.session.completed"}',
+    }), env(), ctx);
+    assert.equal(r.status, 400);
+    assert.equal(await r.text(), "Bad signature");
+  });
+});
+
+describe("verified Purchase lookup", () => {
+  let originalFetch;
+  beforeEach(() => { originalFetch = globalThis.fetch; });
+  afterEach(() => { globalThis.fetch = originalFetch; });
+
+  it("refuses a missing or made-up session id", async () => {
+    const r = await worker.fetch(new Request("https://checkout.podhouse.media/session?session_id=paid"), env(), ctx);
+    assert.equal(r.status, 400);
+    const j = await r.json();
+    assert.match(j.error, /checkout session/i);
+  });
+
+  it("returns the Stripe amount only for a completed paid session", async () => {
+    globalThis.fetch = async (url) => {
+      assert.match(String(url), /\/v1\/checkout\/sessions\/cs_test_abc123/);
+      return new Response(JSON.stringify({
+        id: "cs_test_abc123", status: "complete", payment_status: "paid", amount_total: 19900, currency: "usd",
+      }), { status: 200, headers: { "Content-Type": "application/json" } });
+    };
+    const r = await worker.fetch(new Request("https://checkout.podhouse.media/session?session_id=cs_test_abc123"), env(), ctx);
+    assert.equal(r.status, 200);
+    assert.equal(r.headers.get("Access-Control-Allow-Origin"), ORIGIN);
+    assert.deepEqual(await r.json(), { ok: true, paid: true, value: 199, currency: "USD", id: "cs_test_abc123" });
+  });
+
+  it("does not treat a $0 test session as a sale", async () => {
+    globalThis.fetch = async () => new Response(JSON.stringify({
+      id: "cs_test_zero", status: "complete", payment_status: "no_payment_required", amount_total: 0, currency: "usd",
+    }), { status: 200, headers: { "Content-Type": "application/json" } });
+    const r = await worker.fetch(new Request("https://checkout.podhouse.media/session?session_id=cs_test_zero"), env(), ctx);
+    const j = await r.json();
+    assert.equal(j.ok, false);
+    assert.equal(j.value, 0);
+  });
+});
+
+describe("qualified Lead conditioning", () => {
+  let originalFetch, calls;
+  beforeEach(() => {
+    originalFetch = globalThis.fetch;
+    calls = [];
+    globalThis.fetch = async (url, opts) => {
+      calls.push({ url: String(url), body: opts?.body });
+      if (String(url).includes("api.notion.com")) return new Response(JSON.stringify({ id: "page" }), { status: 200 });
+      if (String(url).includes("graph.facebook.com")) return new Response(JSON.stringify({ events_received: 1 }), { status: 200 });
+      return originalFetch(url, opts);
+    };
+  });
+  afterEach(() => { globalThis.fetch = originalFetch; });
+
+  it("does not send a Meta Lead for monthly or not-yet-publishing shows", async () => {
+    const pending = [];
+    const r = await worker.fetch(new Request("https://checkout.podhouse.media/lead", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "User-Agent": "Test", Origin: ORIGIN },
+      body: JSON.stringify({
+        email: "skip@example.com", name: "Skip Lead", show: "Monthly Show",
+        cadence: "Monthly", cameras: "2", length: "Up to 60 minutes",
+        route: "not-eligible", event_id: "lead_abcdefgh", ad: { fbp: "fb.1.1.1", fbc: "" },
+      }),
+    }), env({ META_CAPI_TOKEN: "tok" }), { waitUntil(p) { pending.push(p); } });
+    assert.equal(r.status, 200);
+    await Promise.all(pending);
+    assert.equal(calls.some(c => c.url.includes("graph.facebook.com")), false);
+  });
+
+  it("sends a Meta Lead with the same event_id for a weekly show", async () => {
+    const pending = [];
+    const r = await worker.fetch(new Request("https://checkout.podhouse.media/lead", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "User-Agent": "Test", Origin: ORIGIN },
+      body: JSON.stringify({
+        email: "lead@example.com", name: "Ada Lovelace", show: "Weekly Show",
+        cadence: "Weekly", cameras: "3", length: "Up to 60 minutes",
+        route: "qualified", event_id: "lead_abcdefgh", ad: { fbp: "fb.1.1.1", fbc: "fb.1.1.click" },
+      }),
+    }), env({ META_CAPI_TOKEN: "tok" }), { waitUntil(p) { pending.push(p); } });
+    assert.equal(r.status, 200);
+    await Promise.all(pending);
+    const capi = calls.find(c => c.url.includes("graph.facebook.com"));
+    assert.ok(capi);
+    assert.match(capi.url, /\/v25\.0\/1155623054026915\/events$/);
+    const payload = JSON.parse(capi.body);
+    assert.equal(payload.data[0].event_name, "Lead");
+    assert.equal(payload.data[0].event_id, "lead_abcdefgh");
+    assert.equal(payload.access_token, "tok");
+    assert.ok(Array.isArray(payload.data[0].user_data.em));
+    assert.equal(payload.data[0].user_data.em[0].length, 64);
+  });
+});
+
+describe("verified Stripe Purchase to CAPI", () => {
+  let originalFetch, calls;
+  beforeEach(() => {
+    originalFetch = globalThis.fetch;
+    calls = [];
+    globalThis.fetch = async (url, opts) => {
+      calls.push({ url: String(url), body: opts?.body });
+      if (String(url).includes("api.notion.com")) {
+        if (String(url).includes("/query")) return new Response(JSON.stringify({ results: [] }), { status: 200 });
+        return new Response(JSON.stringify({ id: "page" }), { status: 200 });
+      }
+      if (String(url).includes("graph.facebook.com")) return new Response(JSON.stringify({ events_received: 1 }), { status: 200 });
+      return originalFetch(url, opts);
+    };
+  });
+  afterEach(() => { globalThis.fetch = originalFetch; });
+
+  it("sends Purchase with the Stripe session ID after a signed webhook", async () => {
+    const event = {
+      id: "evt_1", type: "checkout.session.completed", created: 1798400000,
+      data: { object: {
+        id: "cs_test_paid1", payment_status: "paid", amount_total: 19900, customer_email: "buyer@example.com",
+        customer_details: { email: "buyer@example.com" }, created: 1798400000,
+        metadata: { order_id: "PH-TEST", name: "Ada Lovelace", phone: "4805550100", fb_ua: "TestUA", fb_ip: "1.2.3.4", fbp: "fb.1.1.1", fbc: "fb.1.1.click", plan: "episode", episodes: "1" },
+      } },
+    };
+    const body = JSON.stringify(event);
+    const pending = [];
+    const r = await worker.fetch(new Request("https://checkout.podhouse.media/webhook", {
+      method: "POST", headers: { "Stripe-Signature": await sign(body, SECRET) }, body,
+    }), env({ META_CAPI_TOKEN: "tok" }), { waitUntil(p) { pending.push(p); } });
+    assert.equal(await r.text(), "ok");
+    await Promise.all(pending);
+    const capi = calls.find(c => c.url.includes("graph.facebook.com"));
+    assert.ok(capi);
+    const payload = JSON.parse(capi.body);
+    assert.equal(payload.data[0].event_name, "Purchase");
+    assert.equal(payload.data[0].event_id, "cs_test_paid1");
+    assert.equal(payload.data[0].custom_data.value, 199);
+    assert.equal(payload.data[0].user_data.client_ip_address, "1.2.3.4");
+    assert.equal(payload.data[0].user_data.client_user_agent, "TestUA");
+    assert.equal(payload.data[0].user_data.fbp, "fb.1.1.1");
+    assert.equal(payload.data[0].user_data.fbc, "fb.1.1.click");
+    assert.equal(payload.data[0].user_data.em[0].length, 64);
+    assert.equal(payload.data[0].user_data.ph[0].length, 64);
+    assert.equal(payload.data[0].user_data.fn[0].length, 64);
+    assert.equal(payload.data[0].user_data.ln[0].length, 64);
+  });
+});

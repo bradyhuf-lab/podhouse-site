@@ -37,7 +37,7 @@ export default {
     const url = new URL(req.url);
     const cors = {
       "Access-Control-Allow-Origin": env.ALLOWED_ORIGIN || "*",
-      "Access-Control-Allow-Methods": "POST, OPTIONS",
+      "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
       "Access-Control-Allow-Headers": "Content-Type",
     };
     if (req.method === "OPTIONS") return new Response(null, { headers: cors });
@@ -45,6 +45,7 @@ export default {
       if (req.method === "POST" && url.pathname === "/checkout") return json(await checkout(await req.json(), env, req), 200, cors);
       if (req.method === "POST" && url.pathname === "/webhook") return await webhook(req, env, ctx);
       if (req.method === "POST" && url.pathname === "/lead") return json(await lead(await req.json(), env, req, ctx), 200, cors);
+      if (req.method === "GET" && url.pathname === "/session") return json(await sessionStatus(url.searchParams.get("session_id"), env), 200, cors);
       return new Response("Not found", { status: 404 });
     } catch (e) {
       if (!e.expose) console.error(url.pathname, e.stack || e.message);   // shows in Cloudflare > Observability; never the client's details
@@ -181,7 +182,8 @@ async function webhook(req, env, ctx) {
 
 // ---------- Meta Conversions API: the same Lead and Purchase the Pixel sends, from our server ----------
 // Each pair shares an event name and ID (the form's lead ID, or the Stripe session ID), so Meta counts it once.
-const metaOn = env => !!(env.META_CAPI_TOKEN && env.META_PIXEL_ID);
+const pixelId = env => env.META_PIXEL_ID || "1155623054026915";
+const metaOn = env => !!(env.META_CAPI_TOKEN && pixelId(env));
 async function metaPurchase(s, at, env) {
   const m = s.metadata || {};
   if (!metaOn(env) || !m.fb_ua) return;                                        // not switched on, opted out, or not a website booking
@@ -189,6 +191,15 @@ async function metaPurchase(s, at, env) {
   await metaSend(env, { event_name: "Purchase", event_time: at, event_id: s.id, event_source_url: `${env.SITE_URL}/book.html`,
     custom_data: { currency: "USD", value: (s.amount_total || 0) / 100, order_id: m.order_id } },
     { email: s.customer_details?.email || s.customer_email, name: m.name, phone: m.phone, ua: m.fb_ua, ip: m.fb_ip, fbp: m.fbp, fbc: m.fbc });
+}
+
+// Thank-you page asks this before the Pixel fires Purchase, so a made-up ?paid=1 URL or the $150 clip-offer click cannot count as a sale.
+async function sessionStatus(id, env) {
+  if (!/^cs_(test_|live_)?[A-Za-z0-9]+$/.test(id || "")) throw userErr("Missing checkout session.");
+  const s = await stripe("GET", `/v1/checkout/sessions/${encodeURIComponent(id)}`, env);
+  const complete = s.status === "complete";
+  const value = (s.amount_total || 0) / 100;
+  return { ok: complete && value > 0, paid: s.payment_status === "paid" || s.payment_status === "no_payment_required", value, currency: String(s.currency || "usd").toUpperCase(), id: s.id };
 }
 async function metaLead(o, env, req) {
   const h = n => req.headers.get(n) || "";
@@ -207,7 +218,7 @@ async function metaSend(env, event, who) {   // names, emails and phones are has
   const user = { client_user_agent: who.ua, client_ip_address: who.ip || undefined, fbp: id(who.fbp), fbc: id(who.fbc) };
   const secret = { em: String(who.email || "").trim().toLowerCase(), ph: phone.length >= 11 ? phone : "", fn: first || "", ln: rest.join("") };
   for (const [k, v] of Object.entries(secret)) if (v) user[k] = [await hash(v)];
-  const r = await fetch(`https://graph.facebook.com/v25.0/${env.META_PIXEL_ID}/events`, {
+  const r = await fetch(`https://graph.facebook.com/v25.0/${pixelId(env)}/events`, {
     method: "POST", headers: { "Content-Type": "application/json" }, signal: AbortSignal.timeout(10000),
     body: JSON.stringify({
       access_token: env.META_CAPI_TOKEN, ...(env.META_TEST_CODE ? { test_event_code: env.META_TEST_CODE } : {}),
@@ -355,14 +366,15 @@ async function notion(method, path, env, body) {
 }
 
 async function verifyStripe(payload, header, secret) {
-  const parts = Object.fromEntries(header.split(",").map(kv => kv.split("=")));
-  const t = parts.t, sig = parts.v1;
-  if (!t || !sig || !secret) return false;
+  const items = String(header || "").split(",").map(kv => kv.split("="));
+  const t = (items.find(([k]) => k === "t") || [])[1];
+  const sigs = items.filter(([k]) => k === "v1").map(([, v]) => v).filter(Boolean);
+  if (!t || !sigs.length || !secret) return false;
   if (Math.abs(Date.now() / 1000 - Number(t)) > 300) return false;   // 5-minute tolerance
   const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
   const mac = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(`${t}.${payload}`));
   const hex = [...new Uint8Array(mac)].map(b => b.toString(16).padStart(2, "0")).join("");
-  return timingSafeEqual(hex, sig);
+  return sigs.some(sig => timingSafeEqual(hex, sig));
 }
 function timingSafeEqual(a, b) { if (a.length !== b.length) return false; let x = 0; for (let i = 0; i < a.length; i++) x |= a.charCodeAt(i) ^ b.charCodeAt(i); return x === 0; }
 function noLaunch(msg) { const e = userErr(msg); e.code = "no_launch"; return e; }   // the page switches to regular prices
@@ -370,3 +382,5 @@ function userErr(msg) { const e = new Error(msg); e.expose = true; return e; }
 function int(v) { return Math.trunc(Number(v) || 0); }
 function clamp(v, lo, hi) { return Math.min(hi, Math.max(lo, v)); }
 function json(obj, status, headers) { return new Response(JSON.stringify(obj), { status, headers: { ...headers, "Content-Type": "application/json" } }); }
+
+export { verifyStripe, sessionStatus, pixelId, metaOn };
