@@ -226,7 +226,7 @@ describe("trial extras at checkout", () => {
   it("lists the included thumbnail and clip on a trial order and still charges $199", async () => {
     assert.equal((await book({ ...trial, total: 199 })).status, 200);
     assert.equal(cents(), 19900);
-    assert.match(extras(), /Custom thumbnail x1, Vertical clips x1/);
+    assert.equal(extras(), "Custom thumbnail x1, Vertical clips x1 (1 thumbnail and 1 clip included in the trial at $0)");
   });
 
   it("charges only for the ones bought on top, and lists the full number to deliver", async () => {
@@ -234,6 +234,7 @@ describe("trial extras at checkout", () => {
     assert.equal(cents(), 33900);
     assert.match(extras(), /Vertical clips x3/);
     assert.match(extras(), /Custom thumbnail x2/);
+    assert.match(extras(), / \(1 thumbnail and 1 clip included in the trial at \$0\)$/);
   });
 
   it("adds one set to a multi-episode trial order", async () => {
