@@ -29,14 +29,17 @@ main{display:flex;flex-direction:column}
 @media (min-width:761px){#top{order:-3}#producer{order:-2}#work{order:-1}}   /* phones: the offer comes before the sample episodes */
 h1{font-size:clamp(52px,5.6vw,80px);max-width:1080px}
 .hero{padding-top:56px} .hero-act{gap:12px}
+.pitch{flex:1 1 520px;max-width:640px} .promise{font-size:26px;font-weight:600;line-height:1.25;letter-spacing:-.025em;text-wrap:balance} .promise+.lead{margin-top:10px}
 .quote{max-width:940px;margin-top:112px}
 .quote blockquote{font-size:36px;line-height:1.28;letter-spacing:-.025em;font-weight:500;text-wrap:pretty} .quote figcaption{margin-top:18px}
 .deal{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);background:var(--bone);border-radius:20px;overflow:hidden}
 .deal-l{padding:48px 44px} .deal-r{padding:48px}
-.amt{margin-top:32px;font-size:80px;font-weight:600;line-height:1;letter-spacing:-.055em}
+.offer{margin-top:32px;font-size:26px;letter-spacing:-.025em}
+.amt{margin-top:12px;font-size:80px;font-weight:600;line-height:1;letter-spacing:-.055em}
 .amt s{font-size:21px;font-weight:400;letter-spacing:-.02em;color:var(--mist);text-decoration-thickness:1px}
-.amt+.muted{margin-top:12px}
+.spots{margin-top:14px;font-weight:600;text-wrap:balance} .spots+.muted{margin-top:6px}
 .deal-l ul{list-style:none;margin:32px 0 28px;font-size:15px} .deal-l li{padding:10px 0;border-top:1px solid var(--line-d)}
+.deal-l .val{display:flex;justify-content:space-between;gap:16px;font-size:17px}
 .deal-l .sm{margin-top:4px}
 form{display:flex;flex-direction:column;gap:28px} .deal-r h3{font-size:26px;letter-spacing:-.025em} .deal-r h3+p{margin-top:6px}
 .opts{border:0;min-width:0} .opts legend,.fields label{font-size:15px;font-weight:600;margin-bottom:10px}
@@ -65,7 +68,7 @@ form{display:flex;flex-direction:column;gap:28px} .deal-r h3{font-size:26px;lett
 @media (max-width:860px){.deal{grid-template-columns:1fr}}
 @media (max-width:760px){
   h1{font-size:clamp(38px,11.3vw,44px)} .hero{padding-top:28px} .quote{margin-top:64px} .quote blockquote{font-size:25px}
-  .deal-l{padding:32px 24px} .deal-r{padding:32px 24px} .amt{margin-top:24px;font-size:72px} .deal-l ul{margin:24px 0 22px} form{gap:24px}
+  .deal-l{padding:32px 24px} .deal-r{padding:32px 24px} .offer{margin-top:24px} .amt{font-size:72px} .deal-l ul{margin:24px 0 22px} form{gap:24px}
   .fields{grid-template-columns:1fr} .send .btn{width:100%} .ai{gap:44px;margin-top:28px} .end h2{font-size:40px}
   .stick{position:fixed;left:0;right:0;bottom:0;z-index:50;display:flex;justify-content:space-between;align-items:center;padding:10px 20px calc(12px + env(safe-area-inset-bottom));background:rgba(244,238,226,.82);-webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%);transition:transform .34s var(--ease),visibility 0s}
   .stick.hide{transform:translateY(110%);visibility:hidden;transition:transform .34s var(--ease),visibility 0s .34s}
@@ -93,7 +96,7 @@ if(navigator.globalPrivacyControl){window.fbq=function(){};}else{!function(f,b,e
 <section class="wrap hero" id="top">
     <h1>Your first episode with PodHouse, edited by a human in 72&nbsp;hours. <span class="it">$199.</span></h1>
     <div class="hero-row">
-      <p class="lead">Send us your raw recording. We cut it, match the color and clean up the audio. Your review link lands within 72 hours of us receiving all your files.</p>
+      <div class="pitch"><p class="promise">You hit record. We do everything else.</p><p class="lead">With The 72-Hour Human Edit, you send your raw recording. We cut it, match the color and clean up the audio. Your review link lands within 72 hours of us receiving all your files.</p></div>
       <div class="hero-act" id="heroAct"><a href="#eligibility" class="btn">Check if my show qualifies</a><p class="sm">One trial per show. Refund guarantee.</p></div>
     </div>
     <div class="media drag ba" id="ba">
@@ -117,11 +120,13 @@ if(navigator.globalPrivacyControl){window.fbq=function(){};}else{!function(f,b,e
     <div class="deal">
       <div class="dark deal-l">
         <h2>Start with one episode.</h2>
+        <h3 class="offer">The 72-Hour Human Edit</h3>
         <p class="amt">$199 <s>$350</s></p>
+        <p class="spots">Only 2 new shows a month, January spots open</p>
         <p class="muted">Launch pricing for new clients. One per show. Regular price is $350.</p>
-        <ul><li>Cut by a real editor who watches every minute</li><li>Color matched across up to 3 cameras</li><li>Audio cleaned, leveled and tightened</li><li>Your intro, outro, music and sponsor reads placed in</li><li>Up to 60 minutes of raw footage</li><li>Final file at your source resolution, up to 4K</li><li>Unlimited revisions for 14 days</li></ul>
+        <ul><li class="val"><b>One full episode edit</b><b>$350</b></li><li>Cut by a real editor who watches every minute</li><li>Color matched across up to 3 cameras</li><li>Audio cleaned, leveled and tightened</li><li>Your intro, outro, music and sponsor reads placed in</li><li>Up to 60 minutes of raw footage</li><li>Final file at your source resolution, up to 4K</li><li>Unlimited revisions for 14 days</li><li class="val"><b>1 custom thumbnail</b><b>$40</b></li><li class="val"><b>1 vertical clip</b><b>$50</b></li><li class="val"><b>Total value</b><b>$440</b></li><li class="val"><b>You pay</b><b>$199</b></li></ul>
         <p><b>Risk-free first episode</b></p>
-        <p class="sm">Not happy with the edit? Tell us within 14 days of your review link and we'll refund that order in full. You can ask for revisions in that time too. If we refund it, you may not publish or use that edit.</p>
+        <p class="sm">Not happy with the edit? Tell us within 14 days of your review link and we'll refund that order in full. You get unlimited revisions in that time too.</p>
       </div>
       <div class="deal-r" id="eligibility">
         <form id="elig" novalidate>
@@ -215,15 +220,15 @@ if(navigator.globalPrivacyControl){window.fbq=function(){};}else{!function(f,b,e
           <tr><td>Extra raw length</td><td>$75 per additional 30 minutes</td></tr>
           <tr><td>Extra camera angle</td><td>$35 per angle</td></tr>
           <tr><td>Rush review link (24 hours)</td><td>$100</td></tr>
-          <tr><td>Vertical clip</td><td>$50 per clip</td></tr>
+          <tr><td>Vertical clip (first one included)</td><td>$50 per clip</td></tr>
           <tr><td>Captions / SRT</td><td>$40</td></tr>
-          <tr><td>Custom thumbnail</td><td>$40</td></tr>
+          <tr><td>Custom thumbnail (first one included)</td><td>$40</td></tr>
           <tr><td>Lower thirds / graphics</td><td>$50</td></tr>
           <tr><td>Show notes</td><td>$50</td></tr>
           <tr><td>Distribution</td><td>$40</td></tr>
-        </tbody></table><p>Extra length is charged in 30-minute blocks, so 61–90 minutes adds $75. You can add extras before you pay.</p></details>
+        </tbody></table><p>Your trial includes 1 custom thumbnail and 1 vertical clip, so you only pay if you want more. Extra length is charged in 30-minute blocks, so 61–90 minutes adds $75. You can add extras before you pay.</p></details>
         <details><summary>What if I recorded remotely or on one camera?</summary><p>We edit remote shows too. If you publish weekly or every two weeks on one camera, send the form and we'll confirm the fit and price first.</p></details>
-        <details><summary>What happens after my first episode?</summary><p>Nothing automatic. You can keep booking single episodes at $350 each (buy 3, get the 4th free). Or move to Weekly: $595 for the first month, then $850/month for up to 4 episodes, with a 3-month minimum, then month to month. If you upgrade within 7 days of your review link, the episode price you paid comes off your first month. Rush fees and add-ons don't count toward that credit.</p></details>
+        <details><summary>What happens after my first episode?</summary><p>Nothing automatic. You can keep booking single episodes at $350 each (buy 3, get the 4th free). The included thumbnail and vertical clip are part of the trial only. Or move to Weekly: $595 for the first month, then $850/month for up to 4 episodes, with a 3-month minimum, then month to month. If you upgrade within 7 days of your review link, the episode price you paid comes off your first month. Rush fees and add-ons don't count toward that credit.</p></details>
         <details class="rest-m"><summary>Do I have to get on a call?</summary><p>No. If your show qualifies, you can book online. If you'd rather talk first, <a href="https://podhouse.media/call" data-booking>book a free 30-minute call</a> or email <a href="mailto:hello@podhouse.media">hello@podhouse.media</a>.</p></details>
         <details class="rest"><summary>How do I send my files?</summary><p>Share a Dropbox, Google Drive, Riverside or Frame.io link. Send each camera's original file plus any separate audio. MP4, MOV and WAV all work.</p></details>
         <details class="rest"><summary>Can you fix footage that's dark or soft?</summary><p>Dark footage, color and framing: yes, a lot. Focus can't be fully fixed, and we'll tell you before we start.</p></details>
@@ -243,7 +248,7 @@ if(navigator.globalPrivacyControl){window.fbq=function(){};}else{!function(f,b,e
       <a href="mailto:hello@podhouse.media">hello@podhouse.media</a>
       <nav><a href="/privacy">Privacy Policy</a><a href="/terms">Terms</a></nav>
     </div>
-    <p class="fine">Trial is one episode per show for shows publishing weekly or every two weeks, up to 60 minutes of raw footage and 3 camera angles. Additional length, camera angles, rush delivery and add-ons are priced before booking. Launch pricing is for new clients, one per show. The episode price may be credited toward the first month of Weekly when upgrading within 7 days of the trial review link; rush fees and add-ons do not count toward the credit. Refund requests can be made within 14 days of the review link; refunded edits may not be used. Full terms in our <a href="/terms">Terms</a>.</p>
+    <p class="fine">Trial is one episode per show for shows publishing weekly or every two weeks, up to 60 minutes of raw footage and 3 camera angles, with 1 custom thumbnail and 1 vertical clip included. Additional length, camera angles, rush delivery and add-ons are priced before booking. Launch pricing is for new clients, one per show. The episode price may be credited toward the first month of Weekly when upgrading within 7 days of the trial review link; rush fees and add-ons do not count toward the credit. Refund requests can be made within 14 days of the review link; refunded edits may not be used. Full terms in our <a href="/terms">Terms</a>.</p>
   </div>
 </footer>
 

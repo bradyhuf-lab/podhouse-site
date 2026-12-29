@@ -245,6 +245,7 @@ if(navigator.globalPrivacyControl){window.fbq=function(){};}else{!function(f,b,e
       <section class="stage" data-stage="2">
         <h2>Add extras</h2>
         <p class="muted">Optional. Priced per episode, so you can change them anytime.</p>
+        <p class="note" id="trialInc" hidden>Your first episode already includes <b>1 custom thumbnail and 1 vertical clip</b>. Anything you add here is on top of that.</p>
         <div class="addons" id="addonList"></div>
       </section>
 
@@ -379,6 +380,7 @@ const launch = (() => {
   return { firstSeen: t, end, get live() { return Date.now() < this.end; } };
 })();
 const adOffer = (() => { let on = new URLSearchParams(location.search).get("from") === "trial"; try { on = on || localStorage.getItem("ph_offer") === "first-episode"; } catch (e) {} return { on }; })();
+const trialOn = () => adOffer.on && val("plan") === "episode";   // the trial includes 1 custom thumbnail and 1 vertical clip; the worker adds them to the order
 const launchOn = plan => launch.live || (adOffer.on && plan === "episode");
 function launchOff() {   // the worker said no (returning client, or this show already used it): show regular prices from now on
   adOffer.on = false; launch.end = 0; try { localStorage.removeItem("ph_offer"); localStorage.setItem("ph_first_seen", 1); } catch (e) {}
@@ -462,6 +464,7 @@ function calc() {
     lines.push([`${plan.name} × ${eps}`, plan.price * eps]); sub += plan.price * eps;
     const free = Math.floor(eps / 4);
     if (free) { lines.push([`Buy 3, get 1 free × ${free}`, -plan.price * free]); sub -= plan.price * free; }
+    if (trialOn()) lines.push(["With your first episode: 1 custom thumbnail, 1 vertical clip", 0]);
   } else { lines.push([plan.name + (plan.recurring ? " (first month)" : ""), plan.price]); sub += plan.price; }
   if (val("plan") === "weekly") {
     lines.push(["Bonuses: setup, thumbnail template, 4 clips", 0]);
@@ -493,13 +496,14 @@ function render() {
   $$(".arow[data-row]").forEach(r => { const q = state.addons[r.dataset.row] || 0; r.classList.toggle("active", q > 0); r.querySelector(".qty span").textContent = q; });
   $('.qty[data-q="episodes"] span').textContent = state.episodes;
   $('.qty[data-q="extraCams"] span').textContent = state.extraCams;
+  $("#trialInc").hidden = !trialOn();
   const cOk = c.disc > 0;
   $("#cmsg").textContent = cOk ? "Launch pricing applied" : $("#cmsg").dataset.err || "";
   $("#cmsg").className = "cmsg" + (cOk ? " ok" : "");
   $("#commitGroup").style.display = planKey === "weekly" ? "" : "none";
   $("#showReq").textContent = c.disc ? "(required for launch pricing)" : "";
   if (state.coupon) $("#code").value = state.coupon;
-  if (trial) $("#xsum").innerHTML = c.lines.filter(([, v]) => v).map(([k, v]) => `<div><span>${k}</span><span>${v < 0 ? "−" + money(-v) : money(v)}</span></div>`).join("")
+  if (trial) $("#xsum").innerHTML = c.lines.map(([k, v]) => `<div><span>${k}</span><span>${v < 0 ? "−" + money(-v) : v === 0 ? "Free" : money(v)}</span></div>`).join("")
     + (c.disc ? `<div><span>Launch pricing (first episode $199)</span><span>−${money(c.disc)}</span></div>` : "")
     + `<div class="t"><span>Your total</span><span>${money(c.total)}</span></div><p><button type="button" data-edit="1">Change length or cameras</button><button type="button" data-edit="2">Add extras</button></p>`;
   // steps
@@ -517,7 +521,7 @@ function render() {
 
 function buildReview(c) {
   const files = $("#later").checked ? "Sharing after booking" : ($("#files").value || "—");
-  const ex = ADDONS.filter(a => state.addons[a.id]).map(a => `${a.name} × ${state.addons[a.id]}`).join(", ") || "None";
+  const ex = [...(trialOn() ? ["1 custom thumbnail and 1 vertical clip (included)"] : []), ...ADDONS.filter(a => state.addons[a.id]).map(a => `${a.name} × ${state.addons[a.id]}`)].join(", ") || "None";
   const rows = [
     ["Plan", c.plan.name + (val("plan") === "episode" ? ` × ${state.episodes}` : ""), 0],
     ["Episode", `${$(`input[name=length]:checked`).closest(".pick").querySelector(".name").textContent}, ${3 + state.extraCams > 3 ? (3 + state.extraCams) + " cameras" : "up to 3 cameras"}, ${val("speed") === "rush" ? "rush 24h" : "standard 72h"}`, 1],

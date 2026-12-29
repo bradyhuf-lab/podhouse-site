@@ -85,6 +85,9 @@ After payment the webhook also compares the card/bank fingerprint against past F
 The worker adds the 3 columns (Pay fingerprint, Show key, Promo check) to the Bookings database by itself the first time. If the Notion integration isn't allowed to edit the database, add them by hand: two Text properties and one Select.
 Tip: make a Notion view filtered to Status = Check promo.
 
+## Trial extras (added 2026-12-29)
+A $199 first episode booked through /first-episode includes 1 custom thumbnail and 1 vertical clip (`TRIAL_EXTRAS` in worker.js). They're never charged; they're added to the order's **Extras** so Notion and the portal list them as work to deliver. Any the client buys are added on top. Redeploy the worker (`wrangler deploy`) before publishing the page that promises them.
+
 ## Launch pricing (replaces FIRST149, 2026-12-21)
 New clients within the 17h 30m countdown from their first visit get Weekly show's first month at $595 and Show launch at $999. Per episode is always $350, with the first episode covered by the money-back guarantee.
 - Needs a Stripe coupon with ID `WEEKLY595`: $255 off, duration Once (Stripe > Product catalog > Coupons).

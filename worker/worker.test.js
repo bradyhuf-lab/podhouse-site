@@ -201,3 +201,56 @@ describe("verified Stripe Purchase to CAPI", () => {
     assert.equal(payload.data[0].user_data.ln[0].length, 64);
   });
 });
+
+describe("trial extras at checkout", () => {
+  let originalFetch, sent;
+  beforeEach(() => {
+    originalFetch = globalThis.fetch; sent = null;
+    globalThis.fetch = async (url, opts) => {
+      const u = String(url), ok = o => new Response(JSON.stringify(o), { status: 200 });
+      if (u.includes("/v1/customers/search")) return ok({ data: u.includes("returning") ? [{ id: "cus_1" }] : [] });
+      if (u.includes("/v1/checkout/sessions")) { sent = new URLSearchParams(opts.body); return ok({ url: "https://checkout.stripe.com/x" }); }
+      if (u.includes("api.notion.com")) return ok({ results: [] });
+      throw new Error("Unexpected request: " + u);
+    };
+  });
+  afterEach(() => { globalThis.fetch = originalFetch; });
+
+  const book = o => worker.fetch(new Request("https://checkout.podhouse.media/checkout", {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ plan: "episode", episodes: 1, length: "60", email: "new@example.com", show: "Trial Show", terms_version: "t", addons: {}, ...o }),
+  }), env(), ctx);
+  const cents = () => { let t = 0; for (let i = 0; sent.has(`line_items[${i}][quantity]`); i++) t += sent.get(`line_items[${i}][quantity]`) * sent.get(`line_items[${i}][price_data][unit_amount]`); return t; };
+  const trial = { coupon: "LAUNCH", offer: "first-episode" }, extras = () => sent.get("metadata[extras]");
+
+  it("lists the included thumbnail and clip on a trial order and still charges $199", async () => {
+    assert.equal((await book({ ...trial, total: 199 })).status, 200);
+    assert.equal(cents(), 19900);
+    assert.match(extras(), /Custom thumbnail x1, Vertical clips x1/);
+  });
+
+  it("charges only for the ones bought on top, and lists the full number to deliver", async () => {
+    assert.equal((await book({ ...trial, addons: { clip: 2, thumb: 1 }, total: 339 })).status, 200);
+    assert.equal(cents(), 33900);
+    assert.match(extras(), /Vertical clips x3/);
+    assert.match(extras(), /Custom thumbnail x2/);
+  });
+
+  it("adds one set to a multi-episode trial order", async () => {
+    assert.equal((await book({ ...trial, episodes: 2, total: 549 })).status, 200);
+    assert.match(extras(), /Custom thumbnail x1, Vertical clips x1/);
+  });
+
+  it("gives nothing extra to orders that aren't the trial", async () => {
+    for (const o of [{ total: 350 }, { offer: "first-episode", total: 350 }, { coupon: "LAUNCH", total: 199 }, { ...trial, plan: "launch", total: 999 }]) {
+      assert.equal((await book(o)).status, 200);
+      assert.equal(extras(), "None");
+    }
+  });
+
+  it("still refuses returning clients and totals that don't match", async () => {
+    assert.equal((await (await book({ ...trial, email: "returning@example.com" })).json()).code, "no_launch");
+    assert.equal((await book({ ...trial, total: 109 })).status, 400);
+    assert.equal(sent, null);
+  });
+});
