@@ -28,6 +28,7 @@ const ADDONS = {
   notes: { name: "Show notes", price: 50, max: 10 },
   pub:   { name: "Distribution to Apple, Spotify & YouTube", price: 40, max: 10 },
 };
+const TRIAL_EXTRAS = { thumb: 1, clip: 1 };          // included in the $199 trial from /first-episode, never charged
 const LAUNCH_PRICES = { episode: 199, weekly: 595, launch: 999 };  // launch pricing for new clients (Per episode: first episode only; Weekly show: first month only)
 const LAUNCH_MS = 18.5 * 36e5;                      // 17h 30m countdown from a visitor's first visit + 1h grace for checkout (soft check)
 const PROMO_CODES = ["LAUNCH", "FIRST149", "FIRST99"];   // past codes, so the repeat check still finds old bookings
@@ -66,7 +67,7 @@ async function checkout(o, env, req) {
   const add = (name, dollars, qty = 1, recurring = false) => qty > 0 && items.push({ name, cents: Math.round(dollars * 100), qty, recurring });
 
   const code = String(o.coupon || "").toUpperCase();
-  let codeUsed = "";
+  let codeUsed = "", trial = false;
   const launchOk = code === "LAUNCH" && LAUNCH_PRICES[o.plan] !== undefined;
   if (launchOk) {
     const adOffer = o.offer === "first-episode" && o.plan === "episode";   // qualified on the ad page: $199 has no countdown
@@ -74,7 +75,7 @@ async function checkout(o, env, req) {
     if (!showKey(o.show)) throw userErr("Please add your show name to use launch pricing.");
     if (await isReturningCustomer(o.email, env)) throw noLaunch("Launch pricing is for new clients only.");
     if (await priorIntro(env, { show: showKey(o.show) }).catch(() => null)) throw noLaunch("Launch pricing has already been used for this show.");   // Notion down: allow, the webhook re-checks
-    codeUsed = "LAUNCH";
+    codeUsed = "LAUNCH"; trial = adOffer;
   }
   if (o.plan === "episode") {
     const free = Math.floor(eps / 4), paid = eps - free;
@@ -98,7 +99,9 @@ async function checkout(o, env, req) {
   if (test) { if (o.plan === "weekly") throw userErr("Test bookings are for one-time plans."); items.forEach(i => { i.cents = 0; }); }
 
   const orderId = "PH-" + Date.now().toString(36).toUpperCase();
-  const extras = Object.entries(o.addons || {}).filter(([id, q]) => ADDONS[id] && int(q) > 0).map(([id, q]) => `${ADDONS[id].name} x${int(q)}`).join(", ");
+  const make = { ...(o.addons || {}) };   // what we have to deliver: extras they bought, plus the trial's. The portal reads "Name xN", so keep that format.
+  if (trial) for (const [id, n] of Object.entries(TRIAL_EXTRAS)) make[id] = Math.max(0, int(make[id])) + n;
+  const extras = Object.entries(make).filter(([id, q]) => ADDONS[id] && int(q) > 0).map(([id, q]) => `${ADDONS[id].name} x${int(q)}`).join(", ") + (trial ? " (1 thumbnail and 1 clip included in the trial)" : "");
   const meta = {
     order_id: orderId, plan: o.plan, term: o.term || "", episodes: String(eps), raw_length: String(o.length || "60"),
     cameras: o.cameras || "", turnaround: rush ? "Rush 24h" : "Standard 72h", extras: extras || "None", promo: codeUsed,
