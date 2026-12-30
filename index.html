@@ -26,7 +26,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@1,6..72,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="site.css?v=1231">
+<link rel="stylesheet" href="site.css?v=1232">
 <style>
 /* homepage only */
 .surf{background:var(--bone);border-radius:20px}
@@ -64,22 +64,21 @@
 .cost li{display:grid;grid-template-columns:330px minmax(0,calc((100% - 330px - 40px - 96px)*var(--w))) auto;gap:20px;align-items:center;color:var(--walnut)}
 .cost i{height:28px;border-radius:4px;background:var(--line)} .cost b{font-size:21px;letter-spacing:-.02em}
 .cost .us{color:var(--forest);font-weight:600} .cost .us i{background:var(--forest)}
-.cost>.sm{max-width:900px}
+.cost .sm{max-width:900px}
 .risk{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:20px 64px;margin-top:64px} .risk .lnk{margin-top:6px}
 .incl>summary{display:none}
-.more-eps{display:none}
+.how>summary{display:none}
 @media (max-width:1080px){.plan{padding:30px 24px 34px}.risk{grid-template-columns:1fr}.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:960px){.plans{grid-template-columns:1fr}.plan{padding:32px 28px}}
 @media (max-width:760px){
-  .steps{grid-template-columns:1fr} .launch{margin-top:28px} .plan{padding:28px 24px 30px}
-  .js .get>summary,.js .incl>summary{display:flex;min-height:44px} .js .get[open]>summary{margin-bottom:6px}
+  .steps{grid-template-columns:1fr} .launch{margin-top:28px} .plan{gap:14px;padding:22px 20px 14px} .amt{font-size:48px} .amt s{font-size:21px} .note{margin-top:6px} .sub{margin-top:2px}
+  .js .get>summary,.js .incl>summary,.js .how>summary{display:flex;min-height:44px} .js .how>summary{font-size:15px;color:var(--walnut)} .js .get[open]>summary{margin-bottom:6px}
   .js .incl{border:solid var(--line);border-width:1px 0;margin-top:28px} .js .incl>summary{min-height:56px} .js .incl .list{margin-top:0}
   .adds{margin-top:32px;padding:4px 24px} .adds summary .sm{display:none}
-  #checking{padding-top:64px} .ways{grid-template-columns:minmax(0,1fr);gap:14px;margin-top:28px} .way{padding:28px 24px 24px} .way ul{margin:14px 0 20px} .way li{gap:14px;padding:16px 0} .way h4,.end-line{font-size:19px}
-  .cost{margin-top:32px;padding-top:24px} .cost ul{gap:16px} .cost li{grid-template-columns:minmax(0,1fr) auto;gap:6px 16px;align-items:baseline;line-height:1.35} .cost b{font-size:17px;letter-spacing:0}
-  .cost i{grid-row:2;grid-column:1/-1;height:14px;width:calc(100%*var(--w))}
-  .risk{margin-top:48px}
-  .js .eps:not(.all) .ep:nth-child(n+3){display:none} .js .eps:not(.all) .more-eps{display:flex;min-height:48px}
+  #checking{padding-top:56px} .ways{grid-template-columns:minmax(0,1fr);gap:12px;margin-top:22px} .way{padding:22px 20px 18px} .way h3{font-size:21px} .way ul{margin:10px 0 4px} .way li{grid-template-columns:24px minmax(0,1fr);gap:12px;padding:11px 0} .way li p{margin-top:1px;font-size:15px;line-height:1.4} .way h4{font-size:17px} .end-line{padding-top:13px;font-size:17px}
+  .price-head p{font-size:17px} .cost{margin-top:22px;padding-top:20px} .cost ul{margin:14px 0;gap:11px} .cost li{grid-template-columns:minmax(0,1fr) auto;gap:6px 16px;align-items:baseline;line-height:1.35} .cost b{font-size:17px;letter-spacing:0}
+  .cost i{grid-row:2;grid-column:1/-1;height:10px;width:calc(100%*var(--w))}
+  .risk{margin-top:36px;gap:10px}
 }
 </style>
 <!-- Meta Pixel -->
@@ -129,7 +128,7 @@ if(navigator.globalPrivacyControl){window.fbq=function(){};}else{!function(f,b,e
 <!-- Client testimonials go here once reviews are in. -->
 
 <!-- THE COST -->
-<section class="wrap sec" id="why">
+<section class="wrap sec wide-only" id="why">
     <div class="price-head"><h2>When you're the host and the editor, you're the bottleneck.</h2><p class="muted">Every hour in the timeline is an hour away from clients, guests and the next recording. So good episodes sit in a folder, publish dates slip, and the show that's meant to win you business goes quiet.</p></div>
 </section>
 
@@ -140,18 +139,18 @@ if(navigator.globalPrivacyControl){window.fbq=function(){};}else{!function(f,b,e
     <div class="way old">
       <h3>The usual way</h3>
       <ul>
-        <li><svg class="mk" viewBox="0 0 28 28" width="28" height="28" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M7 7l14 14M21 7 7 21"/></svg><div><h4>You hire a freelancer</h4><p>You explain your show, write the notes, catch the mistakes, and hope the next edit matches the last one.</p></div></li>
-        <li><svg class="mk" viewBox="0 0 28 28" width="28" height="28" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M7 7l14 14M21 7 7 21"/></svg><div><h4>You try software</h4><p>It's fast. Then you go back through the episode to fix the cuts it got wrong.</p></div></li>
-        <li><svg class="mk" viewBox="0 0 28 28" width="28" height="28" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M7 7l14 14M21 7 7 21"/></svg><div><h4>You do it yourself</h4><p>Redoing it feels easier than explaining it again. Now you're the editor and the bottleneck.</p></div></li>
+        <li><svg class="mk" viewBox="0 0 28 28" width="28" height="28" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M7 7l14 14M21 7 7 21"/></svg><div><h4>You hire a freelancer</h4><p><span class="wide-only">You explain your show, write the notes, catch the mistakes, and hope the next edit matches the last one.</span><span class="sm-only">You still write the notes and catch the mistakes.</span></p></div></li>
+        <li><svg class="mk" viewBox="0 0 28 28" width="28" height="28" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M7 7l14 14M21 7 7 21"/></svg><div><h4>You try software</h4><p>It's fast. Then you <span class="wide-only">go back through the episode to </span>fix the cuts it got wrong.</p></div></li>
+        <li><svg class="mk" viewBox="0 0 28 28" width="28" height="28" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M7 7l14 14M21 7 7 21"/></svg><div><h4>You do it yourself</h4><p><span class="wide-only">Redoing it feels easier than explaining it again. </span>Now you're the editor and the bottleneck.</p></div></li>
       </ul>
       <p class="end-line">You're still the one checking.</p>
     </div>
     <div class="way new dark">
       <h3>The PodHouse way</h3>
       <ul>
-        <li><svg class="mk" viewBox="0 0 28 28" width="28" height="28" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 15l6 6L23 8"/></svg><div><h4>You explain your show once</h4><p>We keep your look, music and notes on file, and your editor sees them on every episode.</p></div></li>
-        <li><svg class="mk" viewBox="0 0 28 28" width="28" height="28" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 15l6 6L23 8"/></svg><div><h4>A real person makes the cuts</h4><p>So there are no software mistakes left for you to find and fix.</p></div></li>
-        <li><svg class="mk" viewBox="0 0 28 28" width="28" height="28" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 15l6 6L23 8"/></svg><div><h4>You stop being the editor</h4><p>A producer checks the full edit and gets anything that's off fixed. It reaches you in 72 hours.</p></div></li>
+        <li><svg class="mk" viewBox="0 0 28 28" width="28" height="28" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 15l6 6L23 8"/></svg><div><h4>You explain your show once</h4><p>We keep your look, music and notes on file<span class="wide-only">, and your editor sees them on every episode</span>.</p></div></li>
+        <li><svg class="mk" viewBox="0 0 28 28" width="28" height="28" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 15l6 6L23 8"/></svg><div><h4>A real person makes the cuts</h4><p><span class="wide-only">So there are no</span><span class="sm-only">No</span> software mistakes left for you to <span class="wide-only">find and </span>fix.</p></div></li>
+        <li><svg class="mk" viewBox="0 0 28 28" width="28" height="28" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 15l6 6L23 8"/></svg><div><h4>You stop being the editor</h4><p>A producer checks the full edit<span class="wide-only"> and gets anything that's off fixed</span>. It reaches you in 72 hours.</p></div></li>
       </ul>
       <p class="end-line">The checking is done before you press play.</p>
     </div>
@@ -164,7 +163,7 @@ if(navigator.globalPrivacyControl){window.fbq=function(){};}else{!function(f,b,e
     <div class="edit-top">
       <div>
         <h2>The Producer-Checked Edit</h2>
-        <p class="lead">Every episode gets an editor and a producer. The editor makes the cuts. The producer makes sure they're right, so that job never lands on you.</p>
+        <p class="lead">Every episode gets an editor and a producer. <span class="wide-only">The editor makes the cuts. </span>The producer makes sure <span class="wide-only">they're</span><span class="sm-only">the cuts are</span> right, so that job never lands on you.</p>
         <p class="sm">Drag along the timeline to see each cut</p>
       </div>
       <div class="media monitor" id="monitor"><img src="img/edit-1.webp" alt="" width="1280" height="720" loading="lazy" data-from="0" data-to="18" data-cam="Camera 1, wide"><img src="img/edit-2.webp" alt="" width="1280" height="720" loading="lazy" data-from="18" data-to="35" data-cam="Camera 3, the answer"><img src="img/edit-3.webp" alt="" width="1280" height="720" loading="lazy" data-from="35" data-to="48" data-cam="Camera 2, the reaction" class=on><img src="img/edit-4.webp" alt="" width="1280" height="720" loading="lazy" data-from="48" data-to="66" data-cam="Camera 3, the answer"><img src="img/edit-5.webp" alt="" width="1280" height="720" loading="lazy" data-from="66" data-to="79" data-cam="Camera 1, wide reset"><img src="img/edit-6.webp" alt="" width="1280" height="720" loading="lazy" data-from="79" data-to="100" data-cam="Camera 2, the next point"><span class="chip l" id="camName">Camera 2, the reaction</span></div>
@@ -181,7 +180,7 @@ if(navigator.globalPrivacyControl){window.fbq=function(){};}else{!function(f,b,e
           <input type="range" min="0" max="100" step="0.5" value="41" id="tlRange" aria-label="Move along the timeline to see each cut">
       </div>
     </div>
-    <div class="three">
+    <div class="three wide-only">
       <div><h3>We set the look</h3><p class="muted">Our lead producer decides how your show should look and sound, so every episode feels like yours.</p></div>
       <div><h3>A person cuts it</h3><p class="muted">Your editor watches every minute and cuts on the laugh, the reaction and the moment a point lands.</p></div>
       <div><h3>We check it before you do</h3><p class="muted">The producer reviews the full edit and sends back anything that's off. Then you get your feedback link.</p></div>
@@ -192,7 +191,7 @@ if(navigator.globalPrivacyControl){window.fbq=function(){};}else{!function(f,b,e
 <!-- WORK -->
 <section class="wrap sec" id="work">
     <h2>Don't take our word for it. Watch one.</h2>
-    <p class="lead">Real episodes, edited by us. Hit play for a quick preview, or watch a full one right here.</p>
+    <p class="lead"><span class="wide-only">Real episodes, edited by us. </span><span class="wide-only">Hit play for a quick preview, or watch a full one right here.</span><span class="sm-only">Real episodes. Swipe for more.</span></p>
     <div class="eps">
       <div class="ep big">
         <div class="media ep-screen"><video playsinline preload="none" poster="previews/overflow.jpg" src="previews/overflow.mp4" aria-label="Preview of Overflow Summit"></video><button type="button" class="play" aria-label="Play a preview of Overflow Summit"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M5.5 3.5v11l9-5.500z" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg></button></div>
@@ -214,7 +213,6 @@ if(navigator.globalPrivacyControl){window.fbq=function(){};}else{!function(f,b,e
         <div class="media ep-screen"><video playsinline preload="none" poster="previews/steadpoint-5.jpg" src="previews/steadpoint-5.mp4" aria-label="Steadpoint, episode 5"></video><button type="button" class="play" aria-label="Play Steadpoint, episode 5"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M5.5 3.5v11l9-5.500z" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg></button></div>
         <div class="cap"><div><p><b>Steadpoint</b></p><p class="sm">Episode 5</p></div></div>
       </div>
-      <button type="button" class="quiet s wide more-eps" id="moreEps" hidden>Show all 5</button>
     </div>
 </section>
 
@@ -222,7 +220,7 @@ if(navigator.globalPrivacyControl){window.fbq=function(){};}else{!function(f,b,e
 <section class="wrap sec duo">
       <div>
         <h2>What's in every edit</h2>
-        <p class="lead">The same full edit on every plan.</p>
+        <p class="lead wide-only">The same full edit on every plan.</p>
         <details class="incl" open><summary>See what is included</summary><div class="list">
           <div><b>Every camera, cut and color matched</b><p>Up to 3 angles, all with one look.</p></div>
           <div><b>Clean, even sound</b><p>Everyone easy to hear, less noise, tighter pauses.</p></div>
@@ -231,7 +229,7 @@ if(navigator.globalPrivacyControl){window.fbq=function(){};}else{!function(f,b,e
           <div><b>4K files, ready to publish</b><p>At your source resolution, for YouTube and Spotify.</p></div>
         </div></details>
       </div>
-      <div>
+      <div class="wide-only">
         <h2>Who's checking the edit?</h2>
         <p class="lead">With most options, it's still you.</p>
         <table class="cmp">
@@ -251,19 +249,19 @@ if(navigator.globalPrivacyControl){window.fbq=function(){};}else{!function(f,b,e
 <section class="dark edit" id="steps">
   <div class="wrap">
     <h2>Four steps. Zero editing on your end.</h2>
-    <p class="lead">Your episode comes back within <span data-turnaround>72</span> hours of your files landing.</p>
+    <p class="lead wide-only">Your episode comes back within <span data-turnaround>72</span> hours of your files landing.</p>
     <ol class="steps">
-      <li><h3>Record</h3><p>Set up your cameras and hit record. Want a better setup? Ask us for tips.</p></li>
-      <li><h3>Book &amp; upload</h3><p>Book your edit online, then share a Dropbox, Drive or Riverside link to your camera and audio files.</p></li>
-      <li><h3>Relax</h3><p>Your editor cuts the episode, and our producer checks it before you see it.</p></li>
-      <li><h3>Review</h3><p>Watch it online, drop timestamped notes, and we tweak until it's right. Your final files arrive by email with a download link.</p></li>
+      <li><h3>Record</h3><p>Set up your cameras and hit record.<span class="wide-only"> Want a better setup? Ask us for tips.</span></p></li>
+      <li><h3>Book &amp; upload</h3><p>Book <span class="wide-only">your edit </span>online, then share a <span class="wide-only">Dropbox, Drive or Riverside </span>link to your <span class="wide-only">camera and audio </span>files.</p></li>
+      <li><h3>Relax</h3><p>Your editor cuts the episode, and our producer checks it<span class="wide-only"> before you see it</span>.</p></li>
+      <li><h3>Review</h3><p>Watch it online<span class="wide-only">, drop timestamped notes, and we tweak until it's right</span><span class="sm-only"> and leave notes</span>. Your final files arrive by email<span class="wide-only"> with a download link</span>.</p></li>
     </ol>
   </div>
 </section>
 
 <!-- PRICING -->
 <section class="wrap sec" id="pricing">
-    <div class="price-head"><h2>Send us one episode. Judge us on that.</h2><p class="muted">Try the edit once, then go weekly if it takes the work off your plate. Every plan gets the same producer-checked edit, up to <span data-raw-length>60</span> min raw and 3 camera angles per episode.</p></div>
+    <div class="price-head"><h2>Send us one episode. Judge us on that.</h2><p class="muted">Try the edit once, then go weekly if it takes the work off your plate.<span class="wide-only"> Every plan gets the same producer-checked edit, up to <span data-raw-length>60</span> min raw and 3 camera angles per episode.</span></p></div>
     <div class="cost"><h3>What one finished episode really costs</h3>
       <ul>
         <li style="--w:.96"><span>Edit it yourself, 8 hours at $150</span><i></i><b>$1,200</b></li>
@@ -271,7 +269,8 @@ if(navigator.globalPrivacyControl){window.fbq=function(){};}else{!function(f,b,e
         <li style="--w:1"><span>Hire a full-service podcast agency</span><i></i><b>$1,250+</b></li>
         <li class="us" style="--w:.28"><span>PodHouse, checked by a producer</span><i></i><b>$350</b></li>
       </ul>
-      <p class="sm">Based on a 60-min, multi-cam episode. $150 an hour is an example, so use your own rate. Specialists: typical rates for experienced US freelancers ($750 editing, $275 color, $200 audio). Agency: a B2B podcast agency's published one-episode price, December 2026. Agencies may include more, and edit-only services can cost less.</p></div>
+      <p class="sm">Based on a 60-min, multi-cam episode. $150 an hour is an example, so use your own rate.</p>
+      <details class="how" open><summary>Where these numbers come from</summary><p class="sm">Specialists: typical rates for experienced US freelancers ($750 editing, $275 color, $200 audio). Agency: a B2B podcast agency's published one-episode price, December 2026. Agencies may include more, and edit-only services can cost less.</p></details></div>
     <p class="launch sm" data-launch><span><b>Launch pricing for new clients.</b> Weekly show and Show launch return to regular prices when the timer ends.</span><span>Ends in <b class="clock" data-launch-clock>17:30:00</b></span></p>
     <div class="plans">
         <div class="plan">
@@ -390,7 +389,7 @@ if(navigator.globalPrivacyControl){window.fbq=function(){};}else{!function(f,b,e
 </dialog>
 
 <script src="ref.js?v=1"></script>
-<script src="site.js?v=1231"></script>
+<script src="site.js?v=1232"></script>
 <script>
 /* ============ CONFIG ============ */
 const CONFIG = {
@@ -432,12 +431,10 @@ applyLaunch(); setInterval(applyLaunch, 1000);
     input.setAttribute("aria-valuetext", on.dataset.cam);
   }); }
 
-/* On a phone the long lists start folded and two episodes show first */
+/* On a phone the long lists start folded */
 document.documentElement.classList.add("js");
-{ const small = matchMedia("(max-width:760px)"), folds = $$(".get,.incl,.faq details:first-of-type"), set = () => folds.forEach(d => d.open = !small.matches);
-  set(); small.addEventListener("change", set);
-  const more = document.getElementById("moreEps"); more.hidden = false;
-  more.addEventListener("click", () => { document.querySelector(".eps").classList.add("all"); document.querySelectorAll(".ep .play")[2].focus({ preventScroll: true }); }); }
+{ const small = matchMedia("(max-width:760px)"), folds = $$(".get,.incl,.how,.faq details:first-of-type"), set = () => folds.forEach(d => d.open = !small.matches);
+  set(); small.addEventListener("change", set); }
 
 $$("[data-open]").forEach(a => a.addEventListener("click", e => {
   e.preventDefault(); const d = document.getElementById("dlg-" + a.dataset.open); if (d && d.showModal) d.showModal();

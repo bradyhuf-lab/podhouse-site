@@ -27,7 +27,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@1,6..72,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="site.css?v=1231">
+<link rel="stylesheet" href="site.css?v=1232">
 <style>
 /* booking page only */
 h1{font-size:clamp(48px,5vw,72px);max-width:900px} .intro{padding:52px 0 40px} .intro .lead{margin-top:18px;max-width:680px}
@@ -129,19 +129,21 @@ label.f{display:block;font-size:15px;font-weight:600;margin:20px 0 8px} label.f 
 
 @media (max-width:1080px){.layout{grid-template-columns:minmax(0,1fr) 340px}.panel{padding:36px 32px}.summary{padding:32px 26px 28px}.step-pill{gap:6px}}
 @media (max-width:980px){
-  .layout{grid-template-columns:minmax(0,1fr)} .summary{position:static}
+  .layout{grid-template-columns:minmax(0,1fr)} .summary{position:static} body:not(.paying) .summary{display:none}   /* the total is always in the bar at the bottom */
+  .moving .intro{display:none} .moving .prog{margin-top:22px}
   .mbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:50;justify-content:space-between;align-items:center;gap:16px;padding:10px 32px calc(12px + env(safe-area-inset-bottom));background:rgba(244,238,226,.82);-webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%);transition:transform .34s var(--ease),visibility 0s}
   .mbar.hide{transform:translateY(110%);visibility:hidden;transition:transform .34s var(--ease),visibility 0s .34s}   /* gone while the button in the page is on screen */
   body:not(.paid):not(.known) .foot{padding-bottom:calc(88px + env(safe-area-inset-bottom))}
   .mbar small{display:block;font-size:15px;line-height:1.3;color:var(--walnut)} .mbar b{display:block;font-size:21px;line-height:1.15;letter-spacing:-.03em} .mbar .btn{min-height:48px}
 }
 @media (max-width:760px){
-  h1{font-size:clamp(31px,10.2vw,42px)} .intro h1 .it,.done h2 .it{margin-top:.07em} .intro{padding:28px 0 28px} .intro .lead{margin-top:14px}
+  h1{font-size:clamp(31px,10.2vw,42px)} .intro h1 .it,.done h2 .it{margin-top:.07em} .intro{padding:22px 0 22px} .intro .lead{margin-top:14px}
   .prog{gap:6px;margin-bottom:18px} .step-pill{flex:1 1 0;font-size:0;gap:0} .step-pill i{font-size:15px} .step-pill.on{flex:0 1 auto;gap:7px;padding-right:14px;font-size:15px}
-  .panel{padding:28px 20px} .c3,.c2,.grid2{grid-template-columns:minmax(0,1fr)} .group{margin-top:32px}
+  .panel{padding:22px 18px} .c3,.c2,.grid2{grid-template-columns:minmax(0,1fr)} .group{margin-top:24px} .plans{margin-top:18px} .acts{margin-top:24px} label.f{margin:14px 0 6px} .addons{margin-top:16px}
+  .grid2.who{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px} .grid2.who>:nth-child(n+3){grid-column:1/-1} .xmore{display:block;margin-top:6px} .more .xmore{display:none} body:not(.more) [data-extra]{display:none}
   .slim .box{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 16px;align-items:center} .slim .price{grid-column:2;grid-row:1/3}
-  .plan .box{grid-template-columns:minmax(0,1fr);gap:6px;padding:20px} .plan .price{grid-column:1;grid-row:auto;text-align:left} .plan small{display:inline;margin:0 0 0 6px} .plan .was{margin-right:6px}
-  .arow{grid-template-columns:minmax(0,1fr) auto;gap:2px 16px} .arow .p{grid-column:1;grid-row:2;font-size:15px} .arow .qty{grid-column:2;grid-row:1/3}
+  .plan .box{grid-template-columns:minmax(0,1fr);gap:3px;padding:15px 16px} .plan .price{grid-column:1;grid-row:auto;text-align:left} .plan small{display:inline;margin:0 0 0 6px} .plan .was{margin-right:6px}
+  .arow{grid-template-columns:minmax(0,1fr) auto;gap:0 14px;padding:10px 0} .arow .p{grid-column:1;grid-row:2;font-size:15px} .arow .qty{grid-column:2;grid-row:1/3}
   .acts .btn{flex:1} .rev div{grid-template-columns:minmax(0,1fr) auto;gap:0 16px;padding:8px 0} .rev .k{grid-column:1} .rev div>span:nth-child(2){grid-column:1} .rev button{grid-column:2;grid-row:1/3}
   .summary{padding:30px 22px 26px} .done h2{font-size:38px!important} .portal .btn,.oto .btn,.oto .quiet{width:100%} .oto{padding:24px 20px}
   .welcome{padding-top:48px} .welcome-go>*{width:100%} .mbar{padding-left:20px;padding-right:20px} .foot{margin-top:64px} .foot nav a:last-child{display:none}
@@ -171,7 +173,7 @@ if(navigator.globalPrivacyControl){window.fbq=function(){};}else{!function(f,b,e
 <main class="wrap">
   <div class="intro">
     <h1>Book your edit. <span class="it">Takes about 3 minutes.</span></h1>
-    <p class="lead">Pick a plan, add any extras, share your files and check out.</p>
+    <p class="lead wide-only">Pick a plan, add any extras, share your files and check out.</p>
     <p class="promo" id="promo" data-launch="episode"><b>Your first episode is $199.</b> For new clients, one per show. <span data-launch><b>Weekly show $595</b> first month and <b>Show launch $999</b> end in <b class="clock" data-launch-clock>17:30:00</b></span></p>
   </div>
 
@@ -202,7 +204,7 @@ if(navigator.globalPrivacyControl){window.fbq=function(){};}else{!function(f,b,e
             <span class="desc">2 edited episodes, show look, cover art, intro & outro music, 5 clips, hosting setup, and distribution to the top 9 platforms.</span></div></label>
         </div>
         <p class="note" id="commitGroup" style="display:none"><b>3-month minimum.</b> Weekly show starts with a 3-month commitment, then continues month to month. Your first 3 months include $600 in bonuses: show setup (look, grade and intro bumper), a custom thumbnail template and 4 vertical clips.</p>
-        <p class="help" style="margin-top:20px">Recording weekly? <b>Weekly show</b> works out to $213 an episode, and pays for itself by your third episode of the month.</p>
+        <p class="help wide-only" style="margin-top:20px">Recording weekly? <b>Weekly show</b> works out to $213 an episode, and pays for itself by your third episode of the month.</p>
       </section>
 
       <!-- STEP 2 EPISODE -->
@@ -255,27 +257,27 @@ if(navigator.globalPrivacyControl){window.fbq=function(){};}else{!function(f,b,e
         <h2>Your details & files</h2>
         <p class="muted">So your producer has everything before the edit starts.</p>
         <div class="xsum" id="xsum"></div>
-        <div class="grid2">
+        <div class="grid2 who">
           <div><label class="f" for="fname">First name</label><input type="text" id="fname" autocomplete="given-name" required></div>
           <div><label class="f" for="lname">Last name</label><input type="text" id="lname" autocomplete="family-name" required></div>
           <div><label class="f" for="email">Email</label><input type="email" id="email" autocomplete="email" required></div>
-          <div data-optional><label class="f" for="phone">Phone <span>(optional)</span></label><input type="tel" id="phone" autocomplete="tel"></div>
+          <div data-optional data-extra><label class="f" for="phone">Phone <span>(optional)</span></label><input type="tel" id="phone" autocomplete="tel"></div>
           <div><label class="f" for="show">Show name <span id="showReq"></span></label><input type="text" id="show" placeholder="The Morning Build"></div>
-          <div data-optional><label class="f" for="hosts">Host & guest names <span>(for titles)</span></label><input type="text" id="hosts" placeholder="Jordan Lee, guest: Sam Ortiz"></div>
+          <div data-optional data-extra><label class="f" for="hosts">Host & guest names <span>(for titles)</span></label><input type="text" id="hosts" placeholder="Jordan Lee, guest: Sam Ortiz"></div>
         </div>
 
         <label class="f" for="files">File link <span>(Dropbox, Google Drive, Riverside, Frame.io)</span></label>
         <input type="url" id="files" placeholder="https://www.dropbox.com/…">
         <label class="tick"><input type="checkbox" id="later"> I'll email my file link after I book</label>
-        <p class="note" style="margin-top:8px"><b>Heads up:</b> Please share the link only once <b>every camera and audio file</b> has finished uploading, and anyone with the link can download them. Missing files are the #1 cause of delays.</p>
+        <p class="note" style="margin-top:8px"><b>Heads up:</b> Please share the link only once <b>every camera and audio file</b> has finished uploading, and anyone with the link can download them.<span class="wide-only"> Missing files are the #1 cause of delays.</span></p>
 
         <button type="button" class="xmore" id="xmore" aria-expanded="false">Add optional details (guest names, a show you like, notes)</button>
         <div class="grid2" data-optional>
-          <div><label class="f" for="ref">Reference video <span>(a show whose look you like)</span></label><input type="url" id="ref" placeholder="https://youtube.com/…"></div>
+          <div data-extra><label class="f" for="ref">Reference video <span>(a show whose look you like)</span></label><input type="url" id="ref" placeholder="https://youtube.com/…"></div>
           <div><label class="f" for="heard">How did you hear about us?</label>
             <select id="heard"><option value="">Please select…</option><option>Instagram / Facebook ad</option><option>Instagram</option><option>YouTube</option><option>Google</option><option>Friend or referral</option><option>Podcast</option><option>Other</option></select></div>
         </div>
-        <div data-optional><label class="f" for="notes">Notes for your editor <span>(optional)</span></label>
+        <div data-optional data-extra><label class="f" for="notes">Notes for your editor <span>(optional)</span></label>
         <textarea id="notes" placeholder="Cut the first 5 minutes of mic checks. Our intro music is in the folder."></textarea></div>
       </section>
 
@@ -349,13 +351,13 @@ const LENGTH = { "60": 0, "90": 75, "120": 150 };   // extra per episode
 const RUSH = 100;                                   // per episode
 const ADDONS = [
   { id: "social", name: "Grow on Social bundle", desc: "5 captioned vertical clips + a custom thumbnail. Most popular, save $21", price: 219, unit: "ep", max: 10 },
-  { id: "teaser", name: "Episode teaser",          desc: "The best moments, cut into a 60-second opener that keeps people watching", price: 125, unit: "ep", max: 10 },
+  { id: "teaser", name: "Episode teaser",          desc: "The best moments, cut into a 60-second opener that keeps people watching", short: "A 60-second opener cut from the best moments", price: 125, unit: "ep", max: 10 },
   { id: "clip",   name: "Vertical clips",          desc: "Captioned 9:16 cuts for Reels, Shorts & TikTok", price: 50,  unit: "clip", max: 20 },
   { id: "thumb",  name: "Custom thumbnail",        desc: "Designed YouTube thumbnail, 2 options",          price: 40,  unit: "ep",   max: 10 },
   { id: "caps",   name: "Captions + SRT",          desc: "Burned-in captions or an SRT file",              price: 40,  unit: "ep",   max: 10 },
   { id: "lower",  name: "Lower thirds & graphics", desc: "Name titles, sponsor and topic cards",           price: 50,  unit: "ep",   max: 10 },
   { id: "notes",  name: "Show notes",              desc: "Summary, timestamps and links",                  price: 50,  unit: "ep",   max: 10 },
-  { id: "pub",    name: "Distribution",            desc: "We publish to your podcast host, which sends it to Apple, Spotify, YouTube & more in one go", price: 40, unit: "ep", max: 10 }
+  { id: "pub",    name: "Distribution",            desc: "We publish to your podcast host, which sends it to Apple, Spotify, YouTube & more in one go", short: "We publish to your podcast host, out to Apple, Spotify & more", price: 40, unit: "ep", max: 10 }
 ];
 const LAUNCH_PRICES = { episode: 199, weekly: 595, launch: 999 };   // launch pricing for new clients during the countdown (first episode / first month / one-time); the worker re-checks
 const COUPONS = {};                                     // promo codes typed in the box (none right now)
@@ -441,7 +443,7 @@ if (trial) {
 
 // build add-on rows
 $("#addonList").innerHTML = ADDONS.map(a => `
-  <div class="arow" data-row="${a.id}"><div><b>${a.name}</b><span class="desc">${a.desc}</span></div>
+  <div class="arow" data-row="${a.id}"><div><b>${a.name}</b><span class="desc">${a.short ? `<span class="wide-only">${a.desc}</span><span class="sm-only">${a.short}</span>` : a.desc}</span></div>
   <span class="p">${money(a.price)}<small> /${a.unit}</small></span>
   <div class="qty" data-q="${a.id}"><button type="button" data-d="-1" aria-label="Remove ${a.name}">−</button><span>0</span><button type="button" data-d="1" aria-label="Add ${a.name}">+</button></div></div>`).join("");
 
@@ -508,6 +510,7 @@ function render() {
     + `<div class="t"><span>Your total</span><span>${money(c.total)}</span></div><p><button type="button" data-edit="1">Change length or cameras</button><button type="button" data-edit="2">Add extras</button></p>`;
   // steps
   $$(".stage").forEach(s => s.classList.toggle("on", +s.dataset.stage === state.step));
+  document.body.classList.toggle("moving", state.step > 0); document.body.classList.toggle("paying", state.step >= 4);   // phones drop the intro after step 1 and show the full order at the end
   $$(".step-pill").forEach((p, i) => { p.classList.toggle("on", i === state.step); p.classList.toggle("done", i < state.maxStep && i !== state.step); p.disabled = i > state.maxStep; if (i === state.step) p.setAttribute("aria-current", "step"); else p.removeAttribute("aria-current"); });
   const detour = trial && state.step < 3;   // express visitor editing length, cameras or extras
   const last = state.step === 4, done = state.step === 5;

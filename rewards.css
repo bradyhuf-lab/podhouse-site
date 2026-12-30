@@ -14,4 +14,5 @@
 @media (prefers-reduced-motion:reduce){.party i{animation:none!important}}
 /* on the website the whole picture is a "what if", so it gets the amber tint */
 .pile .maybe{border:1.5px dashed rgba(244,188,85,.8);background:rgba(244,188,85,.13)} .frame.maybe{background:rgba(244,188,85,.13)}
-@media (max-width:760px){.big-say{font-size:40px}}
+@media (max-width:760px){.big-say{font-size:36px} .game{margin-top:30px;padding:24px 18px 20px;gap:20px} .big-say+p{margin-top:4px;font-size:17px} .game .sm{padding-top:14px} .game .sm.plain{margin-top:-12px} .if-say{margin-top:4px} .what-if label{gap:4px}
+  .season-row{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px} .frame{aspect-ratio:auto;height:46px;padding:4px 8px;font-size:14px;line-height:1.2;border-radius:9px}}

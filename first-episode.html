@@ -22,7 +22,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@1,6..72,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="site.css?v=1231">
+<link rel="stylesheet" href="site.css?v=1232">
 <style>
 /* ad page only */
 main{display:flex;flex-direction:column}
@@ -67,9 +67,9 @@ form{display:flex;flex-direction:column;gap:28px} .deal-r h3{font-size:26px;lett
 @media (max-width:1080px){.quote blockquote{font-size:30px}.deal-l{padding:40px 32px}.deal-r{padding:40px 32px}.c4>div{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:860px){.deal{grid-template-columns:1fr}}
 @media (max-width:760px){
-  h1{font-size:clamp(38px,11.3vw,44px)} .hero{padding-top:28px} .quote{margin-top:64px} .quote blockquote{font-size:25px}
-  .deal-l{padding:32px 24px} .deal-r{padding:32px 24px} .offer{margin-top:24px} .amt{font-size:72px} .deal-l ul{margin:24px 0 22px} form{gap:24px}
-  .fields{grid-template-columns:1fr} .send .btn{width:100%} .ai{gap:44px;margin-top:28px} .end h2{font-size:40px}
+  h1{font-size:clamp(38px,11.3vw,44px)} .hero{padding-top:24px} .quote{margin-top:44px} .quote blockquote{font-size:21px;line-height:1.35} .promise{font-size:21px} .promise+.lead{margin-top:6px}
+  .deal-l{padding:26px 20px} .deal-r{padding:26px 20px} .offer{margin-top:16px;font-size:21px} .amt{margin-top:6px;font-size:60px} .spots{margin-top:10px} .spots+.muted{font-size:15px} .deal-l ul{margin:16px 0 14px} .deal-l li{padding:8px 0;line-height:1.4} form{gap:20px} .opts legend{margin-bottom:8px}
+  .fields{grid-template-columns:1fr;gap:14px} .send{gap:12px;padding-top:16px} .send .btn{width:100%} .ai{gap:0;margin-top:22px} .end h2{font-size:36px}
   .stick{position:fixed;left:0;right:0;bottom:0;z-index:50;display:flex;justify-content:space-between;align-items:center;padding:10px 20px calc(12px + env(safe-area-inset-bottom));background:rgba(244,238,226,.82);-webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%);transition:transform .34s var(--ease),visibility 0s}
   .stick.hide{transform:translateY(110%);visibility:hidden;transition:transform .34s var(--ease),visibility 0s .34s}
   .stick b{display:block;font-size:21px;line-height:1.1;letter-spacing:-.03em} .stick .btn{min-height:48px}
@@ -96,7 +96,7 @@ if(navigator.globalPrivacyControl){window.fbq=function(){};}else{!function(f,b,e
 <section class="wrap hero" id="top">
     <h1>Hire an editor whose work <span class="it">you don't have to redo.</span></h1>
     <div class="hero-row">
-      <div class="pitch"><p class="promise">Your first episode is $199, normally $350.</p><p class="lead">You record and send us the files. A real editor cuts between your cameras, matches the color and cleans up the audio. Then our lead producer checks the full edit before you see it. Your feedback link lands within 72 hours of all your files arriving.</p></div>
+      <div class="pitch"><p class="promise">Your first episode is $199, normally $350.</p><p class="lead">You record and send us the files. A real editor cuts <span class="wide-only">between your cameras, matches the color and cleans up the audio</span><span class="sm-only">your episode</span>. Then our lead producer checks the full edit before you see it. Your feedback link lands within 72 hours of all your files arriving.</p></div>
       <div class="hero-act" id="heroAct"><a href="#eligibility" class="btn">Check if my show qualifies</a><p class="sm">Unlimited revisions for 14 days, and a full refund in that time if you don't love it.</p></div>
     </div>
     <div class="media drag ba" id="ba">
@@ -112,7 +112,7 @@ if(navigator.globalPrivacyControl){window.fbq=function(){};}else{!function(f,b,e
 
 <!-- PRODUCER -->
 <section class="wrap" id="producer">
-    <figure class="quote"><blockquote>“I’m Brady, PodHouse’s lead producer. I check the full edit before you ever see it, so you review a finished episode instead of managing an editor.”</blockquote><figcaption class="muted">Brady, lead producer</figcaption></figure>
+    <figure class="quote"><blockquote>“I’m Brady, PodHouse’s lead producer. I check the full edit before you ever see it, so you review a finished episode instead of managing an editor.”</blockquote><figcaption class="muted wide-only">Brady, lead producer</figcaption></figure>
 </section>
 
 <!-- OFFER + ELIGIBILITY (on a computer the sample episodes come first, see .work in the styles) -->
@@ -123,10 +123,10 @@ if(navigator.globalPrivacyControl){window.fbq=function(){};}else{!function(f,b,e
         <h3 class="offer">The Producer-Checked Edit</h3>
         <p class="amt">$199 <s>$350</s></p>
         <p class="spots">Only 2 new shows a month, January spots open</p>
-        <p class="muted">Launch pricing for new clients. One per show. Regular price is $350.</p>
-        <ul><li class="val"><b>One full episode edit</b><b>$350</b></li><li>Cut by a real editor who watches every minute</li><li>Checked by our lead producer before you see it</li><li>Up to 3 cameras matched, audio cleaned and leveled</li><li>Your intro, outro, music and sponsor reads placed in</li><li>Up to 60 minutes of raw footage</li><li>Final file at your source resolution, up to 4K</li><li>Unlimited revisions for 14 days</li><li class="val"><b>1 custom thumbnail</b><b>$40</b></li><li class="val"><b>Show notes</b><b>$50</b></li><li class="val"><b>Total value</b><b>$440</b></li><li class="val"><b>You pay</b><b>$199</b></li></ul>
+        <p class="muted">Launch pricing for new clients. One per show.<span class="wide-only"> Regular price is $350.</span></p>
+        <ul><li class="val"><b>One full episode edit</b><b>$350</b></li><li class="wide-only">Cut by a real editor who watches every minute</li><li class="wide-only">Checked by our lead producer before you see it</li><li>Up to 3 cameras matched, audio cleaned and leveled</li><li>Your intro, outro, music and sponsor reads placed in</li><li>Up to 60 minutes of raw footage</li><li class="wide-only">Final file at your source resolution, up to 4K</li><li>Unlimited revisions for 14 days</li><li class="val"><b>1 custom thumbnail</b><b>$40</b></li><li class="val"><b>Show notes</b><b>$50</b></li><li class="val"><b>Total value</b><b>$440</b></li><li class="val"><b>You pay</b><b>$199</b></li></ul>
         <p><b>Risk-free first episode</b></p>
-        <p class="sm">Don't love it? Tell us within 14 days of your feedback link and you get every dollar back (you just can't use that edit). You get unlimited revisions in that time too.</p>
+        <p class="sm">Don't love it? Tell us within 14 days of your feedback link and you get every dollar back (you just can't use that edit).<span class="wide-only"> You get unlimited revisions in that time too.</span></p>
       </div>
       <div class="deal-r" id="eligibility">
         <form id="elig" novalidate>
@@ -142,7 +142,7 @@ if(navigator.globalPrivacyControl){window.fbq=function(){};}else{!function(f,b,e
           </div>
           <p class="errsum" id="errsum" role="alert" tabindex="-1"></p>
           <div class="send"><div id="quote" aria-live="polite"><p class="tot" id="tot">$199</p><p class="sm" id="totNote">Up to 60 minutes and 3 cameras. No payment on this step</p></div><button type="submit" class="btn" id="eligBtn"><span id="eligTxt">See if I qualify</span></button></div>
-          <p class="sm">We use your answers to check the fit, price your episode and follow up about booking. See our <a href="/privacy">Privacy Policy</a>. We take 2 new shows a month so every edit gets producer review.</p>
+          <p class="sm">We use your answers to check the fit, price your episode and follow up about booking. See our <a href="/privacy">Privacy Policy</a>.<span class="wide-only"> We take 2 new shows a month so every edit gets producer review.</span></p>
         </form>
         <div class="route" id="routeReview">
         <h3>Thanks, we'll confirm fit and price</h3>
@@ -162,7 +162,7 @@ if(navigator.globalPrivacyControl){window.fbq=function(){};}else{!function(f,b,e
 <!-- WORK -->
 <section class="wrap sec" id="work">
     <h2>Don't take our word for it. Watch one.</h2>
-    <p class="lead">Real episodes, edited by us. Your first episode gets the same full edit.</p>
+    <p class="lead"><span class="wide-only">Real episodes, edited by us. </span><span class="wide-only">Your first episode gets the same full edit.</span><span class="sm-only">Real episodes. Swipe for more.</span></p>
     <div class="eps">
       <div class="ep big">
         <div class="media ep-screen"><video playsinline preload="none" poster="previews/overflow.jpg" src="previews/overflow.mp4" aria-label="Overflow Summit, conversation"></video><button type="button" class="play" aria-label="Play Overflow Summit, conversation"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M5.5 3.5v11l9-5.500z" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg></button></div>
@@ -182,9 +182,9 @@ if(navigator.globalPrivacyControl){window.fbq=function(){};}else{!function(f,b,e
 <!-- CRAFT + COMPARE -->
 <section class="wrap sec" id="craft">
     <h2>The missing producer</h2>
-    <p class="lead craft-lead">When you're the host and the editor, you're the bottleneck. When you hire an editor but still catch the mistakes and write the notes, you still have the job. We put a producer between the edit and you.</p>
+    <p class="lead craft-lead"><span class="wide-only">When you're the host and the editor, you're the bottleneck. </span>When you hire an editor but still catch the mistakes and write the notes, you still have the job. We put a producer between the edit and you.</p>
     <div class="duo ai">
-      <div class="list">
+      <div class="list wide-only">
         <div><h3>We set the look</h3><p>Our producer decides how your show should look and sound.</p></div>
         <div><h3>A real editor cuts it</h3><p>Your editor watches every minute and cuts for the reaction, not just whoever's talking.</p></div>
         <div><h3>We check it before you do</h3><p>The producer reviews the full edit and sends back anything that's off. Then you get your feedback link.</p></div>
@@ -208,8 +208,8 @@ if(navigator.globalPrivacyControl){window.fbq=function(){};}else{!function(f,b,e
     <h2>Three steps. No editor to manage.</h2>
     <ol class="steps">
       <li><h3>Book &amp; upload</h3><p>Pay online, then share a link to your camera and audio files.</p></li>
-      <li><h3>We edit</h3><p>Your editor cuts, matches color and mixes the audio. Then our producer checks the full edit.</p></li>
-      <li><h3>You review</h3><p>Watch a finished episode, and leave notes right on the video if you want changes. Once you approve, we email your final files.</p></li>
+      <li><h3>We edit</h3><p>Your editor cuts, matches color and mixes the audio. <span class="wide-only">Then our producer checks the full edit.</span><span class="sm-only">Our producer checks it.</span></p></li>
+      <li><h3>You review</h3><p>Watch a finished episode<span class="wide-only">, and leave notes right on the video if you want changes</span><span class="sm-only"> and leave notes</span>. Once you approve, we email your final files.</p></li>
     </ol>
   </div>
 </section>
@@ -245,7 +245,7 @@ if(navigator.globalPrivacyControl){window.fbq=function(){};}else{!function(f,b,e
 <footer class="dark end">
   <div class="wrap">
     <h2>Send us the episode you've been putting off editing.</h2>
-    <p class="lead">$199 for your first episode, checked by our lead producer before you see it. If you don't love it, tell us within 14 days for a full refund.</p>
+    <p class="lead wide-only">$199 for your first episode, checked by our lead producer before you see it. If you don't love it, tell us within 14 days for a full refund.</p>
     <a href="#eligibility" class="btn">Check if my show qualifies</a>
     <div class="foot-b first">
       <a href="#top" class="wordmark">podhouse<b>.</b></a>
@@ -258,7 +258,7 @@ if(navigator.globalPrivacyControl){window.fbq=function(){};}else{!function(f,b,e
 
 <div class="stick hide" id="stick"><p><b>$199</b><span class="sm">First episode</span></p><a href="#eligibility" class="btn s">See if I qualify</a></div>
 <script src="ref.js?v=1"></script>
-<script src="site.js?v=1231"></script>
+<script src="site.js?v=1232"></script>
 <script>
 const CONFIG = {
   leadApi: "https://checkout.podhouse.media/lead",                 // checkout worker: saves each form to Notion (Status "Lead")
