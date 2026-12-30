@@ -86,7 +86,7 @@ The worker adds the 3 columns (Pay fingerprint, Show key, Promo check) to the Bo
 Tip: make a Notion view filtered to Status = Check promo.
 
 ## Trial extras (added 2026-12-29)
-A $199 first episode booked through /first-episode includes 1 custom thumbnail and 1 vertical clip (`TRIAL_EXTRAS` in worker.js). They're never charged; they're added to the order's **Extras** so Notion and the portal list them as work to deliver. Any the client buys are added on top. The note at the end, `(1 thumbnail and 1 clip included in the trial at $0)`, is how the portal knows which ones weren't paid for, so keep its wording. Redeploy the worker (`wrangler deploy`) before publishing the page that promises them.
+A $199 first episode booked through /first-episode includes 1 custom thumbnail and show notes (`TRIAL_EXTRAS` in worker.js). They're never charged; they're added to the order's **Extras** so Notion and the portal list them as work to deliver. Any the client buys are added on top. The note at the end, `(1 thumbnail and 1 show notes included in the trial at $0)`, is how the portal knows which ones weren't paid for, so keep its wording. Redeploy the worker (`wrangler deploy`) before publishing the page that promises them.
 
 ## Launch pricing (replaces FIRST149, 2026-12-21)
 New clients within the 17h 30m countdown from their first visit get Weekly show's first month at $595 and Show launch at $999. Per episode is always $350, with the first episode covered by the money-back guarantee.

@@ -21,6 +21,7 @@ const RUSH = 100;                                   // per episode
 const EXTRA_CAM = 35;                               // per camera angle over 3, per episode
 const ADDONS = {
   social: { name: "Grow on Social bundle (5 captioned clips + thumbnail)", price: 219, max: 10 },
+  teaser: { name: "Episode teaser (60-second opener)", price: 75, max: 10 },
   clip:  { name: "Vertical clips", price: 50, max: 20 },
   thumb: { name: "Custom thumbnail", price: 40, max: 10 },
   caps:  { name: "Captions + SRT", price: 40, max: 10 },
@@ -28,7 +29,7 @@ const ADDONS = {
   notes: { name: "Show notes", price: 50, max: 10 },
   pub:   { name: "Distribution to Apple, Spotify & YouTube", price: 40, max: 10 },
 };
-const TRIAL_EXTRAS = { thumb: 1, clip: 1 };          // included in the $199 trial from /first-episode, never charged
+const TRIAL_EXTRAS = { thumb: 1, notes: 1 };          // included in the $199 trial from /first-episode, never charged
 const LAUNCH_PRICES = { episode: 199, weekly: 595, launch: 999 };  // launch pricing for new clients (Per episode: first episode only; Weekly show: first month only)
 const LAUNCH_MS = 18.5 * 36e5;                      // Weekly show and Show launch only: 17h 30m countdown from a visitor's first visit + 1h grace for checkout (soft check)
 const PROMO_CODES = ["LAUNCH", "FIRST149", "FIRST99"];   // past codes, so the repeat check still finds old bookings
@@ -101,7 +102,7 @@ async function checkout(o, env, req) {
   const orderId = "PH-" + Date.now().toString(36).toUpperCase();
   const make = { ...(o.addons || {}) };   // what we have to deliver: extras they bought, plus the trial's. The portal reads "Name xN" as the work to do and the note at the end as the part that was $0, so keep both formats.
   if (trial) for (const [id, n] of Object.entries(TRIAL_EXTRAS)) make[id] = Math.max(0, int(make[id])) + n;
-  const extras = Object.entries(make).filter(([id, q]) => ADDONS[id] && int(q) > 0).map(([id, q]) => `${ADDONS[id].name} x${int(q)}`).join(", ") + (trial ? " (1 thumbnail and 1 clip included in the trial at $0)" : "");
+  const extras = Object.entries(make).filter(([id, q]) => ADDONS[id] && int(q) > 0).map(([id, q]) => `${ADDONS[id].name} x${int(q)}`).join(", ") + (trial ? " (1 thumbnail and 1 show notes included in the trial at $0)" : "");
   const meta = {
     order_id: orderId, plan: o.plan, term: o.term || "", episodes: String(eps), raw_length: String(o.length || "60"),
     cameras: o.cameras || "", turnaround: rush ? "Rush 24h" : "Standard 72h", extras: extras || "None", promo: codeUsed,

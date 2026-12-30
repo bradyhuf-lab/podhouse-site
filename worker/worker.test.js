@@ -223,23 +223,30 @@ describe("trial extras at checkout", () => {
   const cents = () => { let t = 0; for (let i = 0; sent.has(`line_items[${i}][quantity]`); i++) t += sent.get(`line_items[${i}][quantity]`) * sent.get(`line_items[${i}][price_data][unit_amount]`); return t; };
   const trial = { coupon: "LAUNCH", offer: "first-episode" }, extras = () => sent.get("metadata[extras]");
 
-  it("lists the included thumbnail and clip on a trial order and still charges $199", async () => {
+  it("lists the included thumbnail and show notes on a trial order and still charges $199", async () => {
     assert.equal((await book({ ...trial, total: 199 })).status, 200);
     assert.equal(cents(), 19900);
-    assert.equal(extras(), "Custom thumbnail x1, Vertical clips x1 (1 thumbnail and 1 clip included in the trial at $0)");
+    assert.equal(extras(), "Custom thumbnail x1, Show notes x1 (1 thumbnail and 1 show notes included in the trial at $0)");
   });
 
   it("charges only for the ones bought on top, and lists the full number to deliver", async () => {
-    assert.equal((await book({ ...trial, addons: { clip: 2, thumb: 1 }, total: 339 })).status, 200);
+    assert.equal((await book({ ...trial, addons: { notes: 2, thumb: 1 }, total: 339 })).status, 200);
     assert.equal(cents(), 33900);
-    assert.match(extras(), /Vertical clips x3/);
+    assert.match(extras(), /Show notes x3/);
     assert.match(extras(), /Custom thumbnail x2/);
-    assert.match(extras(), / \(1 thumbnail and 1 clip included in the trial at \$0\)$/);
+    assert.match(extras(), / \(1 thumbnail and 1 show notes included in the trial at \$0\)$/);
+  });
+
+  it("sells the episode teaser at $75, on its own or on a trial", async () => {
+    assert.equal((await book({ ...trial, addons: { teaser: 1 }, total: 274 })).status, 200);
+    assert.equal(cents(), 27400);
+    assert.match(extras(), /Episode teaser \(60-second opener\) x1/);
+    assert.doesNotMatch(extras(), /Vertical clips/);
   });
 
   it("adds one set to a multi-episode trial order", async () => {
     assert.equal((await book({ ...trial, episodes: 2, total: 549 })).status, 200);
-    assert.match(extras(), /Custom thumbnail x1, Vertical clips x1/);
+    assert.match(extras(), /Custom thumbnail x1, Show notes x1/);
   });
 
   it("keeps the $199 first episode after the countdown, but not the timed plans", async () => {
