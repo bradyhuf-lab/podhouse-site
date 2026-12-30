@@ -246,7 +246,7 @@ if(navigator.globalPrivacyControl){window.fbq=function(){};}else{!function(f,b,e
       <section class="stage" data-stage="2">
         <h2>Add extras</h2>
         <p class="muted">Optional. Priced per episode, so you can change them anytime.</p>
-        <p class="note" id="trialInc" hidden>Your first episode already includes <b>1 custom thumbnail and 1 vertical clip</b>. Anything you add here is on top of that.</p>
+        <p class="note" id="trialInc" hidden>Your first episode already includes <b>1 custom thumbnail and show notes</b>. Anything you add here is on top of that.</p>
         <div class="addons" id="addonList"></div>
       </section>
 
@@ -348,6 +348,7 @@ const LENGTH = { "60": 0, "90": 75, "120": 150 };   // extra per episode
 const RUSH = 100;                                   // per episode
 const ADDONS = [
   { id: "social", name: "Grow on Social bundle", desc: "5 captioned vertical clips + a custom thumbnail. Most popular, save $21", price: 219, unit: "ep", max: 10 },
+  { id: "teaser", name: "Episode teaser",          desc: "The best moments, cut into a 60-second opener that keeps people watching", price: 125, unit: "ep", max: 10 },
   { id: "clip",   name: "Vertical clips",          desc: "Captioned 9:16 cuts for Reels, Shorts & TikTok", price: 50,  unit: "clip", max: 20 },
   { id: "thumb",  name: "Custom thumbnail",        desc: "Designed YouTube thumbnail, 2 options",          price: 40,  unit: "ep",   max: 10 },
   { id: "caps",   name: "Captions + SRT",          desc: "Burned-in captions or an SRT file",              price: 40,  unit: "ep",   max: 10 },
@@ -373,7 +374,7 @@ const EXTRA_CAM = 35;   // per extra camera angle over 3, per episode
 /* The $199 first episode is for every new client, with no deadline (introOn). The worker still checks new client and one per show.
    Weekly show ($595 first month) and Show launch ($999) run 17h 30m from a visitor's first visit. That's a real deadline: when the timer
    ends those prices disappear here and the checkout worker refuses them.
-   adOffer = qualified on /first-episode: same $199, plus the trial's included thumbnail and clip. */
+   adOffer = qualified on /first-episode: same $199, plus the trial's included thumbnail and show notes. */
 const LAUNCH_HOURS = 17.5;
 const launch = (() => {
   let t = Date.now();
@@ -382,7 +383,7 @@ const launch = (() => {
   return { firstSeen: t, end, get live() { return Date.now() < this.end; } };
 })();
 const adOffer = (() => { let on = new URLSearchParams(location.search).get("from") === "trial"; try { on = on || localStorage.getItem("ph_offer") === "first-episode"; } catch (e) {} return { on }; })();
-const trialOn = () => adOffer.on && val("plan") === "episode";   // the trial includes 1 custom thumbnail and 1 vertical clip; the worker adds them to the order
+const trialOn = () => adOffer.on && val("plan") === "episode";   // the trial includes 1 custom thumbnail and show notes; the worker adds them to the order
 let introOn = true; try { introOn = localStorage.ph_intro_used !== "1"; } catch (e) {}
 const launchOn = plan => launch.live || (plan === "episode" && (adOffer.on || introOn));
 function launchOff() {   // the worker said no (returning client, or this show already used it): show regular prices from now on
@@ -464,7 +465,7 @@ function calc() {
     lines.push([`${plan.name} × ${eps}`, plan.price * eps]); sub += plan.price * eps;
     const free = Math.floor(eps / 4);
     if (free) { lines.push([`Buy 3, get 1 free × ${free}`, -plan.price * free]); sub -= plan.price * free; }
-    if (trialOn()) lines.push(["With your first episode: 1 custom thumbnail, 1 vertical clip", 0]);
+    if (trialOn()) lines.push(["With your first episode: 1 custom thumbnail, show notes", 0]);
   } else { lines.push([plan.name + (plan.recurring ? " (first month)" : ""), plan.price]); sub += plan.price; }
   if (val("plan") === "weekly") {
     lines.push(["Bonuses: setup, thumbnail template, 4 clips", 0]);
@@ -519,7 +520,7 @@ function render() {
 
 function buildReview(c) {
   const files = $("#later").checked ? "Sharing after booking" : ($("#files").value || "—");
-  const ex = [...(trialOn() ? ["1 custom thumbnail and 1 vertical clip (included)"] : []), ...ADDONS.filter(a => state.addons[a.id]).map(a => `${a.name} × ${state.addons[a.id]}`)].join(", ") || "None";
+  const ex = [...(trialOn() ? ["1 custom thumbnail and show notes (included)"] : []), ...ADDONS.filter(a => state.addons[a.id]).map(a => `${a.name} × ${state.addons[a.id]}`)].join(", ") || "None";
   const rows = [
     ["Plan", c.plan.name + (val("plan") === "episode" ? ` × ${state.episodes}` : ""), 0],
     ["Episode", `${$(`input[name=length]:checked`).closest(".pick").querySelector(".name").textContent}, ${3 + state.extraCams > 3 ? (3 + state.extraCams) + " cameras" : "up to 3 cameras"}, ${val("speed") === "rush" ? "rush 24h" : "standard 72h"}`, 1],
