@@ -15,7 +15,7 @@ async function sign(payload, secret, t = Math.floor(Date.now() / 1000)) {
 function env(extra = {}) {
   return {
     ALLOWED_ORIGIN: ORIGIN,
-    SITE_URL: ORIGIN,
+    PORTAL_URL: "https://portal.podhouse.media", SITE_URL: ORIGIN,
     STRIPE_SECRET_KEY: "sk_test_dummy",
     STRIPE_WEBHOOK_SECRET: SECRET,
     NOTION_TOKEN: "ntn_dummy",
@@ -281,5 +281,12 @@ describe("trial extras at checkout", () => {
     assert.equal((await book({ ref: "MAYA7K", total: 350 })).status, 200); assert.equal(ref(), "MAYA7K");
     await book({ ref: "MAYA7K", ref_v: "a".repeat(32), total: 350 }); assert.equal(new URLSearchParams(sent).get("metadata[ref_v]"), "a".repeat(32)); await book({ ref: "MAYA7K", ref_v: "x", total: 350 }); assert.equal(new URLSearchParams(sent).get("metadata[ref_v]"), null);
     for (const bad of ["", "maya7k", "MAYA7K<script>", "OOOOOO"]) { await book({ ref: bad, total: 350 }); assert.equal(ref(), null); }
+  });
+
+  it("sells extras for a free episode at full price, and never the episode or a discount", async () => {
+    const x = { plan: "extras", from: "portal", project: 41, addons: { clip: 2, notes: 1 }, speed: "rush", length: "90", extra_cams: 1, total: 360 }, lines = () => [...new URLSearchParams(sent)].filter(([k]) => /unit_amount/.test(k)).map(([, v]) => +v);
+    assert.equal((await book(x)).status, 200); assert.deepEqual(lines().sort((a, b) => a - b), [3500, 5000, 5000, 7500, 10000]); assert.equal(new URLSearchParams(sent).get("metadata[project]"), "41"); assert.match(extras(), /Vertical clips x2, Show notes x1/); assert.match(new URLSearchParams(sent).get("success_url"), /#project\/41$/);
+    for (const bad of [{ ...x, from: "" }, { ...x, project: 0 }, { ...x, project: "x" }, { ...x, addons: {}, speed: "standard", length: "60", extra_cams: 0, total: 0 }, { ...x, total: 1 }]) { sent = null; assert.equal((await book(bad)).status, 400); assert.equal(sent, null); }
+    assert.equal((await book({ ...x, coupon: "LAUNCH" })).status, 200); assert.equal(lines().reduce((a, b) => a + b, 0) , 31000);
   });
 });

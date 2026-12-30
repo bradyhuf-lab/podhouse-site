@@ -15,6 +15,7 @@ const PLANS = {
   episode: { name: "Per episode", price: 350 },
   weekly:  { name: "Weekly show", price: 850, recurring: true },
   launch:  { name: "Show launch", price: 1500, episodes: 2 },
+  extras:  { name: "Extras for a free episode", price: 0 },   // from the client portal only: add-ons for an episode they earned by referring a show. The episode was already booked there
 };
 const LENGTH = { "60": 0, "90": 75, "120": 150 };   // extra per episode
 const RUSH = 100;                                   // per episode
@@ -59,7 +60,7 @@ export default {
 // ---------- checkout ----------
 async function checkout(o, env, req) {
   const plan = PLANS[o.plan];
-  if (!plan) throw userErr("Please pick a plan.");
+  if (!plan || (o.plan === "extras" && (o.from !== "portal" || !int(o.project)))) throw userErr("Please pick a plan.");
   if (!/^\S+@\S+\.\S+$/.test(o.email || "")) throw userErr("Please enter a valid email.");
   const eps = o.plan === "episode" ? clamp(int(o.episodes), 1, 12) : (plan.episodes || 1);
   const lenX = LENGTH[String(o.length)] ?? 0;
@@ -84,7 +85,7 @@ async function checkout(o, env, req) {
     add(free ? `Episode edit (buy 3, get 1 free: ${free} free)` : "Episode edit", plan.price, launchOk ? paid - 1 : paid);
   } else if (o.plan === "weekly") {
     add("Weekly show (up to 4 episodes a month, 3-month minimum)", plan.price, 1, true);
-  } else {
+  } else if (o.plan === "launch") {
     add(`Show launch${launchOk ? " (launch pricing)" : ""} (2 episodes, show look, cover art, intro/outro music, 5 clips, hosting setup, distribution to top 9 platforms)`, launchOk ? LAUNCH_PRICES.launch : plan.price);
   }
   if (lenX) add(`Extra length (${o.length === "120" ? "90–120" : "60–90"} min)`, lenX, eps);
@@ -94,6 +95,8 @@ async function checkout(o, env, req) {
   for (const [id, q] of Object.entries(o.addons || {})) {
     const a = ADDONS[id]; if (a) add(a.name, a.price, clamp(int(q), 0, a.max));
   }
+
+  if (o.plan === "extras" && !items.length) throw userErr("Pick at least one extra.");
 
   // A full booking at $0, to check Stripe, Notion and the portal end to end. Off unless the TEST_KEY secret exists: `npx wrangler secret put TEST_KEY` turns it on, `secret delete` turns it off.
   const test = !!env.TEST_KEY && env.TEST_KEY.length >= 32 && o.test_key === env.TEST_KEY;
@@ -111,7 +114,7 @@ async function checkout(o, env, req) {
     reference: o.reference || "", heard: o.heard || "", notes: o.notes || "", sms_consent: o.sms_consent ? "yes" : "no",
     utm: Object.entries(o.utm || {}).map(([k, v]) => `${k}=${v}`).join("&"),
     show_key: showKey(o.show), terms_version: String(o.terms_version || ""), terms_accepted_at: String(o.terms_accepted_at || ""),
-    renewal_consent: o.renewal_consent ? "yes" : "no", ...(/^[A-HJ-NP-Z2-9]{6}$/.test(o.ref || "") ? { ref: o.ref, ...(/^[a-f0-9]{32}$/.test(o.ref_v || "") ? { ref_v: o.ref_v } : {}) } : {}),   // who sent them. The portal gives the credit
+    renewal_consent: o.renewal_consent ? "yes" : "no", ...(o.plan === "extras" ? { project: String(int(o.project)) } : {}), ...(/^[A-HJ-NP-Z2-9]{6}$/.test(o.ref || "") ? { ref: o.ref, ...(/^[a-f0-9]{32}$/.test(o.ref_v || "") ? { ref_v: o.ref_v } : {}) } : {}),   // who sent them. The portal gives the credit
   };
 
   const p = new URLSearchParams();
@@ -122,7 +125,8 @@ async function checkout(o, env, req) {
   if (!test && o.total !== undefined && Math.abs(Number(o.total) - totalDollars) > 0.5) throw userErr("Prices have changed since this page loaded. Please refresh the page and try again.");   // never charge a different amount than the page showed
   p.set("success_url", `${env.SITE_URL}/book.html?paid=1&v=${totalDollars}&p=${encodeURIComponent(o.plan)}&s=${int(o.addons?.social) > 0 ? 1 : 0}&session_id={CHECKOUT_SESSION_ID}${test ? "&test=1" : ""}`);
   p.set("cancel_url", `${env.SITE_URL}/book.html`);
-  if (o.from === "portal" && env.PORTAL_URL) { p.set("success_url", `${env.PORTAL_URL}/#paid`); p.set("cancel_url", `${env.PORTAL_URL}/#book`); }   // returning clients go back to their portal
+  if (o.from === "portal" && env.PORTAL_URL) { p.set("success_url", `${env.PORTAL_URL}/#paid`); p.set("cancel_url", `${env.PORTAL_URL}/#book`); }
+  if (o.plan === "extras" && env.PORTAL_URL) for (const k of ["success_url", "cancel_url"]) p.set(k, `${env.PORTAL_URL}/#project/${int(o.project)}`);   // returning clients go back to their portal
   if (!test) p.set("customer_email", o.email);   // in a test, whoever opens the page types their own
   p.set("client_reference_id", orderId);
   p.set("billing_address_collection", "auto");
@@ -261,7 +265,7 @@ function notionProps(s, m, paid) {
   const text = v => ({ rich_text: v ? [{ text: { content: String(v).slice(0, 2000) } }] : [] });
   const sel = v => (v ? { select: { name: String(v).slice(0, 100) } } : { select: null });
   const url = v => ({ url: /^https?:\/\//.test(v || "") ? v : null });
-  const planName = { episode: "Per episode", weekly: "Weekly show", launch: "Show launch" }[m.plan] || m.plan;
+  const planName = { episode: "Per episode", weekly: "Weekly show", launch: "Show launch", extras: "Extras" }[m.plan] || m.plan;
   return {
     "Name": { title: [{ text: { content: `${m.show || m.name || "New booking"} · ${m.order_id}` } }] },
     "Order ID": text(m.order_id),
