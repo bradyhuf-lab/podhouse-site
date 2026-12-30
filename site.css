@@ -84,10 +84,12 @@ h2+.lead{margin-top:14px}
 .ba.on .grip{transform:scale(.92)}
 
 /* episodes */
-.eps{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:32px 24px;margin-top:44px}
-.ep{grid-column:span 6;min-width:0}
-.ep.big{grid-column:1/9;grid-row:1/3} .ep.side{grid-column:9/13;margin-bottom:-12px}
-.ep.side+.ep.side{margin-bottom:0}
+/* one big, two stacked beside it, two halves below. --s is the width that makes both stacked videos end level with the big one:
+   big height = 2 stacked videos + the caption and gap between them (77px), all 16:9, so big = 2 x --s + 136px */
+.eps{--s:calc((100% - 160.5px)/3);display:grid;grid-template-columns:calc(50% - 12px) 24px calc(50% - 36px - var(--s)) 24px var(--s);row-gap:32px;margin-top:44px}
+.ep{min-width:0} .ep:nth-child(4){grid-column:1/2} .ep:nth-child(5){grid-column:3/6}
+.ep.big{grid-column:1/4;grid-row:1/3} .ep.side{grid-column:5/6;grid-row:1;margin-bottom:-12px}
+.ep.side+.ep.side{grid-row:2;margin-bottom:0}
 .ep-screen{cursor:pointer;-webkit-tap-highlight-color:transparent}
 .ep-screen video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .ep.playing .ep-screen{cursor:default;background:#000} .ep.playing video,.ep-screen video:fullscreen{object-fit:contain}
@@ -130,6 +132,9 @@ h2+.lead{margin-top:14px}
 .steps li{counter-increment:s;padding-top:20px;border-top:1px solid var(--forest)}
 .steps h3::before{content:counter(s);color:var(--walnut);margin-right:10px}
 .steps p{margin-top:10px;color:var(--walnut);text-wrap:pretty}
+
+/* the steps stand on their own dark band */
+.dark .steps li{border-top-color:var(--mist)} .dark .steps p,.dark .steps h3::before{color:var(--mist)}
 
 /* folds */
 summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:20px;font-weight:600;-webkit-tap-highlight-color:transparent}
@@ -206,7 +211,7 @@ dialog.legal[open],dialog.player[open],dialog[open]::backdrop{opacity:1;transfor
   .tl svg.many{display:none} .tl svg.few{display:block}
   .three{grid-template-columns:1fr;margin-top:48px}
   .duo{gap:64px} .cmp{font-size:14px;margin-top:16px} .cmp th,.cmp td{padding:12px 6px 12px 0;width:19%} .cmp tr>:first-child{width:43%}
-  .steps{grid-template-columns:1fr;gap:0;margin-top:28px} .steps li{position:relative;padding:16px 0 16px 34px;border-top-color:var(--line)} .steps h3::before{position:absolute;left:0} .steps p{margin-top:6px}
+  .steps{grid-template-columns:1fr;gap:0;margin-top:28px} .steps li{position:relative;padding:16px 0 16px 34px;border-top-color:var(--line)} .dark .steps li{border-top-color:var(--line-d)} .steps h3::before{position:absolute;left:0} .steps p{margin-top:6px}
   .faq-grid{gap:28px} .faq summary{padding:18px 0} .faq details>p{padding-right:12px}
   .end{margin-top:72px;padding:60px 0 28px} .end h2{font-size:40px;line-height:1.02} .end .btn{width:100%}
   .foot-a,.foot-b.first{margin-top:40px} .foot-a,.foot-b{gap:0 32px} .foot-b .wordmark{width:100%;margin:12px 0}
