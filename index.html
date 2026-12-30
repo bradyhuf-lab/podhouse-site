@@ -3,20 +3,20 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>The 72-Hour Podcast Edit · PodHouse</title>
+<title>Video podcast editing, checked by a producer · PodHouse</title>
 <meta name="claude:search" content="Landing page for PodHouse Edit, a podcast video editing service. Visitors see sample episodes, compare per-episode and monthly plans, browse add-ons and book an edit. Forest green, cream and orange design.">
-<meta name="description" content="Multi-cam podcast video editing reviewed by a commercial producer. Human cuts, color matched across every camera, 4K, revisions for 14 days.">
-<meta property="og:title" content="PodHouse Edit · Record your podcast. We'll do the rest.">
-<meta property="og:description" content="Multi-cam podcast editing reviewed by our lead producer. 72-hour turnaround, color matched across every camera, revisions for 14 days.">
+<meta name="description" content="Video podcast editing for coaches, consultants, advisors and founders. A real editor cuts every episode and a producer checks it before you do. Back in 72 hours.">
+<meta property="og:title" content="Hire an editor whose work you don't have to redo · PodHouse">
+<meta property="og:description" content="A real editor cuts your video podcast. A producer checks it before you do. Back in 72 hours.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="PodHouse">
 <meta property="og:url" content="https://podhouse.media/">
-<meta property="og:image" content="https://podhouse.media/img/og.jpg">
+<meta property="og:image" content="https://podhouse.media/img/og-2.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="PodHouse: Record your podcast. We'll do the rest.">
+<meta property="og:image:alt" content="PodHouse: Hire an editor whose work you don't have to redo.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://podhouse.media/img/og.jpg">
+<meta name="twitter:image" content="https://podhouse.media/img/og-2.jpg">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="/img/favicon-32.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -55,12 +55,12 @@
 .cost{margin-top:56px;padding-top:28px;border-top:1px solid var(--line);display:block}
 .cost summary::after{display:none} .cost summary{cursor:default}
 .cost>div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px 44px;margin:18px 0 14px}
-.cost>div span{display:block} .cost>div b{font-size:21px;letter-spacing:-.02em}
+.cost>div{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:end} .cost>div span{display:block;text-wrap:balance} .cost>div b{display:block;margin-top:6px;font-size:26px;letter-spacing:-.025em;color:var(--walnut)} .cost .us span,.cost .us b{color:var(--forest)}
+.cost>.sm{max-width:940px}
 .risk{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:20px 64px;margin-top:64px} .risk .lnk{margin-top:6px}
 .incl>summary{display:none}
-.why-end{max-width:640px;margin-top:48px}
 .more-eps{display:none}
-@media (max-width:1080px){.plan{padding:30px 24px 34px}.risk{grid-template-columns:1fr}.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:1080px){.cost>div{grid-template-columns:repeat(2,minmax(0,1fr))}.plan{padding:30px 24px 34px}.risk{grid-template-columns:1fr}.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:960px){.plans{grid-template-columns:1fr}.plan{padding:32px 28px}}
 @media (max-width:760px){
   .steps{grid-template-columns:1fr} .launch{margin-top:28px} .plan{padding:28px 24px 30px}
@@ -68,7 +68,7 @@
   .js .incl{border:solid var(--line);border-width:1px 0;margin-top:28px} .js .incl>summary{min-height:56px} .js .incl .list{margin-top:0}
   .adds{margin-top:32px;padding:4px 24px} .adds summary .sm{display:none}
   .js .cost{background:var(--bone);border:0;border-radius:20px;margin-top:12px;padding:4px 24px} .js .cost summary{padding:18px 0;cursor:pointer} .js .cost summary::after{display:block}
-  .cost>div{display:block;margin:0} .cost>div p{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--line)} .cost>div b{font-size:15px;letter-spacing:0} .cost>p{padding:0 0 20px}
+  .cost>div{display:block;margin:0} .cost>div p{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--line)} .cost>div p{align-items:baseline} .cost>div b{margin:0;font-size:17px;letter-spacing:0} .cost>p{padding:0 0 20px}
   .risk{margin-top:48px}
   .js .eps:not(.all) .ep:nth-child(n+3){display:none} .js .eps:not(.all) .more-eps{display:flex;min-height:48px}
 }
@@ -98,9 +98,9 @@ if(navigator.globalPrivacyControl){window.fbq=function(){};}else{!function(f,b,e
 <main>
 <!-- HERO -->
 <section class="wrap hero" id="top">
-    <h1>You record the episode.<br><span class="it">Get it back edited in <span data-turnaround>72</span> hours.</span></h1>
+    <h1>Hire an editor whose work <span class="it">you don't have to redo.</span></h1>
     <div class="hero-row">
-      <p class="lead">Video podcast editing for businesses and hosts who'd rather record than edit. A real editor cuts every angle, matches the color and cleans up the audio. You just review it.</p>
+      <p class="lead">For coaches, consultants, advisors and founders with a video podcast. A real editor cuts your episode, and a producer checks it before you do. Back in <span data-turnaround>72</span> hours.</p>
       <div class="hero-act">
         <div class="acts"><a href="book.html?plan=episode" class="btn"><span data-launch="episode">Edit my first episode for $199</span><span data-nolaunch="episode" style="display:none">Book my first episode</span></a><a href="#" data-booking class="lnk ink">Book a 30-min call</a></div>
         <p class="sm">Not happy with your first episode? Tell us within 14 days for a full refund.</p>
@@ -120,22 +120,57 @@ if(navigator.globalPrivacyControl){window.fbq=function(){};}else{!function(f,b,e
 
 <!-- Client testimonials go here once reviews are in. -->
 
-<!-- WHY -->
+<!-- THE COST -->
 <section class="wrap sec" id="why">
-    <h2>Recording is the easy part.</h2>
-    <p class="lead">Then the footage sits there, waiting for somebody to edit it.</p>
+    <div class="price-head"><h2>When you're the host and the editor, you're the bottleneck.</h2><p class="muted">Every hour in the timeline is an hour away from clients, guests and the next recording. So good episodes sit in a folder, publish dates slip, and the show that's meant to win you business goes quiet.</p></div>
+</section>
+
+<!-- WHY HIRING HASN'T FIXED IT -->
+<section class="wrap sec" id="checking">
+    <h2>You handed off the cutting. You kept the checking.</h2>
+    <p class="lead">Getting help should take editing off your plate. Usually, one job stays with you.</p>
     <div class="three">
-      <div><h3>You edit it yourself</h3><p class="muted">One conversation turns into late nights syncing cameras, trimming pauses and fixing audio.</p></div>
-      <div><h3>You chase a freelancer</h3><p class="muted">You wait on replies, explain your show again, and hope this cut looks like the last one.</p></div>
-      <div><h3>You fall behind</h3><p class="muted">One late edit becomes a missed week. Soon you have a folder of good episodes nobody has seen.</p></div>
+      <div><h3>You hire a freelancer</h3><p class="muted">You explain your show, write the notes, catch the mistakes, and hope the next edit matches the last one.</p></div>
+      <div><h3>You try software</h3><p class="muted">It's fast. Then you go back through the episode to fix the cuts it got wrong.</p></div>
+      <div><h3>You take it back</h3><p class="muted">Redoing it yourself feels easier than explaining it again. Now you're the editor and the bottleneck.</p></div>
     </div>
-    <p class="lead why-end">Send us the files instead. Your edit is back in <span data-turnaround>72</span> hours, and you can get on with the next episode.</p>
+</section>
+
+<!-- THE PRODUCER-CHECKED EDIT -->
+<section class="dark edit" id="craft">
+  <div class="wrap">
+    <div class="edit-top">
+      <div>
+        <h2>The Producer-Checked Edit</h2>
+        <p class="lead">Every episode gets an editor and a producer. The editor makes the cuts. The producer makes sure they're right, so that job never lands on you.</p>
+        <p class="sm">Drag along the timeline to see each cut</p>
+      </div>
+      <div class="media monitor" id="monitor"><img src="img/edit-1.webp" alt="" width="1280" height="720" loading="lazy" data-from="0" data-to="18" data-cam="Camera 1, wide"><img src="img/edit-2.webp" alt="" width="1280" height="720" loading="lazy" data-from="18" data-to="35" data-cam="Camera 3, the answer"><img src="img/edit-3.webp" alt="" width="1280" height="720" loading="lazy" data-from="35" data-to="48" data-cam="Camera 2, the reaction" class=on><img src="img/edit-4.webp" alt="" width="1280" height="720" loading="lazy" data-from="48" data-to="66" data-cam="Camera 3, the answer"><img src="img/edit-5.webp" alt="" width="1280" height="720" loading="lazy" data-from="66" data-to="79" data-cam="Camera 1, wide reset"><img src="img/edit-6.webp" alt="" width="1280" height="720" loading="lazy" data-from="79" data-to="100" data-cam="Camera 2, the next point"><span class="chip l" id="camName">Camera 2, the reaction</span></div>
+    </div>
+    <div class="tl">
+      <div class="tl-lab" aria-hidden="true"><span>The edit</span><span>Camera 1</span><span>Camera 2</span><span>Camera 3</span><span>Audio</span></div>
+      <div class="tl-body drag" id="tl">
+          <div class="tl-strip"><i style="left:0%;width:calc(18% - 2px)"><img src="img/edit-1.webp" alt="" loading="lazy"></i><i style="left:18%;width:calc(17% - 2px)"><img src="img/edit-2.webp" alt="" loading="lazy"></i><i style="left:35%;width:calc(13% - 2px)"><img src="img/edit-3.webp" alt="" loading="lazy"></i><i style="left:48%;width:calc(18% - 2px)"><img src="img/edit-4.webp" alt="" loading="lazy"></i><i style="left:66%;width:calc(13% - 2px)"><img src="img/edit-5.webp" alt="" loading="lazy"></i><i style="left:79%;width:calc(21% - 2px)"><img src="img/edit-6.webp" alt="" loading="lazy"></i></div>
+          <div class="tl-cam"><i class=on style="left:0%;width:calc(18% - 2px)"></i><i style="left:18%;width:calc(17% - 2px)"></i><i style="left:35%;width:calc(13% - 2px)"></i><i style="left:48%;width:calc(18% - 2px)"></i><i class=on style="left:66%;width:calc(13% - 2px)"></i><i style="left:79%;width:calc(21% - 2px)"></i></div>
+          <div class="tl-cam"><i style="left:0%;width:calc(18% - 2px)"></i><i style="left:18%;width:calc(17% - 2px)"></i><i class=on style="left:35%;width:calc(13% - 2px)"></i><i style="left:48%;width:calc(18% - 2px)"></i><i style="left:66%;width:calc(13% - 2px)"></i><i class=on style="left:79%;width:calc(21% - 2px)"></i></div>
+          <div class="tl-cam"><i style="left:0%;width:calc(18% - 2px)"></i><i class=on style="left:18%;width:calc(17% - 2px)"></i><i style="left:35%;width:calc(13% - 2px)"></i><i class=on style="left:48%;width:calc(18% - 2px)"></i><i style="left:66%;width:calc(13% - 2px)"></i><i style="left:79%;width:calc(21% - 2px)"></i></div>
+          <svg class="many" viewBox="0 0 1000 52" preserveAspectRatio="none" aria-hidden="true"><path d="M2.4 9.1V42.9M7.1 10.4V41.6M11.9 22.6V29.4M16.7 5.8V46.2M21.4 8.5V43.5M26.2 18.7V33.3M31.0 23.2V28.8M35.7 23.2V28.8M40.5 23.1V28.9M45.2 23.7V28.3M50.0 7.9V44.1M54.8 22.4V29.6M59.5 22.3V29.7M64.3 4.9V47.1M69.0 14.0V38.0M73.8 6.7V45.3M78.6 21.1V30.9M83.3 7.4V44.6M88.1 5.3V46.7M92.9 10.7V41.3M97.6 22.1V29.9M102.4 23.4V28.6M107.1 23.7V28.3M111.9 23.7V28.3M116.7 23.7V28.3M121.4 9.0V43.0M126.2 8.1V43.9M131.0 6.0V46.0M135.7 13.5V38.5M140.5 22.9V29.1M145.2 3.3V48.7M150.0 12.2V39.8M154.8 12.4V39.6M159.5 6.5V45.5M164.3 16.2V35.8M169.0 13.1V38.9M173.8 3.9V48.1M178.6 11.7V40.3M183.3 17.8V34.2M188.1 8.5V43.5M192.9 12.3V39.7M197.6 7.9V44.1M202.4 5.1V46.9M207.1 20.6V31.4M211.9 5.4V46.6M216.7 12.5V39.5M221.4 22.2V29.8M226.2 22.5V29.5M231.0 20.3V31.7M235.7 9.1V42.9M240.5 22.1V29.9M245.2 7.6V44.4M250.0 9.1V42.9M254.8 18.5V33.5M259.5 5.1V46.9M264.3 1.0V51.0M269.0 20.8V31.2M273.8 6.6V45.4M278.6 2.6V49.4M283.3 19.7V32.3M288.1 2.4V49.6M292.9 8.6V43.4M297.6 17.0V35.0M302.4 17.5V34.5M307.1 11.5V40.5M311.9 6.4V45.6M316.7 5.9V46.1M321.4 9.4V42.6M326.2 21.3V30.7M331.0 11.7V40.3M335.7 11.9V40.1M340.5 12.7V39.3M345.2 15.6V36.4M350.0 12.9V39.1M354.8 10.3V41.7M359.5 18.1V33.9M364.3 22.1V29.9M369.0 20.5V31.5M373.8 12.8V39.2M378.6 1.4V50.6M383.3 21.4V30.6M388.1 17.6V34.4M392.9 1.8V50.2M397.6 18.8V33.2M402.4 9.8V42.2M407.1 7.9V44.1M411.9 4.7V47.3M416.7 5.1V46.9M421.4 1.9V50.1M426.2 1.9V50.1M431.0 8.8V43.2M435.7 12.2V39.8M440.5 13.5V38.5M445.2 10.9V41.1M450.0 9.1V42.9M454.8 9.9V42.1M459.5 11.4V40.6M464.3 15.4V36.6M469.0 16.3V35.7M473.8 2.2V49.8M478.6 6.6V45.4M483.3 9.6V42.4M488.1 10.4V41.6M492.9 17.7V34.3M497.6 9.7V42.3M502.4 9.8V42.2M507.1 8.4V43.6M511.9 10.5V41.5M516.7 10.8V41.2M521.4 11.4V40.6M526.2 20.2V31.8M531.0 7.8V44.2M535.7 10.5V41.5M540.5 11.1V40.9M545.2 4.6V47.4M550.0 14.9V37.1M554.8 13.2V38.8M559.5 8.7V43.3M564.3 11.0V41.0M569.0 15.3V36.7M573.8 8.7V43.3M578.6 8.9V43.1M583.3 5.2V46.8M588.1 11.6V40.4M592.9 13.7V38.3M597.6 9.9V42.1M602.4 20.4V31.6M607.1 11.9V40.1M611.9 10.4V41.6M616.7 7.6V44.4M621.4 4.7V47.3M626.2 10.1V41.9M631.0 12.1V39.9M635.7 17.8V34.2M640.5 7.9V44.1M645.2 7.4V44.6M650.0 15.5V36.5M654.8 11.8V40.2M659.5 7.8V44.2M664.3 11.7V40.3M669.0 14.9V37.1M673.8 11.8V40.2M678.6 23.3V28.7M683.3 13.2V38.8M688.1 5.3V46.7M692.9 1.4V50.6M697.6 12.2V39.8M702.4 1.0V51.0M707.1 8.2V43.8M711.9 1.0V51.0M716.7 6.6V45.4M721.4 7.6V44.4M726.2 14.2V37.8M731.0 3.9V48.1M735.7 1.0V51.0M740.5 5.9V46.1M745.2 10.9V41.1M750.0 11.8V40.2M754.8 14.0V38.0M759.5 16.1V35.9M764.3 1.0V51.0M769.0 3.2V48.8M773.8 3.3V48.7M778.6 4.0V48.0M783.3 11.1V40.9M788.1 22.5V29.5M792.9 23.7V28.3M797.6 18.6V33.4M802.4 3.4V48.6M807.1 5.8V46.2M811.9 1.0V51.0M816.7 9.1V42.9M821.4 10.4V41.6M826.2 10.2V41.8M831.0 1.4V50.6M835.7 6.7V45.3M840.5 23.3V28.7M845.2 23.7V28.3M850.0 12.6V39.4M854.8 5.9V46.1M859.5 1.9V50.1M864.3 6.2V45.8M869.0 10.1V41.9M873.8 8.3V43.7M878.6 7.5V44.5M883.3 5.8V46.2M888.1 17.1V34.9M892.9 9.5V42.5M897.6 4.1V47.9M902.4 3.9V48.1M907.1 16.0V36.0M911.9 12.0V40.0M916.7 15.1V36.9M921.4 21.0V31.0M926.2 23.2V28.8M931.0 22.9V29.1M935.7 20.7V31.3M940.5 4.7V47.3M945.2 4.2V47.8M950.0 6.9V45.1M954.8 13.0V39.0M959.5 20.5V31.5M964.3 1.0V51.0M969.0 6.8V45.2M973.8 15.6V36.4M978.6 21.3V30.7M983.3 18.3V33.7M988.1 5.7V46.3M992.9 9.7V42.3M997.6 19.3V32.7" stroke="#B9C4B4" stroke-width="2.4" stroke-linecap="round" fill="none" vector-effect="non-scaling-stroke"/></svg><svg class="few" viewBox="0 0 1000 52" preserveAspectRatio="none" aria-hidden="true"><path d="M5.6 9.4V42.6M16.7 7.1V44.9M27.8 18.1V33.9M38.9 23.0V29.0M50.0 11.9V40.1M61.1 9.6V42.4M72.2 9.3V42.7M83.3 7.7V44.3M94.4 11.0V41.0M105.6 23.6V28.4M116.7 15.5V36.5M127.8 5.4V46.6M138.9 12.8V39.2M150.0 7.2V44.8M161.1 8.8V43.2M172.2 6.8V45.2M183.3 11.4V40.6M194.4 8.3V43.7M205.6 7.4V44.6M216.7 10.1V41.9M227.8 20.9V31.1M238.9 12.3V39.7M250.0 8.0V44.0M261.1 2.3V49.7M272.2 9.3V42.7M283.3 4.6V47.4M294.4 8.3V43.7M305.6 11.7V40.3M316.7 4.2V47.8M327.8 14.9V37.1M338.9 11.6V40.4M350.0 11.4V40.6M361.1 16.7V35.3M372.2 8.5V43.5M383.3 11.5V40.5M394.4 7.0V45.0M405.6 6.0V46.0M416.7 2.8V49.2M427.8 2.4V49.6M438.9 11.0V41.0M450.0 8.6V43.4M461.1 11.5V40.5M472.2 5.2V46.8M483.3 8.3V43.7M494.4 10.6V41.4M505.6 7.9V44.1M516.7 9.9V42.1M527.8 10.4V41.6M538.9 8.3V43.7M550.0 9.7V42.3M561.1 8.2V43.8M572.2 9.8V42.2M583.3 5.7V46.3M594.4 11.0V41.0M605.6 12.6V39.4M616.7 6.4V45.6M627.8 8.1V43.9M638.9 8.8V43.2M650.0 10.5V41.5M661.1 9.0V43.0M672.2 12.9V39.1M683.3 10.8V41.2M694.4 3.5V48.5M705.6 1.0V51.0M716.7 1.7V50.3M727.8 6.8V45.2M738.9 1.0V51.0M750.0 10.7V41.3M761.1 3.9V48.1M772.2 1.2V50.8M783.3 9.1V42.9M794.4 20.1V31.9M805.6 2.5V49.5M816.7 1.0V51.0M827.8 4.4V47.6M838.9 11.0V41.0M850.0 12.2V39.8M861.1 1.3V50.7M872.2 6.7V45.3M883.3 7.7V44.3M894.4 6.1V45.9M905.6 7.4V44.6M916.7 13.9V38.1M927.8 22.7V29.3M938.9 6.8V45.2M950.0 5.7V46.3M961.1 5.9V46.1M972.2 9.8V42.2M983.3 11.9V40.1M994.4 10.5V41.5" stroke="#B9C4B4" stroke-width="2.4" stroke-linecap="round" fill="none" vector-effect="non-scaling-stroke"/></svg>
+          <div class="tl-head" id="tlHead" style="left:41%"></div>
+          <input type="range" min="0" max="100" step="0.5" value="41" id="tlRange" aria-label="Move along the timeline to see each cut">
+      </div>
+    </div>
+    <div class="three">
+      <div><h3>We set the look</h3><p class="muted">Our lead producer decides how your show should look and sound, so every episode feels like yours.</p></div>
+      <div><h3>A person cuts it</h3><p class="muted">Your editor watches every minute and cuts on the laugh, the reaction and the moment a point lands.</p></div>
+      <div><h3>We check it before you do</h3><p class="muted">The producer reviews the full edit and sends back anything that's off. Then you get your feedback link.</p></div>
+    </div>
+  </div>
 </section>
 
 <!-- WORK -->
 <section class="wrap sec" id="work">
-    <h2>Real episodes, edited by us</h2>
-    <p class="lead">Hit play for a quick preview, or watch a full episode right here.</p>
+    <h2>Don't take our word for it. Watch one.</h2>
+    <p class="lead">Real episodes, edited by us. Hit play for a quick preview, or watch a full one right here.</p>
     <div class="eps">
       <div class="ep big">
         <div class="media ep-screen"><video playsinline preload="none" poster="previews/overflow.jpg" src="previews/overflow.mp4" aria-label="Preview of Overflow Summit"></video><button type="button" class="play" aria-label="Play a preview of Overflow Summit"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M5.5 3.5v11l9-5.500z" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg></button></div>
@@ -161,53 +196,26 @@ if(navigator.globalPrivacyControl){window.fbq=function(){};}else{!function(f,b,e
     </div>
 </section>
 
-<!-- THE EDIT -->
-<section class="dark edit" id="craft">
-  <div class="wrap">
-    <div class="edit-top">
-      <div>
-        <h2>What we fix in the edit</h2>
-        <p class="lead">A camera operator decides on set who the viewer looks at, and when. Our editors make those calls, with our lead producer setting the look and reviewing every cut, so your show looks directed, not assembled.</p>
-        <p class="sm">Drag along the timeline to see each cut</p>
-      </div>
-      <div class="media monitor" id="monitor"><img src="img/edit-1.webp" alt="" width="1280" height="720" loading="lazy" data-from="0" data-to="18" data-cam="Camera 1, wide"><img src="img/edit-2.webp" alt="" width="1280" height="720" loading="lazy" data-from="18" data-to="35" data-cam="Camera 3, the answer"><img src="img/edit-3.webp" alt="" width="1280" height="720" loading="lazy" data-from="35" data-to="48" data-cam="Camera 2, the reaction" class=on><img src="img/edit-4.webp" alt="" width="1280" height="720" loading="lazy" data-from="48" data-to="66" data-cam="Camera 3, the answer"><img src="img/edit-5.webp" alt="" width="1280" height="720" loading="lazy" data-from="66" data-to="79" data-cam="Camera 1, wide reset"><img src="img/edit-6.webp" alt="" width="1280" height="720" loading="lazy" data-from="79" data-to="100" data-cam="Camera 2, the next point"><span class="chip l" id="camName">Camera 2, the reaction</span></div>
-    </div>
-    <div class="tl">
-      <div class="tl-lab" aria-hidden="true"><span>The edit</span><span>Camera 1</span><span>Camera 2</span><span>Camera 3</span><span>Audio</span></div>
-      <div class="tl-body drag" id="tl">
-          <div class="tl-strip"><i style="left:0%;width:calc(18% - 2px)"><img src="img/edit-1.webp" alt="" loading="lazy"></i><i style="left:18%;width:calc(17% - 2px)"><img src="img/edit-2.webp" alt="" loading="lazy"></i><i style="left:35%;width:calc(13% - 2px)"><img src="img/edit-3.webp" alt="" loading="lazy"></i><i style="left:48%;width:calc(18% - 2px)"><img src="img/edit-4.webp" alt="" loading="lazy"></i><i style="left:66%;width:calc(13% - 2px)"><img src="img/edit-5.webp" alt="" loading="lazy"></i><i style="left:79%;width:calc(21% - 2px)"><img src="img/edit-6.webp" alt="" loading="lazy"></i></div>
-          <div class="tl-cam"><i class=on style="left:0%;width:calc(18% - 2px)"></i><i style="left:18%;width:calc(17% - 2px)"></i><i style="left:35%;width:calc(13% - 2px)"></i><i style="left:48%;width:calc(18% - 2px)"></i><i class=on style="left:66%;width:calc(13% - 2px)"></i><i style="left:79%;width:calc(21% - 2px)"></i></div>
-          <div class="tl-cam"><i style="left:0%;width:calc(18% - 2px)"></i><i style="left:18%;width:calc(17% - 2px)"></i><i class=on style="left:35%;width:calc(13% - 2px)"></i><i style="left:48%;width:calc(18% - 2px)"></i><i style="left:66%;width:calc(13% - 2px)"></i><i class=on style="left:79%;width:calc(21% - 2px)"></i></div>
-          <div class="tl-cam"><i style="left:0%;width:calc(18% - 2px)"></i><i class=on style="left:18%;width:calc(17% - 2px)"></i><i style="left:35%;width:calc(13% - 2px)"></i><i class=on style="left:48%;width:calc(18% - 2px)"></i><i style="left:66%;width:calc(13% - 2px)"></i><i style="left:79%;width:calc(21% - 2px)"></i></div>
-          <svg class="many" viewBox="0 0 1000 52" preserveAspectRatio="none" aria-hidden="true"><path d="M2.4 9.1V42.9M7.1 10.4V41.6M11.9 22.6V29.4M16.7 5.8V46.2M21.4 8.5V43.5M26.2 18.7V33.3M31.0 23.2V28.8M35.7 23.2V28.8M40.5 23.1V28.9M45.2 23.7V28.3M50.0 7.9V44.1M54.8 22.4V29.6M59.5 22.3V29.7M64.3 4.9V47.1M69.0 14.0V38.0M73.8 6.7V45.3M78.6 21.1V30.9M83.3 7.4V44.6M88.1 5.3V46.7M92.9 10.7V41.3M97.6 22.1V29.9M102.4 23.4V28.6M107.1 23.7V28.3M111.9 23.7V28.3M116.7 23.7V28.3M121.4 9.0V43.0M126.2 8.1V43.9M131.0 6.0V46.0M135.7 13.5V38.5M140.5 22.9V29.1M145.2 3.3V48.7M150.0 12.2V39.8M154.8 12.4V39.6M159.5 6.5V45.5M164.3 16.2V35.8M169.0 13.1V38.9M173.8 3.9V48.1M178.6 11.7V40.3M183.3 17.8V34.2M188.1 8.5V43.5M192.9 12.3V39.7M197.6 7.9V44.1M202.4 5.1V46.9M207.1 20.6V31.4M211.9 5.4V46.6M216.7 12.5V39.5M221.4 22.2V29.8M226.2 22.5V29.5M231.0 20.3V31.7M235.7 9.1V42.9M240.5 22.1V29.9M245.2 7.6V44.4M250.0 9.1V42.9M254.8 18.5V33.5M259.5 5.1V46.9M264.3 1.0V51.0M269.0 20.8V31.2M273.8 6.6V45.4M278.6 2.6V49.4M283.3 19.7V32.3M288.1 2.4V49.6M292.9 8.6V43.4M297.6 17.0V35.0M302.4 17.5V34.5M307.1 11.5V40.5M311.9 6.4V45.6M316.7 5.9V46.1M321.4 9.4V42.6M326.2 21.3V30.7M331.0 11.7V40.3M335.7 11.9V40.1M340.5 12.7V39.3M345.2 15.6V36.4M350.0 12.9V39.1M354.8 10.3V41.7M359.5 18.1V33.9M364.3 22.1V29.9M369.0 20.5V31.5M373.8 12.8V39.2M378.6 1.4V50.6M383.3 21.4V30.6M388.1 17.6V34.4M392.9 1.8V50.2M397.6 18.8V33.2M402.4 9.8V42.2M407.1 7.9V44.1M411.9 4.7V47.3M416.7 5.1V46.9M421.4 1.9V50.1M426.2 1.9V50.1M431.0 8.8V43.2M435.7 12.2V39.8M440.5 13.5V38.5M445.2 10.9V41.1M450.0 9.1V42.9M454.8 9.9V42.1M459.5 11.4V40.6M464.3 15.4V36.6M469.0 16.3V35.7M473.8 2.2V49.8M478.6 6.6V45.4M483.3 9.6V42.4M488.1 10.4V41.6M492.9 17.7V34.3M497.6 9.7V42.3M502.4 9.8V42.2M507.1 8.4V43.6M511.9 10.5V41.5M516.7 10.8V41.2M521.4 11.4V40.6M526.2 20.2V31.8M531.0 7.8V44.2M535.7 10.5V41.5M540.5 11.1V40.9M545.2 4.6V47.4M550.0 14.9V37.1M554.8 13.2V38.8M559.5 8.7V43.3M564.3 11.0V41.0M569.0 15.3V36.7M573.8 8.7V43.3M578.6 8.9V43.1M583.3 5.2V46.8M588.1 11.6V40.4M592.9 13.7V38.3M597.6 9.9V42.1M602.4 20.4V31.6M607.1 11.9V40.1M611.9 10.4V41.6M616.7 7.6V44.4M621.4 4.7V47.3M626.2 10.1V41.9M631.0 12.1V39.9M635.7 17.8V34.2M640.5 7.9V44.1M645.2 7.4V44.6M650.0 15.5V36.5M654.8 11.8V40.2M659.5 7.8V44.2M664.3 11.7V40.3M669.0 14.9V37.1M673.8 11.8V40.2M678.6 23.3V28.7M683.3 13.2V38.8M688.1 5.3V46.7M692.9 1.4V50.6M697.6 12.2V39.8M702.4 1.0V51.0M707.1 8.2V43.8M711.9 1.0V51.0M716.7 6.6V45.4M721.4 7.6V44.4M726.2 14.2V37.8M731.0 3.9V48.1M735.7 1.0V51.0M740.5 5.9V46.1M745.2 10.9V41.1M750.0 11.8V40.2M754.8 14.0V38.0M759.5 16.1V35.9M764.3 1.0V51.0M769.0 3.2V48.8M773.8 3.3V48.7M778.6 4.0V48.0M783.3 11.1V40.9M788.1 22.5V29.5M792.9 23.7V28.3M797.6 18.6V33.4M802.4 3.4V48.6M807.1 5.8V46.2M811.9 1.0V51.0M816.7 9.1V42.9M821.4 10.4V41.6M826.2 10.2V41.8M831.0 1.4V50.6M835.7 6.7V45.3M840.5 23.3V28.7M845.2 23.7V28.3M850.0 12.6V39.4M854.8 5.9V46.1M859.5 1.9V50.1M864.3 6.2V45.8M869.0 10.1V41.9M873.8 8.3V43.7M878.6 7.5V44.5M883.3 5.8V46.2M888.1 17.1V34.9M892.9 9.5V42.5M897.6 4.1V47.9M902.4 3.9V48.1M907.1 16.0V36.0M911.9 12.0V40.0M916.7 15.1V36.9M921.4 21.0V31.0M926.2 23.2V28.8M931.0 22.9V29.1M935.7 20.7V31.3M940.5 4.7V47.3M945.2 4.2V47.8M950.0 6.9V45.1M954.8 13.0V39.0M959.5 20.5V31.5M964.3 1.0V51.0M969.0 6.8V45.2M973.8 15.6V36.4M978.6 21.3V30.7M983.3 18.3V33.7M988.1 5.7V46.3M992.9 9.7V42.3M997.6 19.3V32.7" stroke="#B9C4B4" stroke-width="2.4" stroke-linecap="round" fill="none" vector-effect="non-scaling-stroke"/></svg><svg class="few" viewBox="0 0 1000 52" preserveAspectRatio="none" aria-hidden="true"><path d="M5.6 9.4V42.6M16.7 7.1V44.9M27.8 18.1V33.9M38.9 23.0V29.0M50.0 11.9V40.1M61.1 9.6V42.4M72.2 9.3V42.7M83.3 7.7V44.3M94.4 11.0V41.0M105.6 23.6V28.4M116.7 15.5V36.5M127.8 5.4V46.6M138.9 12.8V39.2M150.0 7.2V44.8M161.1 8.8V43.2M172.2 6.8V45.2M183.3 11.4V40.6M194.4 8.3V43.7M205.6 7.4V44.6M216.7 10.1V41.9M227.8 20.9V31.1M238.9 12.3V39.7M250.0 8.0V44.0M261.1 2.3V49.7M272.2 9.3V42.7M283.3 4.6V47.4M294.4 8.3V43.7M305.6 11.7V40.3M316.7 4.2V47.8M327.8 14.9V37.1M338.9 11.6V40.4M350.0 11.4V40.6M361.1 16.7V35.3M372.2 8.5V43.5M383.3 11.5V40.5M394.4 7.0V45.0M405.6 6.0V46.0M416.7 2.8V49.2M427.8 2.4V49.6M438.9 11.0V41.0M450.0 8.6V43.4M461.1 11.5V40.5M472.2 5.2V46.8M483.3 8.3V43.7M494.4 10.6V41.4M505.6 7.9V44.1M516.7 9.9V42.1M527.8 10.4V41.6M538.9 8.3V43.7M550.0 9.7V42.3M561.1 8.2V43.8M572.2 9.8V42.2M583.3 5.7V46.3M594.4 11.0V41.0M605.6 12.6V39.4M616.7 6.4V45.6M627.8 8.1V43.9M638.9 8.8V43.2M650.0 10.5V41.5M661.1 9.0V43.0M672.2 12.9V39.1M683.3 10.8V41.2M694.4 3.5V48.5M705.6 1.0V51.0M716.7 1.7V50.3M727.8 6.8V45.2M738.9 1.0V51.0M750.0 10.7V41.3M761.1 3.9V48.1M772.2 1.2V50.8M783.3 9.1V42.9M794.4 20.1V31.9M805.6 2.5V49.5M816.7 1.0V51.0M827.8 4.4V47.6M838.9 11.0V41.0M850.0 12.2V39.8M861.1 1.3V50.7M872.2 6.7V45.3M883.3 7.7V44.3M894.4 6.1V45.9M905.6 7.4V44.6M916.7 13.9V38.1M927.8 22.7V29.3M938.9 6.8V45.2M950.0 5.7V46.3M961.1 5.9V46.1M972.2 9.8V42.2M983.3 11.9V40.1M994.4 10.5V41.5" stroke="#B9C4B4" stroke-width="2.4" stroke-linecap="round" fill="none" vector-effect="non-scaling-stroke"/></svg>
-          <div class="tl-head" id="tlHead" style="left:41%"></div>
-          <input type="range" min="0" max="100" step="0.5" value="41" id="tlRange" aria-label="Move along the timeline to see each cut">
-      </div>
-    </div>
-  </div>
-</section>
-
 <!-- INCLUDED + COMPARE -->
 <section class="wrap sec duo">
       <div>
-        <h2>Every episode gets the full edit</h2>
-        <p class="lead">No quality tiers. This comes with every plan.</p>
+        <h2>What's in every edit</h2>
+        <p class="lead">The same full edit on every plan.</p>
         <details class="incl" open><summary>See what is included</summary><div class="list">
-          <div><b>Human multi-cam cutting</b><p>A real editor watches every minute and cuts on the laugh, the reaction and the moment a point lands.</p></div>
-          <div><b>4K masters</b><p>At your source resolution, ready for YouTube and Spotify.</p></div>
-          <div><b>Color balanced across cameras</b><p>One look on every angle.</p></div>
-          <div><b>Audio polish</b><p>Leveled voices, less noise and tighter pauses, with the personality left in.</p></div>
-          <div><b>Intro bumper, music &amp; sponsor reads</b><p>Your intro, licensed music and ad spots dropped in.</p></div>
-          <div><b>Producer sign-off + unlimited revisions</b><p>Our lead producer reviews every cut. Send timestamped notes as often as you need for 14 days.</p></div>
+          <div><b>Every camera, cut and color matched</b><p>Up to 3 angles, all with one look.</p></div>
+          <div><b>Clean, even sound</b><p>Everyone easy to hear, less noise, tighter pauses.</p></div>
+          <div><b>Intro, music &amp; sponsor reads</b><p>Dropped in where they belong, with licensed music.</p></div>
+          <div><b>Unlimited revisions for 14 days</b><p>Leave timestamped notes right on the video.</p></div>
+          <div><b>4K files, ready to publish</b><p>At your source resolution, for YouTube and Spotify.</p></div>
         </div></details>
       </div>
       <div>
-        <h2>An AI edit can't direct</h2>
-        <p class="lead">AI edits can't read the room.</p>
+        <h2>Who's checking the edit?</h2>
+        <p class="lead">With most options, it's still you.</p>
         <table class="cmp">
           <thead><tr><td></td><th scope="col">PodHouse</th><th scope="col">AI tools</th><th scope="col">Freelancer</th></tr></thead>
           <tbody>
-            <tr><th scope="row">Signed off by someone who shoots for brands</th><td>Yes</td><td>No</td><td>Rarely</td></tr>
+            <tr><th scope="row">A producer checks it before you do</th><td>Yes</td><td>No</td><td>Rarely</td></tr>
             <tr><th scope="row">Cuts on reactions and timing</th><td>Yes</td><td>No</td><td>Sometimes</td></tr>
             <tr><th scope="row">Color matched across cameras</th><td>Yes</td><td>No</td><td>Extra</td></tr>
             <tr><th scope="row">Unlimited revisions for 14 days</th><td>Yes</td><td>You redo it</td><td>2–3 rounds</td></tr>
@@ -224,28 +232,27 @@ if(navigator.globalPrivacyControl){window.fbq=function(){};}else{!function(f,b,e
     <ol class="steps">
       <li><h3>Record</h3><p>Set up your cameras and hit record. Want a better setup? Ask us for tips.</p></li>
       <li><h3>Book &amp; upload</h3><p>Book your edit online, then share a Dropbox, Drive or Riverside link to your camera and audio files.</p></li>
-      <li><h3>Relax</h3><p>We do the full edit, and our lead producer reviews it before you see it.</p></li>
+      <li><h3>Relax</h3><p>Your editor cuts the episode, and our producer checks it before you see it.</p></li>
       <li><h3>Review</h3><p>Watch it online, drop timestamped notes, and we tweak until it's right. Your final files arrive by email with a download link.</p></li>
     </ol>
 </section>
 
 <!-- PRICING -->
 <section class="wrap sec" id="pricing">
-    <div class="price-head"><h2>One edit, no quality tiers</h2><p class="muted">Every plan gets the full edit, up to <span data-raw-length>60</span> min raw and 3 camera angles per episode. You pay for how often you record, not for a "premium" version of the same work.</p></div>
-    <details class="cost" open><summary>What it costs to hire this out yourself</summary><div>
-      <p><span class="sm">Multi-cam editor, 10–13 hours</span><b>$750</b></p>
-      <p><span class="sm">Colorist</span><b>$275</b></p>
-      <p><span class="sm">Audio engineer</span><b>$200</b></p>
-      <p><span class="sm">Total, plus managing three people</span><b>$1,225</b></p>
-      <p><span class="sm">PodHouse, all three</span><b>$350</b></p>
-      </div><p class="sm">Based on typical rates for experienced US freelancers, for a 60-min, multi-cam episode.</p></details>
+    <div class="price-head"><h2>Send us one episode. Judge us on that.</h2><p class="muted">Try the edit once, then go weekly if it takes the work off your plate. Every plan gets the same producer-checked edit, up to <span data-raw-length>60</span> min raw and 3 camera angles per episode.</p></div>
+    <details class="cost" open><summary>What one finished episode really costs</summary><div>
+      <p><span class="sm">Edit it yourself, 8 hours at $150</span><b>$1,200</b></p>
+      <p><span class="sm">Hire an editor, colorist and audio engineer</span><b>$1,225</b></p>
+      <p><span class="sm">Hire a full-service podcast agency</span><b>$1,250+</b></p>
+      <p class="us"><span class="sm">PodHouse, checked by a producer</span><b>$350</b></p>
+      </div><p class="sm">Based on a 60-min, multi-cam episode. $150 an hour is an example, so use your own rate. Specialists: typical rates for experienced US freelancers ($750 editing, $275 color, $200 audio). Agency: a B2B podcast agency's published one-episode price, December 2026. Agencies may include more, and edit-only services can cost less.</p></details>
     <p class="launch sm" data-launch><span><b>Launch pricing for new clients.</b> Weekly show and Show launch return to regular prices when the timer ends.</span><span>Ends in <b class="clock" data-launch-clock>17:30:00</b></span></p>
     <div class="plans">
         <div class="plan">
           <div class="ph"><h3>Per episode</h3></div>
           <div><p class="amt"><span data-launch="episode">$199</span><span data-nolaunch="episode" style="display:none">$350</span></p><p class="note"><span data-launch="episode">Your first episode, then $350</span><span data-nolaunch="episode" style="display:none">Per episode</span></p><p class="sub">Pay as you go, up to <span data-raw-length>60</span> min raw</p></div>
           <a href="book.html?plan=episode" class="quiet s wide">Book an episode</a>
-          <details class="get" open><summary>What you get</summary><ul><li>The full edit: cameras, color, audio, intro and sponsor reads</li><li>Up to 3 camera angles</li><li>4K delivery</li><li>Feedback link in <span data-turnaround>72</span> hours</li><li>Unlimited revisions for 14 days</li><li><b>Buy 3, get the 4th free</b></li><li><b>First episode risk-free: 14-day refund</b></li></ul></details>
+          <details class="get" open><summary>What you get</summary><ul><li>The full Producer-Checked Edit</li><li>Up to 3 camera angles</li><li>4K delivery</li><li>Feedback link in <span data-turnaround>72</span> hours</li><li>Unlimited revisions for 14 days</li><li><b>Buy 3, get the 4th free</b></li><li><b>First episode risk-free: 14-day refund</b></li></ul></details>
         </div>
         <div class="plan pick">
           <div class="ph"><h3>Weekly show</h3><span class="tag">Most popular</span></div>
@@ -400,7 +407,7 @@ applyLaunch(); setInterval(applyLaunch, 1000);
 
 /* On a phone the long lists start folded and two episodes show first */
 document.documentElement.classList.add("js");
-{ const small = matchMedia("(max-width:760px)"), folds = $$(".get,.incl,.cost,.faq details:first-of-type"), set = () => { folds.forEach(d => d.open = !small.matches); $$(".cost>summary").forEach(s => s.tabIndex = small.matches ? 0 : -1); };
+{ const small = matchMedia("(max-width:760px)"), folds = $$(".get,.incl,.cost,.faq details:first-of-type"), set = () => { folds.forEach(d => d.open = !small.matches || d.matches(".cost")); $$(".cost>summary").forEach(s => s.tabIndex = small.matches ? 0 : -1); };
   set(); small.addEventListener("change", set);
   $$(".cost>summary").forEach(s => s.addEventListener("click", e => { if (!small.matches) e.preventDefault(); }));
   const more = document.getElementById("moreEps"); more.hidden = false;
