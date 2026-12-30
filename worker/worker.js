@@ -21,7 +21,7 @@ const RUSH = 100;                                   // per episode
 const EXTRA_CAM = 35;                               // per camera angle over 3, per episode
 const ADDONS = {
   social: { name: "Grow on Social bundle (5 captioned clips + thumbnail)", price: 219, max: 10 },
-  teaser: { name: "Episode teaser (60-second opener)", price: 75, max: 10 },
+  teaser: { name: "Episode teaser (60-second opener)", price: 125, max: 10 },
   clip:  { name: "Vertical clips", price: 50, max: 20 },
   thumb: { name: "Custom thumbnail", price: 40, max: 10 },
   caps:  { name: "Captions + SRT", price: 40, max: 10 },

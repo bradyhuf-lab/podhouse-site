@@ -237,9 +237,9 @@ describe("trial extras at checkout", () => {
     assert.match(extras(), / \(1 thumbnail and 1 show notes included in the trial at \$0\)$/);
   });
 
-  it("sells the episode teaser at $75, on its own or on a trial", async () => {
-    assert.equal((await book({ ...trial, addons: { teaser: 1 }, total: 274 })).status, 200);
-    assert.equal(cents(), 27400);
+  it("sells the episode teaser at $125, on its own or on a trial", async () => {
+    assert.equal((await book({ ...trial, addons: { teaser: 1 }, total: 324 })).status, 200);
+    assert.equal(cents(), 32400);
     assert.match(extras(), /Episode teaser \(60-second opener\) x1/);
     assert.doesNotMatch(extras(), /Vertical clips/);
   });
