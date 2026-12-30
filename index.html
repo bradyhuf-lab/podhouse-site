@@ -53,7 +53,8 @@
 .add-grid .d{display:block} .add-grid>div>b{white-space:nowrap}
 .adds>p{padding:16px 0 20px;border-top:1px solid var(--line)}
 .hero-row{align-items:flex-start} .hero-act{max-width:490px} .hero-act .acts{align-items:center}
-#checking{padding-top:88px}
+/* its own lighter panel, so it reads apart from the section above */
+#checking{padding-top:96px} #checking .surf{padding:64px 56px 60px} #checking .three{gap:28px 40px;margin-top:44px} #checking .three>div{padding-top:20px;border-top:1px solid var(--line)}
 /* one episode, four ways: the bar lengths are the prices */
 .cost{margin-top:56px;padding-top:28px;border-top:1px solid var(--line)}
 .cost ul{list-style:none;margin:22px 0 20px;display:grid;gap:12px}
@@ -71,7 +72,7 @@
   .js .get>summary,.js .incl>summary{display:flex;min-height:44px} .js .get[open]>summary{margin-bottom:6px}
   .js .incl{border:solid var(--line);border-width:1px 0;margin-top:28px} .js .incl>summary{min-height:56px} .js .incl .list{margin-top:0}
   .adds{margin-top:32px;padding:4px 24px} .adds summary .sm{display:none}
-  #checking{padding-top:64px}
+  #checking{padding-top:56px} #checking .surf{padding:36px 24px 32px} #checking .three{gap:22px;margin-top:28px} #checking .three>div{padding-top:18px}
   .cost{margin-top:32px;padding-top:24px} .cost ul{gap:16px} .cost li{grid-template-columns:minmax(0,1fr) auto;gap:6px 16px;align-items:baseline;line-height:1.35} .cost b{font-size:17px;letter-spacing:0}
   .cost i{grid-row:2;grid-column:1/-1;height:14px;width:calc(100%*var(--w))}
   .risk{margin-top:48px}
@@ -131,6 +132,7 @@ if(navigator.globalPrivacyControl){window.fbq=function(){};}else{!function(f,b,e
 
 <!-- WHY HIRING HASN'T FIXED IT -->
 <section class="wrap sec" id="checking">
+  <div class="surf">
     <h2>You handed off the cutting. You kept the checking.</h2>
     <p class="lead">Getting help should take editing off your plate. Usually, one job stays with you.</p>
     <div class="three">
@@ -138,6 +140,7 @@ if(navigator.globalPrivacyControl){window.fbq=function(){};}else{!function(f,b,e
       <div><h3>You try software</h3><p class="muted">It's fast. Then you go back through the episode to fix the cuts it got wrong.</p></div>
       <div><h3>You take it back</h3><p class="muted">Redoing it yourself feels easier than explaining it again. Now you're the editor and the bottleneck.</p></div>
     </div>
+  </div>
 </section>
 
 <!-- THE PRODUCER-CHECKED EDIT -->
