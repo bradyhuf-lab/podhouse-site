@@ -27,7 +27,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@1,6..72,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="site.css?v=1226">
+<link rel="stylesheet" href="site.css?v=1230">
 <style>
 /* booking page only */
 h1{font-size:clamp(48px,5vw,72px);max-width:900px} .intro{padding:52px 0 40px} .intro .lead{margin-top:18px;max-width:680px}
@@ -85,7 +85,8 @@ label.f{display:block;font-size:15px;font-weight:600;margin:20px 0 8px} label.f 
 .tick{display:flex;gap:12px;align-items:flex-start;padding:10px 0;margin-top:8px;font-size:15px;line-height:1.5;cursor:pointer} .tick input{flex:none;width:22px;height:22px;margin:0;accent-color:var(--forest);cursor:pointer} .tick b{color:var(--forest)} .tick a{color:var(--rust)}
 .tick.miss{color:var(--rust)} .tick.miss input{outline:2px solid var(--rust);outline-offset:2px;border-radius:3px}
 .errline{margin-top:20px;color:var(--rust);font-weight:600}
-.acts{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-top:36px}
+.acts{display:flex;align-items:center;gap:16px;margin-top:36px} .acts .btn{margin-left:auto}
+.stage>h2{outline:none}
 
 /* people from the ad form: a short version of their order, details they can skip folded away */
 .xsum,.xmore{display:none} .express .xsum{display:block;margin-top:24px;padding:16px 18px 6px;border-radius:12px;background:var(--cream);font-size:15px}
@@ -97,10 +98,10 @@ label.f{display:block;font-size:15px;font-weight:600;margin:20px 0 8px} label.f 
 
 /* the order */
 .summary{position:sticky;top:92px;border-radius:20px;padding:36px 32px 32px} .summary h2{font-size:21px;letter-spacing:-.015em;line-height:1.25}
-.lines{list-style:none;margin-top:20px;font-size:15px;line-height:1.45} .lines li{display:flex;justify-content:space-between;gap:16px;padding:5px 0} .lines li span:first-child{color:var(--mist)} .lines li span:last-child{white-space:nowrap} .lines li.disc span{color:var(--glow-t)!important}
+.lines{list-style:none;margin-top:20px;font-size:15px;line-height:1.45} .lines li{display:flex;justify-content:space-between;gap:16px;padding:5px 0} .lines li span:first-child{color:var(--mist)} .lines li span:last-child{white-space:nowrap} .lines li.disc span{color:var(--cream)!important;font-weight:600}
 .total{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-top:14px;padding-top:18px;border-top:1px solid var(--line-d)} .total small{display:block;max-width:20ch;margin-top:4px;font-size:15px;line-height:1.4;color:var(--mist)}
-.total>b{font-size:48px;line-height:1;letter-spacing:-.045em;text-align:right;font-variant-numeric:tabular-nums} .total .was{display:block;margin:0 0 4px;font-size:17px;line-height:1.2;color:var(--mist)}
-.cmsg{margin-top:10px;font-size:15px;color:var(--mist)} .cmsg:empty{display:none} .cmsg.ok{color:var(--glow-t)}
+.total>b{font-size:48px;line-height:1;letter-spacing:-.045em;text-align:right} .total .was{display:block;margin:0 0 4px;font-size:17px;line-height:1.2;color:var(--mist)}
+.cmsg{margin-top:10px;font-size:15px;color:var(--mist)} .cmsg:empty{display:none}
 .summary details{margin-top:14px;border-top:1px solid var(--line-d)} .summary summary{min-height:48px;font-size:15px;font-weight:400;color:var(--mist)}
 .coupon{display:flex;gap:8px;padding-bottom:14px} .coupon input{flex:1;min-width:0;min-height:44px;padding:0 14px;border:0;border-radius:12px;background:var(--forest-2);color:var(--cream);font:17px var(--sans)} .coupon input::placeholder{color:var(--mist)}
 .coupon button{min-height:44px;padding:0 18px;border:0;border-radius:999px;background:var(--cream);color:var(--forest);font:600 15px var(--sans);cursor:pointer}
@@ -132,7 +133,7 @@ label.f{display:block;font-size:15px;font-weight:600;margin:20px 0 8px} label.f 
   .mbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:50;justify-content:space-between;align-items:center;gap:16px;padding:10px 32px calc(12px + env(safe-area-inset-bottom));background:rgba(244,238,226,.82);-webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%);transition:transform .34s var(--ease),visibility 0s}
   .mbar.hide{transform:translateY(110%);visibility:hidden;transition:transform .34s var(--ease),visibility 0s .34s}   /* gone while the button in the page is on screen */
   body:not(.paid):not(.known) .foot{padding-bottom:calc(88px + env(safe-area-inset-bottom))}
-  .mbar small{display:block;font-size:15px;line-height:1.3;color:var(--walnut)} .mbar b{display:block;font-size:21px;line-height:1.15;letter-spacing:-.03em;font-variant-numeric:tabular-nums} .mbar .btn{min-height:48px}
+  .mbar small{display:block;font-size:15px;line-height:1.3;color:var(--walnut)} .mbar b{display:block;font-size:21px;line-height:1.15;letter-spacing:-.03em} .mbar .btn{min-height:48px}
 }
 @media (max-width:760px){
   h1{font-size:clamp(31px,10.2vw,42px)} .intro h1 .it,.done h2 .it{display:block;margin-top:.07em} .intro{padding:28px 0 28px} .intro .lead{margin-top:14px}
@@ -143,7 +144,7 @@ label.f{display:block;font-size:15px;font-weight:600;margin:20px 0 8px} label.f 
   .arow{grid-template-columns:minmax(0,1fr) auto;gap:2px 16px} .arow .p{grid-column:1;grid-row:2;font-size:15px} .arow .qty{grid-column:2;grid-row:1/3}
   .acts .btn{flex:1} .rev div{grid-template-columns:minmax(0,1fr) auto;gap:0 16px;padding:8px 0} .rev .k{grid-column:1} .rev div>span:nth-child(2){grid-column:1} .rev button{grid-column:2;grid-row:1/3}
   .summary{padding:30px 22px 26px} .done h2{font-size:38px!important} .portal .btn,.oto .btn,.oto .quiet{width:100%} .oto{padding:24px 20px}
-  .welcome{padding-top:48px} .welcome-go>*{width:100%} .mbar{padding-left:20px;padding-right:20px} .foot{margin-top:64px}
+  .welcome{padding-top:48px} .welcome-go>*{width:100%} .mbar{padding-left:20px;padding-right:20px} .foot{margin-top:64px} .foot nav a:last-child{display:none}
 }
 @media (prefers-reduced-motion:reduce){.pick:active .box,.qty button:active{transform:none}}
 @media (prefers-reduced-transparency:reduce),(prefers-contrast:more){.mbar{background:var(--cream);-webkit-backdrop-filter:none;backdrop-filter:none}}
@@ -191,14 +192,14 @@ if(navigator.globalPrivacyControl){window.fbq=function(){};}else{!function(f,b,e
         <p class="muted">Same full edit on every plan. Pick by how often you record.</p>
         <div class="cards plans">
           <label class="pick plan"><input type="radio" name="plan" value="episode" checked><div class="box">
-            <span class="name">Per episode</span><span class="price"><s class="was" data-launch="episode">$350</s><span data-launch="episode">$199</span><span data-nolaunch="episode">$350</span><small> /episode</small></span>
-            <span class="desc">Pay as you go. Buy 3, get the 4th free. Up to 60 min raw. Your first episode is risk-free. <b data-launch="episode">Launch pricing: first episode $199.</b></span></div></label>
+            <span class="name">Per episode</span><span class="price"><s class="was" data-launch="episode">$350</s><span data-launch="episode">$199</span><span data-nolaunch="episode">$350</span><small> <span data-launch="episode">first episode</span><span data-nolaunch="episode">/episode</span></small></span>
+            <span class="desc">Pay as you go. Buy 3, get the 4th free. Up to 60 min raw. Your first episode is risk-free. <b data-launch="episode">Then $350 an episode.</b></span></div></label>
           <label class="pick plan"><input type="radio" name="plan" value="weekly"><div class="box">
             <span class="name">Weekly show</span><span class="price"><s class="was" data-launch>$850</s><span data-launch>$595</span><span data-nolaunch>$850</span><small> /month</small></span>
-            <span class="desc">Our most popular plan. Up to 4 episodes a month. $600 in bonuses with a 3-month commitment. <b data-launch>Launch pricing: $595 first month, then $850.</b></span></div></label>
+            <span class="desc">Our most popular plan. Up to 4 episodes a month. $600 in bonuses with a 3-month commitment. <b data-launch>First month $595, then $850.</b></span></div></label>
           <label class="pick plan"><input type="radio" name="plan" value="launch"><div class="box">
             <span class="name">Show launch</span><span class="price"><s class="was" data-launch>$1,500</s><span data-launch>$999</span><span data-nolaunch>$1,500</span><small> one-time</small></span>
-            <span class="desc">2 edited episodes, show look, cover art, intro & outro music, 5 clips, hosting setup, and distribution to the top 9 platforms. <b data-launch>Launch pricing: $999.</b></span></div></label>
+            <span class="desc">2 edited episodes, show look, cover art, intro & outro music, 5 clips, hosting setup, and distribution to the top 9 platforms.</span></div></label>
         </div>
         <p class="note" id="commitGroup" style="display:none"><b>3-month minimum.</b> Weekly show starts with a 3-month commitment, then continues month to month. Your first 3 months include $600 in bonuses: show setup (look, grade and intro bumper), a custom thumbnail template and 4 vertical clips.</p>
         <p class="help" style="margin-top:20px">Recording weekly? <b>Weekly show</b> works out to $213 an episode, and pays for itself by your third episode of the month.</p>
@@ -314,7 +315,7 @@ if(navigator.globalPrivacyControl){window.fbq=function(){};}else{!function(f,b,e
 
       <p class="errline" id="errline" role="alert" hidden></p>
       <div class="acts" id="navRow">
-        <button class="lnk ink" id="backBtn" type="button" style="visibility:hidden">Back</button>
+        <button class="lnk ink" id="backBtn" type="button" hidden>Back</button>
         <button class="btn" id="nextBtn" type="button"><span id="nextTxt">Continue</span></button>
       </div>
     </div>
@@ -496,9 +497,7 @@ function render() {
   $('.qty[data-q="episodes"] span').textContent = state.episodes;
   $('.qty[data-q="extraCams"] span').textContent = state.extraCams;
   $("#trialInc").hidden = !trialOn();
-  const cOk = c.disc > 0;
-  $("#cmsg").textContent = cOk ? "Launch pricing applied" : $("#cmsg").dataset.err || "";
-  $("#cmsg").className = "cmsg" + (cOk ? " ok" : "");
+  $("#cmsg").textContent = $("#cmsg").dataset.err || "";
   $("#commitGroup").style.display = planKey === "weekly" ? "" : "none";
   $("#showReq").textContent = c.disc ? "(required for launch pricing)" : "";
   if (state.coupon) $("#code").value = state.coupon;
@@ -507,12 +506,12 @@ function render() {
     + `<div class="t"><span>Your total</span><span>${money(c.total)}</span></div><p><button type="button" data-edit="1">Change length or cameras</button><button type="button" data-edit="2">Add extras</button></p>`;
   // steps
   $$(".stage").forEach(s => s.classList.toggle("on", +s.dataset.stage === state.step));
-  $$(".step-pill").forEach((p, i) => { p.classList.toggle("on", i === state.step); p.classList.toggle("done", i < state.maxStep && i !== state.step); p.disabled = i > state.maxStep; });
+  $$(".step-pill").forEach((p, i) => { p.classList.toggle("on", i === state.step); p.classList.toggle("done", i < state.maxStep && i !== state.step); p.disabled = i > state.maxStep; if (i === state.step) p.setAttribute("aria-current", "step"); else p.removeAttribute("aria-current"); });
   const detour = trial && state.step < 3;   // express visitor editing length, cameras or extras
   const last = state.step === 4, done = state.step === 5;
   const label = last ? `Pay ${money(c.total)}` : detour ? "Save and go back" : "Continue";
   $("#nextTxt").textContent = $("#mTxt").textContent = label;
-  $("#backBtn").style.visibility = state.step > FIRST && !done ? "visible" : "hidden";
+  $("#backBtn").hidden = state.step <= FIRST || done;
   $("#navRow").style.display = done ? "none" : "";
   $("#mbar").style.display = done ? "none" : "";
   if (state.step === 4) buildReview(c);
@@ -536,10 +535,21 @@ const edit = e => { const b = e.target.closest("[data-edit]"); if (b) { returnTo
 $("#revList").addEventListener("click", edit); $("#xsum").addEventListener("click", edit);
 $("#xmore").addEventListener("click", () => { document.body.classList.add("more"); $("#xmore").setAttribute("aria-expanded", "true"); $("#phone").focus(); });
 
+const ASK = { fname: "Add your first name.", lname: "Add your last name.", email: "Enter an email like name@company.com.", show: "Add your show's name. Launch pricing is one per show.", files: "Paste a link that starts with https://, or tick the box below to email it later." };
+function flag(el, bad) {   // the message sits right under the field it's about
+  let p = document.getElementById("err-" + el.id);
+  el.classList.toggle("err", bad); el.setAttribute("aria-invalid", bad);
+  if (!bad) { p?.remove(); el.removeAttribute("aria-describedby"); return; }
+  if (!p) { p = document.createElement("p"); p.className = "ferr"; p.id = "err-" + el.id; el.after(p); }
+  p.textContent = ASK[el.id]; el.setAttribute("aria-describedby", p.id);
+}
+function say(msg) {   // problems show on the page, above the button they came from
+  const e = $("#errline"); e.textContent = msg; e.hidden = false; e.scrollIntoView({ block: "center" });
+}
 function validate(step) {
   if (step !== 3 && step !== 4) return true;
   let ok = true, first = null;
-  const mark = (el, bad) => { el.classList.toggle("err", bad); if (bad) { ok = false; first = first || el; } };
+  const mark = (el, bad) => { flag(el, bad); if (bad) { ok = false; first = first || el; } };
   if (step === 3) {
     ["fname", "lname"].forEach(id => mark($("#" + id), !$("#" + id).value.trim()));
     mark($("#email"), !/^\S+@\S+\.\S+$/.test($("#email").value));
@@ -548,16 +558,15 @@ function validate(step) {
   }
   if (step === 4 && !$("#terms").checked) { ok = false; $("#terms").closest(".tick").classList.add("miss"); first = $("#terms"); }
   if (step === 4 && calc().plan.recurring && !$("#renew").checked) { ok = false; $("#renew").closest(".tick").classList.add("miss"); first = first || $("#renew"); }
-  const miss = step === 3 ? "Please fill in the boxes marked in red." : "Please tick the box above to continue.";
-  $("#errline").textContent = ok ? "" : step === 3 && first === $("#files") ? "Add your file link, or tick the box to email it later." : miss; $("#errline").hidden = ok;
+  $("#errline").textContent = ok ? "" : step === 3 ? "Check the fields marked above to continue." : "Tick the box above to continue."; $("#errline").hidden = ok;
   if (first) first.focus();
   return ok;
 }
-["fname","lname","email","phone","files","show"].forEach(id => $("#" + id).addEventListener("input", e => { e.target.classList.remove("err"); if (!$(".err")) $("#errline").hidden = true; }));
+["fname","lname","email","phone","files","show"].forEach(id => $("#" + id).addEventListener("input", e => { flag(e.target, false); if (!$(".err")) $("#errline").hidden = true; }));
 ["terms","renew"].forEach(id => $("#" + id).addEventListener("change", e => { e.target.closest(".tick").classList.remove("miss"); if (!$(".tick.miss")) $("#errline").hidden = true; }));
-$("#later").addEventListener("change", e => { $("#files").disabled = e.target.checked; $("#files").classList.remove("err"); if (!$(".err")) $("#errline").hidden = true; });
+$("#later").addEventListener("change", e => { $("#files").disabled = e.target.checked; flag($("#files"), false); if (!$(".err")) $("#errline").hidden = true; });
 
-function go(n) { $("#errline").hidden = true; state.step = n; state.maxStep = Math.max(state.maxStep, n); render(); window.scrollTo({ top: Math.max(0, $("#steps").offsetTop - 88), behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth" }); }
+function go(n) { $("#errline").hidden = true; state.step = n; state.maxStep = Math.max(state.maxStep, n); render(); { const h = $(".stage.on h2"); h.tabIndex = -1; h.focus({ preventScroll: true }); } window.scrollTo({ top: Math.max(0, $("#steps").offsetTop - 88), behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth" }); }
 /* Meta's own ad cookies, so the worker's Purchase matches the Pixel's. Nothing is sent when the browser opts out (Global Privacy Control). */
 function adIds() {
   if (navigator.globalPrivacyControl) return null;
@@ -580,9 +589,9 @@ async function next() {
     sms_consent: false, terms_version: "2026-12-29", terms_accepted_at: new Date().toISOString(), renewal_consent: calc().plan.recurring ? $("#renew").checked : false, first_seen: val("plan") === "episode" ? "" : launch.firstSeen,   /* only the timed plans have a deadline to check */ offer: adOffer.on ? "first-episode" : "", ad: adIds(), utm: Object.fromEntries([...(trial && trial.utm || []), ...qs].filter(([k]) => k.startsWith("utm_") || k === "fbclid"))
   };
   if (!CONFIG.checkoutApi && /podhouse\.media$/.test(location.hostname)) {   // live site without checkout connected: never fake a payment
-    alert("Online checkout is being set up. Please book a quick call or email hello@podhouse.media and we'll get you booked today."); return;
+    say("Online checkout is being set up. Email hello@podhouse.media and we'll get you booked today."); return;
   }
-  const btns = [$("#nextBtn"), $("#mNext")]; btns.forEach(b => b.disabled = true); $("#nextTxt").textContent = $("#mTxt").textContent = "Processing…";
+  const btns = [$("#nextBtn"), $("#mNext")]; btns.forEach(b => b.disabled = true); $("#nextTxt").textContent = $("#mTxt").textContent = "Opening checkout…"; $("#errline").hidden = true;
   try {
     order.term = order.plan === "weekly" ? "3mo" : "";
     if (window.fbq) fbq("track", "InitiateCheckout", { value: c.total, currency: "USD" });
@@ -594,7 +603,7 @@ async function next() {
       try { sessionStorage.ph_order = JSON.stringify({ later: order.files_later, rush: order.speed === "rush", email: order.email }); } catch (e) {}   // so the confirmation page matches what they chose
       location.href = j.url; return;
     }
-  } catch (err) { btns.forEach(b => b.disabled = false); alert(String(err.message).length > 3 && isNaN(err.message) ? err.message : "We couldn't start checkout. Please try again or email hello@podhouse.media."); render(); return; }
+  } catch (err) { btns.forEach(b => b.disabled = false); render(); say(err instanceof TypeError || err instanceof SyntaxError || !isNaN(err.message) ? "Checkout didn't open, and you haven't been charged. Try again, or email hello@podhouse.media." : err.message); return; }
   await new Promise(r => setTimeout(r, 700));
   btns.forEach(b => b.disabled = false);
   $("#ordNo").textContent = "Order #PH-" + Math.floor(1000 + Math.random() * 9000);
@@ -661,6 +670,7 @@ if (qs.get("paid")) {   // Stripe success_url: book.html?paid=1&session_id={CHEC
 }
 render();
 if (window.IntersectionObserver) new IntersectionObserver(([e]) => $("#mbar").classList.toggle("hide", e.isIntersecting)).observe($("#nextBtn"));   // phones: the bar at the bottom steps aside when the button in the page is on screen
+requestAnimationFrame(() => setTimeout(() => document.documentElement.classList.add("ready"), 300));
 </script>
 <script>document.querySelectorAll("[data-booking]").forEach(a => a.addEventListener("click", () => { if (window.fbq) fbq("track", "Contact"); }));</script>
 </body>

@@ -1,4 +1,4 @@
-/* PodHouse website: shared look for the homepage and the ad page.
+/* PodHouse website: shared look for every page.
    Rules: italic once per page (the hero). Rust means "press this". Corners: 20 for footage and panels, 12 for fields, round for buttons.
    Text sizes: hero, 48, 26, 21, 17, 15. Nothing smaller than 15 (14 in the phone comparison table). */
 :root{
@@ -25,7 +25,7 @@ button{font-family:inherit;color:inherit}
 h1,h2,h3{font-weight:600}
 h1{font-size:clamp(72px,7.2vw,104px);line-height:.96;letter-spacing:-.05em;text-wrap:balance}
 h2{font-size:48px;line-height:1.06;letter-spacing:-.035em;text-wrap:balance}
-h3{font-size:21px;line-height:1.25;letter-spacing:-.015em}
+h3{font-size:21px;line-height:1.25;letter-spacing:-.015em;text-wrap:balance}
 .it{font-family:var(--serif);font-style:italic;font-weight:400;letter-spacing:-.03em}
 .lead{font-size:21px;line-height:1.45;letter-spacing:-.01em;color:var(--walnut);text-wrap:pretty}
 .muted{color:var(--walnut);text-wrap:pretty}
@@ -52,7 +52,7 @@ h2+.lead{margin-top:14px}
 /* header: a see-through layer the page slides under */
 .top{position:sticky;top:0;z-index:40;background:rgba(244,238,226,.8);-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%)}
 .top .wrap{display:flex;justify-content:space-between;align-items:center;gap:24px;min-height:68px}
-.wordmark{font-weight:700;font-size:26px;letter-spacing:-.055em;line-height:1;text-decoration:none;color:var(--forest)}
+.wordmark{display:inline-flex;align-items:center;min-height:44px;font-weight:700;font-size:26px;letter-spacing:-.055em;line-height:1;text-decoration:none;color:var(--forest)}
 .wordmark b{color:var(--rust);font-weight:700}
 .dark .wordmark{color:var(--cream)} .dark .wordmark b{color:var(--glow)}
 .nav{display:flex;align-items:center;gap:32px;font-size:15px}
@@ -139,9 +139,18 @@ details[open]>summary::after{transform:translateY(4px) rotate(225deg)}
 .faq details{border-top:1px solid var(--line)}
 .faq summary{padding:20px 0;letter-spacing:-.01em}
 .faq details>p{padding:0 40px 24px 0;color:var(--walnut);text-wrap:pretty} .faq p a{color:var(--rust)}
+/* folds open and close smoothly, and can be reversed halfway (.ready is added once the page has settled) */
+@supports (interpolate-size:allow-keywords){
+  :root{interpolate-size:allow-keywords}
+  .ready details::details-content{height:0;overflow:clip;overflow-clip-margin:6px;transition:height .32s var(--ease),content-visibility .32s allow-discrete}
+  .ready details[open]::details-content{height:auto}
+}
 .faq-all{border-top:1px solid var(--line);padding-top:14px}
 .addtbl{width:100%;max-width:560px;border-collapse:collapse;margin-bottom:14px;font-size:15px}
 .addtbl td{padding:9px 0;border-top:1px solid var(--line)} .addtbl tr:first-child td{border-top:0;padding-top:0} .addtbl td:last-child{text-align:right;font-weight:600}
+
+/* what went wrong, right under the field it is about */
+.ferr{margin-top:8px;color:var(--rust);font-size:15px;font-weight:600;line-height:1.4}
 
 /* closing section */
 .end{margin-top:128px;padding:112px 0 36px}
@@ -166,10 +175,16 @@ dialog.player::backdrop{background:#0b120e}
 .pclose{background:rgba(255,255,255,.16);color:#fff}
 dialog.player video,dialog.player iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000;object-fit:contain}
 .pnote{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;width:min(420px,90%);padding:20px;display:none}
-dialog.legal{width:calc(100% - 32px);max-width:640px;max-height:85vh;margin:auto;border:0;border-radius:20px;padding:34px;background:var(--bone);color:var(--forest)}
+dialog.legal{width:calc(100% - 32px);max-width:640px;max-height:85vh;margin:auto;border:0;border-radius:20px;padding:34px;background:var(--bone);color:var(--forest);overscroll-behavior:contain}
 dialog.legal::backdrop{background:rgba(18,28,22,.55)}
-.legal h3{font-size:26px;letter-spacing:-.025em} .legal p{margin-top:14px;font-size:15px}
-.legal .x{position:absolute;top:16px;right:18px;background:rgba(31,58,46,.08)}
+.legal h3{font-size:26px;letter-spacing:-.025em;outline:none} .legal p{margin-top:14px;font-size:15px}
+.lbar{position:sticky;top:0;z-index:1;display:flex;justify-content:space-between;align-items:center;gap:16px;margin:-34px -34px 0;padding:16px 20px 12px 34px;background:var(--bone)}   /* the title and the way out stay in reach however far they read */
+.legal .lbar+p{margin-top:0} .legal .x{background:#E9E9E1;color:var(--forest)}
+/* pop-ups arrive and leave the same way */
+dialog.legal,dialog.player,dialog::backdrop{opacity:0;transition:opacity .24s ease,transform .34s var(--ease),overlay .34s allow-discrete,display .34s allow-discrete}
+dialog.legal{transform:translateY(14px) scale(.98)}
+dialog.legal[open],dialog.player[open],dialog[open]::backdrop{opacity:1;transform:none}
+@starting-style{dialog.legal[open],dialog.player[open],dialog[open]::backdrop{opacity:0}dialog.legal[open]{transform:translateY(14px) scale(.98)}}
 
 @media (max-width:1080px){
   .nav{gap:22px} h2{font-size:42px} .sec{padding-top:104px}
@@ -194,12 +209,14 @@ dialog.legal::backdrop{background:rgba(18,28,22,.55)}
   .faq-grid{gap:28px} .faq summary{padding:18px 0} .faq details>p{padding-right:12px}
   .end{margin-top:72px;padding:60px 0 28px} .end h2{font-size:40px;line-height:1.02} .end .btn{width:100%}
   .foot-a,.foot-b.first{margin-top:40px} .foot-a,.foot-b{gap:0 32px} .foot-b .wordmark{width:100%;margin:12px 0}
-  dialog.legal{padding:26px 22px}
+  dialog.legal{padding:26px 22px} .lbar{margin:-26px -22px 0;padding:12px 14px 10px 22px}
 }
 @media (max-width:384px){.nav .btn i{display:none}}
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
   *,*::before,*::after{transition:none!important;animation:none!important}
+  details::details-content{transition:none!important}
+  dialog::backdrop{transition:none!important}
   .btn:active,.quiet:active,.lnk:active,.opt:active span,.ep-screen:active .play,.ba.on .grip{transform:none}
 }
 @media (prefers-reduced-transparency:reduce),(prefers-contrast:more){

@@ -22,7 +22,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@1,6..72,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="site.css?v=1226">
+<link rel="stylesheet" href="site.css?v=1230">
 <style>
 /* ad page only */
 main{display:flex;flex-direction:column}
@@ -202,7 +202,7 @@ if(navigator.globalPrivacyControl){window.fbq=function(){};}else{!function(f,b,e
             <tr><th scope="row">Cuts on reactions and timing</th><td>Yes</td><td>No</td><td>Sometimes</td></tr>
             <tr><th scope="row">Color matched across cameras</th><td>Yes</td><td>No</td><td>Extra</td></tr>
             <tr><th scope="row">Unlimited revisions for 14 days</th><td>Yes</td><td>You redo it</td><td>2–3 rounds</td></tr>
-            <tr><th scope="row">One producer who knows your show</th><td>Weekly plan</td><td>No</td><td>Hit or miss</td></tr>
+            <tr><th scope="row">One producer who knows your show</th><td>Weekly show</td><td>No</td><td>Hit or miss</td></tr>
           </tbody>
         </table></div>
     </div>
@@ -260,7 +260,7 @@ if(navigator.globalPrivacyControl){window.fbq=function(){};}else{!function(f,b,e
 </footer>
 
 <div class="stick hide" id="stick"><p><b>$199</b><span class="sm">First episode</span></p><a href="#eligibility" class="btn s">See if I qualify</a></div>
-<script src="site.js?v=1226"></script>
+<script src="site.js?v=1230"></script>
 <script>
 const CONFIG = {
   leadApi: "https://checkout.podhouse.media/lead",                 // checkout worker: saves each form to Notion (Status "Lead")
@@ -276,6 +276,13 @@ try { if (!localStorage.getItem("ph_first_seen")) localStorage.setItem("ph_first
 const q = new URLSearchParams(location.search);
 const pass = [...q].filter(([k]) => k.startsWith("utm_") || k === "fbclid");
 const form = document.getElementById("elig");
+const ASK = { cadence: "Pick how often you publish.", cameras: "Pick how many cameras you use.", length: "Pick the closest length.", show: "Add your show's name.", name: "Add your name.", email: "Enter an email like name@company.com." };
+function flag(name, bad) {   // the message sits right under the question it's about
+  const el = form.elements.namedItem(name), box = el instanceof RadioNodeList ? el[0].closest("fieldset") : el.parentElement; let p = box.querySelector(".ferr");
+  if (!bad) { p?.remove(); if (el.removeAttribute) { el.removeAttribute("aria-describedby"); el.setAttribute("aria-invalid", "false"); } return; }
+  if (!p) { p = document.createElement("p"); p.className = "ferr"; p.id = "err-" + name; box.append(p); }
+  p.textContent = ASK[name]; (el.setAttribute ? el : box).setAttribute("aria-describedby", p.id);
+}
 const LABELS = { show: "Show name", cadence: "How often you publish", cameras: "Number of cameras", length: "Raw episode length", name: "Your name", email: "Email" };
 let sent = false;
 function routeOf(f) {
@@ -310,11 +317,11 @@ form.addEventListener("submit", async e => {
   form.querySelectorAll("[required]").forEach(el => {
     if (el.type === "radio") {      // one entry per question, not per option
       if (seen.has(el.name)) return; seen.add(el.name);
-      const bad = !given.get(el.name); el.closest("fieldset").classList.toggle("bad", bad);
+      const bad = !given.get(el.name); el.closest("fieldset").classList.toggle("bad", bad); flag(el.name, bad);
       if (bad) missing.push(el); return;
     }
     const bad = !el.value.trim() || (el.type === "email" && !el.checkValidity());
-    el.classList.toggle("bad", bad); el.setAttribute("aria-invalid", bad ? "true" : "false");
+    el.classList.toggle("bad", bad); flag(el.name, bad); el.setAttribute("aria-invalid", bad ? "true" : "false");
     if (bad) missing.push(el);
   });
   const sum = document.getElementById("errsum");
@@ -357,7 +364,7 @@ window.addEventListener("pageshow", e => { if (e.persisted) { sent = false; docu
   const upd = () => st.classList.toggle("hide", heroIn || formIn);
   new IntersectionObserver(([e]) => { heroIn = e.isIntersecting || e.boundingClientRect.top > 0; upd(); }).observe(document.getElementById("heroAct"));
   new IntersectionObserver(([e]) => { formIn = e.isIntersecting; upd(); }).observe(document.getElementById("eligibility")); }
-form.addEventListener("input", e => { e.target.classList.remove("bad"); e.target.closest("fieldset")?.classList.remove("bad"); });
+form.addEventListener("input", e => { e.target.classList.remove("bad"); e.target.closest("fieldset")?.classList.remove("bad"); if (ASK[e.target.name]) flag(e.target.name, false); if (!form.querySelector(".ferr")) document.getElementById("errsum").style.display = "none"; });
 </script>
 </body>
 </html>

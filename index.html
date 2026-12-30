@@ -26,7 +26,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@1,6..72,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="site.css?v=1226">
+<link rel="stylesheet" href="site.css?v=1230">
 <style>
 /* homepage only */
 .surf{background:var(--bone);border-radius:20px}
@@ -37,14 +37,14 @@
 .plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--bone);border-radius:20px;padding:8px;margin-top:14px}
 .plan{display:flex;flex-direction:column;gap:22px;padding:34px 32px 38px;font-size:15px;line-height:1.45}
 .plan.pick{background:var(--forest);color:var(--cream);border-radius:20px}
-.ph{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:27px} .tag{font-weight:600;color:var(--glow-t)}
+.ph{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:27px} .tag{font-weight:600}
 .amt{font-size:64px;font-weight:600;line-height:1;letter-spacing:-.05em}
 .note{margin-top:10px;font-weight:600} .sub{margin-top:4px;color:var(--walnut)} .pick .sub{color:var(--mist)}
 .plan .btn,.plan .quiet{min-height:48px}
 .get>summary{display:none}
 .get ul{list-style:none} .get li{padding:8px 0;border-top:1px solid var(--line)} .pick .get li{border-color:var(--line-d)}
 .bonus{margin-top:20px;padding-top:12px;border-top:1px solid var(--line-d);color:var(--mist)}
-.bonus p{display:flex;justify-content:space-between;gap:12px;padding:5px 0} .bonus p:first-child,.bonus .t{color:var(--cream)} .bonus .t b:last-child{color:var(--glow-t)}
+.bonus p{display:flex;justify-content:space-between;gap:12px;padding:5px 0} .bonus p:first-child,.bonus .t{color:var(--cream)}
 .slots{margin-top:14px}
 .adds{margin-top:64px;padding:8px 32px}
 .adds summary{padding:20px 0} .adds summary h3{margin-right:auto} .adds summary .sm{font-weight:400}
@@ -52,23 +52,28 @@
 .add-grid>div{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:12px 0;border-top:1px solid var(--line);font-size:15px}
 .add-grid .d{display:block} .add-grid>div>b{white-space:nowrap}
 .adds>p{padding:16px 0 20px;border-top:1px solid var(--line)}
-.cost{margin-top:56px;padding-top:28px;border-top:1px solid var(--line);display:block}
-.cost summary::after{display:none} .cost summary{cursor:default}
-.cost>div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px 44px;margin:18px 0 14px}
-.cost>div{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:end} .cost>div span{display:block;text-wrap:balance} .cost>div b{display:block;margin-top:6px;font-size:26px;letter-spacing:-.025em;color:var(--walnut)} .cost .us span,.cost .us b{color:var(--forest)}
-.cost>.sm{max-width:940px}
+.hero-row{align-items:flex-start}
+#checking{padding-top:88px}
+/* one episode, four ways: the bar lengths are the prices */
+.cost{margin-top:56px;padding-top:28px;border-top:1px solid var(--line)}
+.cost ul{list-style:none;margin:22px 0 20px;display:grid;gap:12px}
+.cost li{display:grid;grid-template-columns:330px minmax(0,calc((100% - 330px - 40px - 96px)*var(--w))) auto;gap:20px;align-items:center;color:var(--walnut)}
+.cost i{height:28px;border-radius:4px;background:var(--line)} .cost b{font-size:21px;letter-spacing:-.02em}
+.cost .us{color:var(--forest);font-weight:600} .cost .us i{background:var(--forest)}
+.cost>.sm{max-width:900px}
 .risk{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:20px 64px;margin-top:64px} .risk .lnk{margin-top:6px}
 .incl>summary{display:none}
 .more-eps{display:none}
-@media (max-width:1080px){.cost>div{grid-template-columns:repeat(2,minmax(0,1fr))}.plan{padding:30px 24px 34px}.risk{grid-template-columns:1fr}.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:1080px){.plan{padding:30px 24px 34px}.risk{grid-template-columns:1fr}.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:960px){.plans{grid-template-columns:1fr}.plan{padding:32px 28px}}
 @media (max-width:760px){
   .steps{grid-template-columns:1fr} .launch{margin-top:28px} .plan{padding:28px 24px 30px}
   .js .get>summary,.js .incl>summary{display:flex;min-height:44px} .js .get[open]>summary{margin-bottom:6px}
   .js .incl{border:solid var(--line);border-width:1px 0;margin-top:28px} .js .incl>summary{min-height:56px} .js .incl .list{margin-top:0}
   .adds{margin-top:32px;padding:4px 24px} .adds summary .sm{display:none}
-  .js .cost{background:var(--bone);border:0;border-radius:20px;margin-top:12px;padding:4px 24px} .js .cost summary{padding:18px 0;cursor:pointer} .js .cost summary::after{display:block}
-  .cost>div{display:block;margin:0} .cost>div p{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--line)} .cost>div p{align-items:baseline} .cost>div b{margin:0;font-size:17px;letter-spacing:0} .cost>p{padding:0 0 20px}
+  #checking{padding-top:64px}
+  .cost{margin-top:32px;padding-top:24px} .cost ul{gap:16px} .cost li{grid-template-columns:minmax(0,1fr) auto;gap:6px 16px;align-items:baseline;line-height:1.35} .cost b{font-size:17px;letter-spacing:0}
+  .cost i{grid-row:2;grid-column:1/-1;height:14px;width:calc(100%*var(--w))}
   .risk{margin-top:48px}
   .js .eps:not(.all) .ep:nth-child(n+3){display:none} .js .eps:not(.all) .more-eps{display:flex;min-height:48px}
 }
@@ -240,12 +245,14 @@ if(navigator.globalPrivacyControl){window.fbq=function(){};}else{!function(f,b,e
 <!-- PRICING -->
 <section class="wrap sec" id="pricing">
     <div class="price-head"><h2>Send us one episode. Judge us on that.</h2><p class="muted">Try the edit once, then go weekly if it takes the work off your plate. Every plan gets the same producer-checked edit, up to <span data-raw-length>60</span> min raw and 3 camera angles per episode.</p></div>
-    <details class="cost" open><summary>What one finished episode really costs</summary><div>
-      <p><span class="sm">Edit it yourself, 8 hours at $150</span><b>$1,200</b></p>
-      <p><span class="sm">Hire an editor, colorist and audio engineer</span><b>$1,225</b></p>
-      <p><span class="sm">Hire a full-service podcast agency</span><b>$1,250+</b></p>
-      <p class="us"><span class="sm">PodHouse, checked by a producer</span><b>$350</b></p>
-      </div><p class="sm">Based on a 60-min, multi-cam episode. $150 an hour is an example, so use your own rate. Specialists: typical rates for experienced US freelancers ($750 editing, $275 color, $200 audio). Agency: a B2B podcast agency's published one-episode price, December 2026. Agencies may include more, and edit-only services can cost less.</p></details>
+    <div class="cost"><h3>What one finished episode really costs</h3>
+      <ul>
+        <li style="--w:.96"><span>Edit it yourself, 8 hours at $150</span><i></i><b>$1,200</b></li>
+        <li style="--w:.98"><span>Hire an editor, colorist and audio engineer</span><i></i><b>$1,225</b></li>
+        <li style="--w:1"><span>Hire a full-service podcast agency</span><i></i><b>$1,250+</b></li>
+        <li class="us" style="--w:.28"><span>PodHouse, checked by a producer</span><i></i><b>$350</b></li>
+      </ul>
+      <p class="sm">Based on a 60-min, multi-cam episode. $150 an hour is an example, so use your own rate. Specialists: typical rates for experienced US freelancers ($750 editing, $275 color, $200 audio). Agency: a B2B podcast agency's published one-episode price, December 2026. Agencies may include more, and edit-only services can cost less.</p></div>
     <p class="launch sm" data-launch><span><b>Launch pricing for new clients.</b> Weekly show and Show launch return to regular prices when the timer ends.</span><span>Ends in <b class="clock" data-launch-clock>17:30:00</b></span></p>
     <div class="plans">
         <div class="plan">
@@ -330,8 +337,7 @@ if(navigator.globalPrivacyControl){window.fbq=function(){};}else{!function(f,b,e
   <video id="pVideo" controls playsinline preload="metadata"></video>
   <div class="pnote" id="pNote"><p>The episode didn't load. Check your connection, then close this and try again.</p></div>
 </dialog>
-<dialog id="dlg-privacy" class="legal"><form method="dialog"><button class="x" aria-label="Close">×</button></form>
-  <h3>Privacy policy</h3><p class="muted">Last updated December 24, 2026</p>
+<dialog id="dlg-privacy" class="legal"><div class="lbar"><h3 tabindex="-1" autofocus>Privacy policy</h3><form method="dialog"><button class="x" aria-label="Close">×</button></form></div><p class="muted">Last updated December 24, 2026</p>
   <p><b>Who we are.</b> PodHouse is a d/b/a of Huf Media LLC, based in Scottsdale, Arizona. Contact: hello@podhouse.media.</p>
   <p><b>What we collect.</b> What you enter when you book (name, email, phone number if you give one, show details, file links) or in our eligibility form (name, email, show name and link, how often you publish, camera count, episode length, who edits your show now, timing and any notes), the files you send us, payment status from our processor (we never see or store full card or bank numbers), and standard site and ad data such as pages visited, the ad that sent you, and cookies or pixels.</p>
   <p><b>How we use it.</b> To check whether our offers fit your show, quote and deliver your edit, contact you about your order, take payment, measure our ads and improve the site. Filling in a form or booking doesn't sign you up for marketing emails.</p>
@@ -340,8 +346,7 @@ if(navigator.globalPrivacyControl){window.fbq=function(){};}else{!function(f,b,e
   <p><b>Your files.</b> Your footage is used only to make your episodes. We are not a storage service, so please keep your own backups of your raw footage and finished files.</p>
   <p><b>Your choices.</b> Email hello@podhouse.media to see, correct or delete your information, or to opt out of marketing emails.</p>
 </dialog>
-<dialog id="dlg-terms" class="legal"><form method="dialog"><button class="x" aria-label="Close">×</button></form>
-  <h3>Terms of service</h3><p class="muted">Last updated December 29, 2026</p>
+<dialog id="dlg-terms" class="legal"><div class="lbar"><h3 tabindex="-1" autofocus>Terms of service</h3><form method="dialog"><button class="x" aria-label="Close">×</button></form></div><p class="muted">Last updated December 29, 2026</p>
   <p><b>1. Who we are.</b> PodHouse is a d/b/a of Huf Media LLC, based in Scottsdale, Arizona ("we"). These terms cover every order placed on podhouse.media.</p>
   <p><b>2. Orders and payment.</b> Orders are paid in full at checkout through Stripe, by card or by ACH Direct Debit from a US bank account. ACH payments usually take 3–5 business days to clear, and work starts once they do. Prices are in US dollars and may change; the price shown at checkout is the price you pay for that order.</p>
   <p><b>3. Weekly show plan.</b> <b>This is a subscription: $850 a month, billed in advance, with a 3-month minimum.</b> If you qualify for launch pricing, your first month is $595 and every month after is $850. After your first 3 monthly payments it renews automatically each month until you cancel. It covers one show, up to 4 episodes a month, each up to 60 minutes of raw footage and up to 3 camera angles; longer episodes and extra angles are billed at the add-on rates. Unused episodes don't roll over. Your first 3 months include show setup, a thumbnail template and 4 vertical clips at no extra cost. If you cancel before your third monthly payment, we'll send you an invoice for the remaining payments of the 3-month minimum, due within 7 days. If you upgrade from a per-episode order within 7 days of its feedback link, the episode price you paid (for example $199 or $350) is credited toward your first month. Rush fees and add-ons are not credited. You can cancel online anytime through the "Manage subscription" link in your receipt emails and in this site's footer, or by emailing hello@podhouse.media; cancellation stops future automatic charges at the end of your current billing month, and episodes already submitted are still delivered. We give 30 days' notice before changing your monthly price.</p>
@@ -363,7 +368,7 @@ if(navigator.globalPrivacyControl){window.fbq=function(){};}else{!function(f,b,e
   <p><b>19. Contact.</b> Huf Media LLC d/b/a PodHouse · Scottsdale, Arizona · hello@podhouse.media</p>
 </dialog>
 
-<script src="site.js?v=1226"></script>
+<script src="site.js?v=1230"></script>
 <script>
 /* ============ CONFIG ============ */
 const CONFIG = {
@@ -407,9 +412,8 @@ applyLaunch(); setInterval(applyLaunch, 1000);
 
 /* On a phone the long lists start folded and two episodes show first */
 document.documentElement.classList.add("js");
-{ const small = matchMedia("(max-width:760px)"), folds = $$(".get,.incl,.cost,.faq details:first-of-type"), set = () => { folds.forEach(d => d.open = !small.matches || d.matches(".cost")); $$(".cost>summary").forEach(s => s.tabIndex = small.matches ? 0 : -1); };
+{ const small = matchMedia("(max-width:760px)"), folds = $$(".get,.incl,.faq details:first-of-type"), set = () => folds.forEach(d => d.open = !small.matches);
   set(); small.addEventListener("change", set);
-  $$(".cost>summary").forEach(s => s.addEventListener("click", e => { if (!small.matches) e.preventDefault(); }));
   const more = document.getElementById("moreEps"); more.hidden = false;
   more.addEventListener("click", () => { document.querySelector(".eps").classList.add("all"); document.querySelectorAll(".ep .play")[2].focus({ preventScroll: true }); }); }
 

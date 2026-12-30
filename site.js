@@ -63,3 +63,6 @@ document.querySelectorAll("[data-all]").forEach(btn => {
 });
 
 document.querySelectorAll("[data-booking]").forEach(a => { a.href = PH_CALL; a.target = "_blank"; a.rel = "noopener"; a.addEventListener("click", () => { if (window.fbq) fbq("track", "Contact"); }); });
+
+/* Folds animate only after the page has set which ones start open */
+requestAnimationFrame(() => setTimeout(() => document.documentElement.classList.add("ready"), 300));
