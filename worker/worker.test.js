@@ -275,4 +275,11 @@ describe("trial extras at checkout", () => {
     assert.equal((await book({ ...trial, total: 109 })).status, 400);
     assert.equal(sent, null);
   });
+
+  it("passes a referral code on to the portal, and drops anything that isn't one", async () => {
+    const ref = () => new URLSearchParams(sent).get("metadata[ref]");
+    assert.equal((await book({ ref: "MAYA7K", total: 350 })).status, 200); assert.equal(ref(), "MAYA7K");
+    await book({ ref: "MAYA7K", ref_v: "a".repeat(32), total: 350 }); assert.equal(new URLSearchParams(sent).get("metadata[ref_v]"), "a".repeat(32)); await book({ ref: "MAYA7K", ref_v: "x", total: 350 }); assert.equal(new URLSearchParams(sent).get("metadata[ref_v]"), null);
+    for (const bad of ["", "maya7k", "MAYA7K<script>", "OOOOOO"]) { await book({ ref: bad, total: 350 }); assert.equal(ref(), null); }
+  });
 });

@@ -111,7 +111,7 @@ async function checkout(o, env, req) {
     reference: o.reference || "", heard: o.heard || "", notes: o.notes || "", sms_consent: o.sms_consent ? "yes" : "no",
     utm: Object.entries(o.utm || {}).map(([k, v]) => `${k}=${v}`).join("&"),
     show_key: showKey(o.show), terms_version: String(o.terms_version || ""), terms_accepted_at: String(o.terms_accepted_at || ""),
-    renewal_consent: o.renewal_consent ? "yes" : "no",
+    renewal_consent: o.renewal_consent ? "yes" : "no", ...(/^[A-HJ-NP-Z2-9]{6}$/.test(o.ref || "") ? { ref: o.ref, ...(/^[a-f0-9]{32}$/.test(o.ref_v || "") ? { ref_v: o.ref_v } : {}) } : {}),   // who sent them. The portal gives the credit
   };
 
   const p = new URLSearchParams();
