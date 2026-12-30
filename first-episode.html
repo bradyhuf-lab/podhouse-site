@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Hire an editor whose work you don't have to redo · PodHouse</title>
 <meta name="robots" content="noindex">
-<meta name="description" content="Try one episode for $199. A real editor cuts it and a producer checks it before you do. Back in 72 hours, with a full refund if you're not happy.">
+<meta name="description" content="Try one episode for $199. A real editor cuts it and our lead producer checks it before you see it. Back in 72 hours, with a full refund if you don't love it.">
 <meta property="og:title" content="Hire an editor whose work you don't have to redo · PodHouse">
-<meta property="og:description" content="Try one producer-checked episode for $199. Back in 72 hours, with a full refund if you're not happy.">
+<meta property="og:description" content="Your first episode, producer-checked, for $199. Back in 72 hours, with a full refund if you don't love it.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="PodHouse">
 <meta property="og:url" content="https://podhouse.media/first-episode">
@@ -60,7 +60,7 @@ form{display:flex;flex-direction:column;gap:28px} .deal-r h3{font-size:26px;lett
 .tot{font-size:26px;font-weight:600;line-height:1.1;letter-spacing:-.03em} .tot+p{margin-top:4px}
 .route{display:none;outline:none} .route p{margin-top:14px} .route a{color:var(--rust)} .route .muted b{color:var(--forest)}
 .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
-.craft-lead{max-width:820px} .ai{margin-top:44px} .ai .list{margin-top:0} .ai .cmp{margin-top:0}
+.craft-lead{max-width:820px} .ai{margin-top:44px} .ai .list{margin-top:0} .ai .cmp{margin-top:0} .who tr>*{width:28%!important} .who tr>:first-child{width:44%!important} .who thead th{font-weight:600}
 .end h2{font-size:clamp(48px,5.6vw,80px);max-width:1080px;line-height:1} .fine a{color:inherit}
 .stick{display:none}
 @media (min-width:761px){.steps{grid-template-columns:repeat(3,minmax(0,1fr))}}
@@ -94,16 +94,10 @@ if(navigator.globalPrivacyControl){window.fbq=function(){};}else{!function(f,b,e
 <main>
 <!-- HERO -->
 <section class="wrap hero" id="top">
-    <h1 id="adHead">Hire an editor whose work <span class="it">you don't have to redo.</span></h1>
-    <script>
-    /* Same promise as the ad they clicked. Put utm_content=burned, bottleneck or check in each ad's link; anything else shows the headline above. */
-    { const heads = { bottleneck: ["Your next episode is waiting ", "on your last edit."], check: ["Every edit gets checked ", "before you see it."] };
-      const ad = (new URLSearchParams(location.search).get("utm_content") || "").toLowerCase(), key = Object.keys(heads).find(k => ad.includes(k)), h = document.getElementById("adHead");
-      if (key) { h.firstChild.textContent = heads[key][0]; h.querySelector(".it").textContent = heads[key][1]; } }
-    </script>
+    <h1>Hire an editor whose work <span class="it">you don't have to redo.</span></h1>
     <div class="hero-row">
-      <div class="pitch"><p class="promise">Try it on one episode for $199.</p><p class="lead">A real editor cuts your video podcast, matches the color and cleans up the audio. A producer checks it before you do. Your feedback link is back within 72 hours of all your files landing.</p></div>
-      <div class="hero-act" id="heroAct"><a href="#eligibility" class="btn">Check if my show qualifies</a><p class="sm">One trial per show. Full refund if you're not happy.</p></div>
+      <div class="pitch"><p class="promise">Your first episode is $199, normally $350.</p><p class="lead">You record and send us the files. A real editor cuts between your cameras, matches the color and cleans up the audio. Then our lead producer checks the full edit before you see it. Your feedback link lands within 72 hours of all your files arriving.</p></div>
+      <div class="hero-act" id="heroAct"><a href="#eligibility" class="btn">Check if my show qualifies</a><p class="sm">Unlimited revisions for 14 days, and a full refund in that time if you don't love it.</p></div>
     </div>
     <div class="media drag ba" id="ba">
       <img src="img/ba-raw.webp" alt="Raw camera footage of two men talking: flat, grey and washed out" width="1600" height="900" fetchpriority="high">
@@ -118,21 +112,21 @@ if(navigator.globalPrivacyControl){window.fbq=function(){};}else{!function(f,b,e
 
 <!-- PRODUCER -->
 <section class="wrap" id="producer">
-    <figure class="quote"><blockquote>“I’m Brady, the producer behind PodHouse. I review every trial edit before your feedback link goes out, so you’re not handing your show to an anonymous queue or an AI edit.”</blockquote><figcaption class="muted">Brady, PodHouse</figcaption></figure>
+    <figure class="quote"><blockquote>“I’m Brady, PodHouse’s lead producer. I check the full edit before you ever see it, so you review a finished episode instead of managing an editor.”</blockquote><figcaption class="muted">Brady, lead producer</figcaption></figure>
 </section>
 
 <!-- OFFER + ELIGIBILITY (on a computer the sample episodes come first, see .work in the styles) -->
 <section class="wrap sec" id="offer">
     <div class="deal">
       <div class="dark deal-l">
-        <h2>Start with one episode.</h2>
+        <h2>Send us one episode. Judge us on that.</h2>
         <h3 class="offer">The Producer-Checked Edit</h3>
         <p class="amt">$199 <s>$350</s></p>
         <p class="spots">Only 2 new shows a month, January spots open</p>
         <p class="muted">Launch pricing for new clients. One per show. Regular price is $350.</p>
-        <ul><li class="val"><b>One full episode edit</b><b>$350</b></li><li>Cut by a real editor who watches every minute</li><li>Checked by our producer before you see it</li><li>Up to 3 cameras matched, audio cleaned and leveled</li><li>Your intro, outro, music and sponsor reads placed in</li><li>Up to 60 minutes of raw footage</li><li>Final file at your source resolution, up to 4K</li><li>Unlimited revisions for 14 days</li><li class="val"><b>1 custom thumbnail</b><b>$40</b></li><li class="val"><b>1 vertical clip</b><b>$50</b></li><li class="val"><b>Total value</b><b>$440</b></li><li class="val"><b>You pay</b><b>$199</b></li></ul>
+        <ul><li class="val"><b>One full episode edit</b><b>$350</b></li><li>Cut by a real editor who watches every minute</li><li>Checked by our lead producer before you see it</li><li>Up to 3 cameras matched, audio cleaned and leveled</li><li>Your intro, outro, music and sponsor reads placed in</li><li>Up to 60 minutes of raw footage</li><li>Final file at your source resolution, up to 4K</li><li>Unlimited revisions for 14 days</li><li class="val"><b>1 custom thumbnail</b><b>$40</b></li><li class="val"><b>1 vertical clip</b><b>$50</b></li><li class="val"><b>Total value</b><b>$440</b></li><li class="val"><b>You pay</b><b>$199</b></li></ul>
         <p><b>Risk-free first episode</b></p>
-        <p class="sm">Not happy with the edit? Tell us within 14 days of your feedback link and we'll refund that order in full. You get unlimited revisions in that time too.</p>
+        <p class="sm">Don't love it? Tell us within 14 days of your feedback link and you get every dollar back (you just can't use that edit). You get unlimited revisions in that time too.</p>
       </div>
       <div class="deal-r" id="eligibility">
         <form id="elig" novalidate>
@@ -148,16 +142,16 @@ if(navigator.globalPrivacyControl){window.fbq=function(){};}else{!function(f,b,e
           </div>
           <p class="errsum" id="errsum" role="alert" tabindex="-1"></p>
           <div class="send"><div id="quote" aria-live="polite"><p class="tot" id="tot">$199</p><p class="sm" id="totNote">Up to 60 minutes and 3 cameras. No payment on this step</p></div><button type="submit" class="btn" id="eligBtn"><span id="eligTxt">See if I qualify</span></button></div>
-          <p class="sm">We use your answers to check the fit, price your episode and follow up about booking. See our <a href="/privacy">Privacy Policy</a>. Trial slots are limited each month so every edit gets producer review.</p>
+          <p class="sm">We use your answers to check the fit, price your episode and follow up about booking. See our <a href="/privacy">Privacy Policy</a>. We take 2 new shows a month so every edit gets producer review.</p>
         </form>
         <div class="route" id="routeReview">
         <h3>Thanks, we'll confirm fit and price</h3>
-        <p class="muted">Your show may still be a fit for the trial, but we need to check your setup before booking. We'll email you at <b data-email></b> within one business day with the best next step and exact price.</p>
+        <p class="muted">Your show may still be a fit for the $199 first episode, but we need to check your setup before booking. We'll email you at <b data-email></b> within one business day with the best next step and exact price.</p>
         <p class="muted">No payment has been taken.</p>
       </div>
       <div class="route" id="routeNo">
-        <h3>The trial is built for weekly and every-two-weeks shows</h3>
-        <p class="muted">Thanks for telling us about <b data-show></b>. Because you <span data-why></span>, the trial doesn't apply right now.</p>
+        <h3>The $199 first episode is for weekly and every-two-weeks shows</h3>
+        <p class="muted">Thanks for telling us about <b data-show></b>. Because you <span data-why></span>, it doesn't apply right now.</p>
         <p class="muted">We may still be able to help with a regular episode edit at $350, or with launch support. Email <a href="mailto:hello@podhouse.media">hello@podhouse.media</a> and tell us what you're planning, and we'll recommend the right option.</p>
         <p class="muted">No payment has been taken.</p>
       </div>
@@ -168,7 +162,7 @@ if(navigator.globalPrivacyControl){window.fbq=function(){};}else{!function(f,b,e
 <!-- WORK -->
 <section class="wrap sec" id="work">
     <h2>Don't take our word for it. Watch one.</h2>
-    <p class="lead">Real episodes, edited by us. Your trial episode gets the same full edit.</p>
+    <p class="lead">Real episodes, edited by us. Your first episode gets the same full edit.</p>
     <div class="eps">
       <div class="ep big">
         <div class="media ep-screen"><video playsinline preload="none" poster="previews/overflow.jpg" src="previews/overflow.mp4" aria-label="Overflow Summit, conversation"></video><button type="button" class="play" aria-label="Play Overflow Summit, conversation"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M5.5 3.5v11l9-5.500z" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg></button></div>
@@ -187,22 +181,22 @@ if(navigator.globalPrivacyControl){window.fbq=function(){};}else{!function(f,b,e
 
 <!-- CRAFT + COMPARE -->
 <section class="wrap sec" id="craft">
-    <h2>You handed off the cutting. You kept the checking.</h2>
-    <p class="lead craft-lead">Freelancers and software can cut an episode. You're usually the one who catches what they missed. Here, a producer does that.</p>
+    <h2>The missing producer</h2>
+    <p class="lead craft-lead">When you're the host and the editor, you're the bottleneck. When you hire an editor but still catch the mistakes and write the notes, you still have the job. We put a producer between the edit and you.</p>
     <div class="duo ai">
       <div class="list">
         <div><h3>We set the look</h3><p>Our producer decides how your show should look and sound.</p></div>
-        <div><h3>A person cuts it</h3><p>Your editor watches every minute and cuts on the laugh, the reaction and the moment a point lands.</p></div>
+        <div><h3>A real editor cuts it</h3><p>Your editor watches every minute and cuts for the reaction, not just whoever's talking.</p></div>
         <div><h3>We check it before you do</h3><p>The producer reviews the full edit and sends back anything that's off. Then you get your feedback link.</p></div>
       </div>
-      <div><table class="cmp">
-          <thead><tr><td></td><th scope="col">PodHouse</th><th scope="col">AI tools</th><th scope="col">Freelancer</th></tr></thead>
+      <div><table class="cmp who">
+          <thead><tr><th scope="col">Who does each job</th><th scope="col">PodHouse</th><th scope="col">An editor alone</th></tr></thead>
           <tbody>
-            <tr><th scope="row">A producer checks it before you do</th><td>Yes</td><td>No</td><td>Rarely</td></tr>
-            <tr><th scope="row">Cuts on reactions and timing</th><td>Yes</td><td>No</td><td>Sometimes</td></tr>
-            <tr><th scope="row">Color matched across cameras</th><td>Yes</td><td>No</td><td>Extra</td></tr>
-            <tr><th scope="row">Unlimited revisions for 14 days</th><td>Yes</td><td>You redo it</td><td>2–3 rounds</td></tr>
-            <tr><th scope="row">One producer who knows your show</th><td>Weekly show</td><td>No</td><td>Hit or miss</td></tr>
+            <tr><th scope="row">Cuts the episode</th><td>Our editor</td><td>Your editor</td></tr>
+            <tr><th scope="row">Catches the mistakes</th><td>Our producer</td><td>You</td></tr>
+            <tr><th scope="row">Writes the notes</th><td>Our producer</td><td>You</td></tr>
+            <tr><th scope="row">Sends it back until it's right</th><td>Our producer</td><td>You</td></tr>
+            <tr><th scope="row">Reviews the finished episode</th><td>You</td><td>You</td></tr>
           </tbody>
         </table></div>
     </div>
@@ -210,11 +204,11 @@ if(navigator.globalPrivacyControl){window.fbq=function(){};}else{!function(f,b,e
 
 <!-- PROCESS -->
 <section class="wrap sec" id="steps">
-    <h2>Three steps. Zero editing on your end.</h2>
+    <h2>Three steps. No editor to manage.</h2>
     <ol class="steps">
       <li><h3>Book &amp; upload</h3><p>Pay online, then share a link to your camera and audio files.</p></li>
-      <li><h3>We edit</h3><p>Your editor cuts, matches color and mixes the audio. Then our producer checks it.</p></li>
-      <li><h3>You review</h3><p>Leave notes right on the video. Once you approve, we email your final files.</p></li>
+      <li><h3>We edit</h3><p>Your editor cuts, matches color and mixes the audio. Then our producer checks the full edit.</p></li>
+      <li><h3>You review</h3><p>Watch a finished episode, and leave notes right on the video if you want changes. Once you approve, we email your final files.</p></li>
     </ol>
 </section>
 
@@ -233,9 +227,9 @@ if(navigator.globalPrivacyControl){window.fbq=function(){};}else{!function(f,b,e
           <tr><td>Lower thirds / graphics</td><td>$50</td></tr>
           <tr><td>Show notes</td><td>$50</td></tr>
           <tr><td>Distribution</td><td>$40</td></tr>
-        </tbody></table><p>Your trial includes 1 custom thumbnail and 1 vertical clip, so you only pay if you want more. Extra length is charged in 30-minute blocks, so 61–90 minutes adds $75. You can add extras before you pay.</p></details>
+        </tbody></table><p>Your first episode includes 1 custom thumbnail and 1 vertical clip, so you only pay if you want more. Extra length is charged in 30-minute blocks, so 61–90 minutes adds $75. You can add extras before you pay.</p></details>
         <details><summary>What if I recorded remotely or on one camera?</summary><p>We edit remote shows too. If you publish weekly or every two weeks on one camera, send the form and we'll confirm the fit and price first.</p></details>
-        <details><summary>What happens after my first episode?</summary><p>Nothing automatic. You can keep booking single episodes at $350 each (buy 3, get the 4th free). The included thumbnail and vertical clip are part of the trial only. Or move to Weekly: $595 for the first month, then $850/month for up to 4 episodes, with a 3-month minimum, then month to month. If you upgrade within 7 days of your feedback link, the episode price you paid comes off your first month. Rush fees and add-ons don't count toward that credit.</p></details>
+        <details><summary>What happens after my first episode?</summary><p>Nothing automatic. You can keep booking single episodes at $350 each (buy 3, get the 4th free). The included thumbnail and vertical clip come with your first episode only. Or move to Weekly: $595 for the first month, then $850/month for up to 4 episodes, with a 3-month minimum, then month to month. If you upgrade within 7 days of your feedback link, the episode price you paid comes off your first month. Rush fees and add-ons don't count toward that credit.</p></details>
         <details class="rest-m"><summary>Do I have to get on a call?</summary><p>No. If your show qualifies, you can book online. If you'd rather talk first, <a href="https://podhouse.media/call" data-booking>book a free 30-minute call</a> or email <a href="mailto:hello@podhouse.media">hello@podhouse.media</a>.</p></details>
         <details class="rest"><summary>How do I send my files?</summary><p>Share a Dropbox, Google Drive, Riverside or Frame.io link. Send each camera's original file plus any separate audio. MP4, MOV and WAV all work.</p></details>
         <details class="rest"><summary>Can you fix footage that's dark or soft?</summary><p>Dark footage, color and framing: yes, a lot. Focus can't be fully fixed, and we'll tell you before we start.</p></details>
@@ -248,14 +242,14 @@ if(navigator.globalPrivacyControl){window.fbq=function(){};}else{!function(f,b,e
 <footer class="dark end">
   <div class="wrap">
     <h2>Send us the episode you've been putting off editing.</h2>
-    <p class="lead">$199 for your first episode, checked by a producer before you see it. Full refund if you're not happy.</p>
+    <p class="lead">$199 for your first episode, checked by our lead producer before you see it. If you don't love it, tell us within 14 days for a full refund.</p>
     <a href="#eligibility" class="btn">Check if my show qualifies</a>
     <div class="foot-b first">
       <a href="#top" class="wordmark">podhouse<b>.</b></a>
       <a href="mailto:hello@podhouse.media">hello@podhouse.media</a>
       <nav><a href="/privacy">Privacy Policy</a><a href="/terms">Terms</a></nav>
     </div>
-    <p class="fine">Trial is one episode per show for shows publishing weekly or every two weeks, up to 60 minutes of raw footage and 3 camera angles, with 1 custom thumbnail and 1 vertical clip included. Additional length, camera angles, rush delivery and add-ons are priced before booking. Launch pricing is for new clients, one per show. The episode price may be credited toward the first month of Weekly when upgrading within 7 days of the trial feedback link; rush fees and add-ons do not count toward the credit. Refund requests can be made within 14 days of the feedback link; refunded edits may not be used. Full terms in our <a href="/terms">Terms</a>.</p>
+    <p class="fine">The $199 first episode is one per show, for shows publishing weekly or every two weeks, up to 60 minutes of raw footage and 3 camera angles, with 1 custom thumbnail and 1 vertical clip included. Additional length, camera angles, rush delivery and add-ons are priced before booking. Launch pricing is for new clients, one per show. The episode price may be credited toward the first month of Weekly when upgrading within 7 days of its feedback link; rush fees and add-ons do not count toward the credit. Refund requests can be made within 14 days of the feedback link; refunded edits may not be used. Full terms in our <a href="/terms">Terms</a>.</p>
   </div>
 </footer>
 
@@ -297,7 +291,7 @@ function render() {
   const f = Object.fromEntries(new FormData(form)), show = (total, note, btn) => { document.getElementById("tot").textContent = total; document.getElementById("totNote").textContent = note; document.getElementById("eligTxt").textContent = btn; };
   if (!f.cadence || !f.cameras || !f.length) return;   // blank form: "$199, up to 60 minutes and 3 cameras"
   const route = routeOf(f);
-  if (route === "not-eligible") return show("Send it anyway", "The trial is for weekly and every-two-weeks shows, but we'll tell you the best next step", "Send my details");
+  if (route === "not-eligible") return show("Send it anyway", "The $199 first episode is for weekly and every-two-weeks shows, but we'll tell you the best next step", "Send my details");
   if (route === "manual-review") return show("We'll email you", "an exact price within one business day. Nothing to pay now", "Send for a quote");
   const len = f.length === "61–90 minutes" ? 75 : f.length === "91–120 minutes" ? 150 : 0, cams = Math.max(0, +f.cameras - 3);
   const extra = [len && `$${len} for the extra length`, cams && `$${cams * 35} for ${cams} extra camera${cams > 1 ? "s" : ""}`].filter(Boolean);
