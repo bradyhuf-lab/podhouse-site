@@ -175,10 +175,10 @@ dialog.player::backdrop{background:#0b120e}
 .pclose{background:rgba(255,255,255,.16);color:#fff}
 dialog.player video,dialog.player iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000;object-fit:contain}
 .pnote{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;width:min(420px,90%);padding:20px;display:none}
-dialog.legal{width:calc(100% - 32px);max-width:640px;max-height:85vh;margin:auto;border:0;border-radius:20px;padding:34px;background:var(--bone);color:var(--forest);overscroll-behavior:contain}
+dialog.legal{width:calc(100% - 32px);max-width:640px;max-height:85vh;margin:auto;border:0;border-radius:20px;padding:0 34px 34px;background:var(--bone);color:var(--forest);overscroll-behavior:contain}
 dialog.legal::backdrop{background:rgba(18,28,22,.55)}
 .legal h3{font-size:26px;letter-spacing:-.025em;outline:none} .legal p{margin-top:14px;font-size:15px}
-.lbar{position:sticky;top:0;z-index:1;display:flex;justify-content:space-between;align-items:center;gap:16px;margin:-34px -34px 0;padding:16px 20px 12px 34px;background:var(--bone)}   /* the title and the way out stay in reach however far they read */
+.lbar{position:sticky;top:0;z-index:1;display:flex;justify-content:space-between;align-items:center;gap:16px;margin:0 -34px;padding:20px 20px 12px 34px;background:var(--bone)}   /* the title and the way out stay in reach however far they read */
 .legal .lbar+p{margin-top:0} .legal .x{background:#E9E9E1;color:var(--forest)}
 /* pop-ups arrive and leave the same way */
 dialog.legal,dialog.player,dialog::backdrop{opacity:0;transition:opacity .24s ease,transform .34s var(--ease),overlay .34s allow-discrete,display .34s allow-discrete}
@@ -209,7 +209,7 @@ dialog.legal[open],dialog.player[open],dialog[open]::backdrop{opacity:1;transfor
   .faq-grid{gap:28px} .faq summary{padding:18px 0} .faq details>p{padding-right:12px}
   .end{margin-top:72px;padding:60px 0 28px} .end h2{font-size:40px;line-height:1.02} .end .btn{width:100%}
   .foot-a,.foot-b.first{margin-top:40px} .foot-a,.foot-b{gap:0 32px} .foot-b .wordmark{width:100%;margin:12px 0}
-  dialog.legal{padding:26px 22px} .lbar{margin:-26px -22px 0;padding:12px 14px 10px 22px}
+  dialog.legal{padding:0 22px 26px} .lbar{margin:0 -22px;padding:14px 14px 10px 22px}
 }
 @media (max-width:384px){.nav .btn i{display:none}}
 @media (prefers-reduced-motion:reduce){
