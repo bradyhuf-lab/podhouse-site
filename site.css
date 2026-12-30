@@ -23,9 +23,10 @@ button{font-family:inherit;color:inherit}
 .wrap{width:100%;max-width:1264px;margin:0 auto;padding:0 32px}
 .sec{padding-top:128px}
 h1,h2,h3{font-weight:600}
-h1{font-size:clamp(72px,7.2vw,104px);line-height:.96;letter-spacing:-.05em;text-wrap:balance}
+h1{font-size:clamp(56px,7.2vw,104px);line-height:.96;letter-spacing:-.05em;text-wrap:balance}
 h2{font-size:48px;line-height:1.06;letter-spacing:-.035em;text-wrap:balance}
 h3{font-size:21px;line-height:1.25;letter-spacing:-.015em;text-wrap:balance}
+h1 .it{display:block}   /* one typeface per line */
 .it{font-family:var(--serif);font-style:italic;font-weight:400;letter-spacing:-.03em}
 .lead{font-size:21px;line-height:1.45;letter-spacing:-.01em;color:var(--walnut);text-wrap:pretty}
 .muted{color:var(--walnut);text-wrap:pretty}
