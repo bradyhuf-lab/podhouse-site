@@ -53,8 +53,11 @@
 .add-grid .d{display:block} .add-grid>div>b{white-space:nowrap}
 .adds>p{padding:16px 0 20px;border-top:1px solid var(--line)}
 .hero-row{align-items:flex-start} .hero-act{max-width:490px} .hero-act .acts{align-items:center}
-/* its own lighter panel, so it reads apart from the section above */
-#checking{padding-top:96px} #checking .surf{padding:64px 56px 60px} #checking .three{gap:28px 40px;margin-top:44px} #checking .three>div{padding-top:20px;border-top:1px solid var(--line)}
+/* the usual way against ours. The X is the only rust on the page that isn't a button */
+#checking{padding-top:112px} .ways{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin-top:44px}
+.way{display:flex;flex-direction:column;padding:40px 44px 36px;border-radius:20px} .way.old{background:#E9E0CF} .way h3{font-size:26px;letter-spacing:-.025em} .way ul{list-style:none;margin:20px 0 28px} .way li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:18px;padding:20px 0;border-top:1px solid #D0C4AD} .way h4{font-size:21px;font-weight:600;line-height:1.3;letter-spacing:-.015em} .way li p{margin-top:4px;color:var(--walnut);text-wrap:pretty}
+.way .mk{color:var(--rust)} .way.new .mk{color:var(--cream)} .way.new li{border-color:var(--line-d)} .way.new li p{color:var(--mist)} .way.old h4{color:#4D4639}
+.end-line{margin-top:auto;padding-top:22px;border-top:2px solid var(--forest);font-size:21px;font-weight:600;letter-spacing:-.015em} .old .end-line{border-color:var(--rust)} .new .end-line{border-color:var(--cream)}
 /* one episode, four ways: the bar lengths are the prices */
 .cost{margin-top:56px;padding-top:28px;border-top:1px solid var(--line)}
 .cost ul{list-style:none;margin:22px 0 20px;display:grid;gap:12px}
@@ -72,7 +75,7 @@
   .js .get>summary,.js .incl>summary{display:flex;min-height:44px} .js .get[open]>summary{margin-bottom:6px}
   .js .incl{border:solid var(--line);border-width:1px 0;margin-top:28px} .js .incl>summary{min-height:56px} .js .incl .list{margin-top:0}
   .adds{margin-top:32px;padding:4px 24px} .adds summary .sm{display:none}
-  #checking{padding-top:56px} #checking .surf{padding:36px 24px 32px} #checking .three{gap:22px;margin-top:28px} #checking .three>div{padding-top:18px}
+  #checking{padding-top:64px} .ways{grid-template-columns:minmax(0,1fr);gap:14px;margin-top:28px} .way{padding:28px 24px 24px} .way ul{margin:14px 0 20px} .way li{gap:14px;padding:16px 0} .way h4,.end-line{font-size:19px}
   .cost{margin-top:32px;padding-top:24px} .cost ul{gap:16px} .cost li{grid-template-columns:minmax(0,1fr) auto;gap:6px 16px;align-items:baseline;line-height:1.35} .cost b{font-size:17px;letter-spacing:0}
   .cost i{grid-row:2;grid-column:1/-1;height:14px;width:calc(100%*var(--w))}
   .risk{margin-top:48px}
@@ -130,15 +133,27 @@ if(navigator.globalPrivacyControl){window.fbq=function(){};}else{!function(f,b,e
     <div class="price-head"><h2>When you're the host and the editor, you're the bottleneck.</h2><p class="muted">Every hour in the timeline is an hour away from clients, guests and the next recording. So good episodes sit in a folder, publish dates slip, and the show that's meant to win you business goes quiet.</p></div>
 </section>
 
-<!-- WHY HIRING HASN'T FIXED IT -->
+<!-- THE USUAL WAY (X) AGAINST OURS (CHECK) -->
 <section class="wrap sec" id="checking">
-  <div class="surf">
-    <h2>You handed off the cutting. You kept the checking.</h2>
-    <p class="lead">Getting help should take editing off your plate. Usually, one job stays with you.</p>
-    <div class="three">
-      <div><h3>You hire a freelancer</h3><p class="muted">You explain your show, write the notes, catch the mistakes, and hope the next edit matches the last one.</p></div>
-      <div><h3>You try software</h3><p class="muted">It's fast. Then you go back through the episode to fix the cuts it got wrong.</p></div>
-      <div><h3>You take it back</h3><p class="muted">Redoing it yourself feels easier than explaining it again. Now you're the editor and the bottleneck.</p></div>
+  <h2>Most help still leaves you checking the edit. We don't.</h2>
+  <div class="ways">
+    <div class="way old">
+      <h3>The usual way</h3>
+      <ul>
+        <li><svg class="mk" viewBox="0 0 28 28" width="28" height="28" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M7 7l14 14M21 7 7 21"/></svg><div><h4>You hire a freelancer</h4><p>You explain your show, write the notes, catch the mistakes, and hope the next edit matches the last one.</p></div></li>
+        <li><svg class="mk" viewBox="0 0 28 28" width="28" height="28" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M7 7l14 14M21 7 7 21"/></svg><div><h4>You try software</h4><p>It's fast. Then you go back through the episode to fix the cuts it got wrong.</p></div></li>
+        <li><svg class="mk" viewBox="0 0 28 28" width="28" height="28" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M7 7l14 14M21 7 7 21"/></svg><div><h4>You do it yourself</h4><p>Redoing it feels easier than explaining it again. Now you're the editor and the bottleneck.</p></div></li>
+      </ul>
+      <p class="end-line">You're still the one checking.</p>
+    </div>
+    <div class="way new dark">
+      <h3>The PodHouse way</h3>
+      <ul>
+        <li><svg class="mk" viewBox="0 0 28 28" width="28" height="28" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 15l6 6L23 8"/></svg><div><h4>You explain your show once</h4><p>We keep your look, music and notes on file, and your editor sees them on every episode.</p></div></li>
+        <li><svg class="mk" viewBox="0 0 28 28" width="28" height="28" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 15l6 6L23 8"/></svg><div><h4>A real person makes the cuts</h4><p>So there are no software mistakes left for you to find and fix.</p></div></li>
+        <li><svg class="mk" viewBox="0 0 28 28" width="28" height="28" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 15l6 6L23 8"/></svg><div><h4>You stop being the editor</h4><p>A producer checks the full edit and gets anything that's off fixed. It reaches you in 72 hours.</p></div></li>
+      </ul>
+      <p class="end-line">The checking is done before you press play.</p>
     </div>
   </div>
 </section>
