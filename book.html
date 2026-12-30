@@ -171,7 +171,7 @@ if(navigator.globalPrivacyControl){window.fbq=function(){};}else{!function(f,b,e
   <div class="intro">
     <h1>Book your edit. <span class="it">Takes about 3 minutes.</span></h1>
     <p class="lead">Pick a plan, add any extras, share your files and check out. Your producer confirms everything by email before the edit starts.</p>
-    <p class="promo" id="promo" data-launch>Launch pricing for new clients: <b>first episode $199</b>, <b>Weekly show $595</b> first month, <b>Show launch $999</b>. Ends in <b class="clock" data-launch-clock>17:30:00</b></p>
+    <p class="promo" id="promo" data-launch="episode"><b>Your first episode is $199.</b> For new clients, one per show. <span data-launch><b>Weekly show $595</b> first month and <b>Show launch $999</b> end in <b class="clock" data-launch-clock>17:30:00</b></span></p>
   </div>
 
   <nav class="prog" id="steps" aria-label="Booking steps">
@@ -369,9 +369,10 @@ const EXTRA_CAM = 35;   // per extra camera angle over 3, per episode
 
 // preselect plan from URL (?plan=weekly)
 
-/* Launch pricing (first episode $199, Weekly show first month $595, Show launch $999) runs 17h 30m from a visitor's first visit.
-   It's a real deadline: when the timer ends the launch prices disappear here and the checkout worker refuses them.
-   Visitors who qualified on /first-episode keep the $199 first episode with no deadline (adOffer). The worker checks both. */
+/* The $199 first episode is for every new client, with no deadline (introOn). The worker still checks new client and one per show.
+   Weekly show ($595 first month) and Show launch ($999) run 17h 30m from a visitor's first visit. That's a real deadline: when the timer
+   ends those prices disappear here and the checkout worker refuses them.
+   adOffer = qualified on /first-episode: same $199, plus the trial's included thumbnail and clip. */
 const LAUNCH_HOURS = 17.5;
 const launch = (() => {
   let t = Date.now();
@@ -381,9 +382,10 @@ const launch = (() => {
 })();
 const adOffer = (() => { let on = new URLSearchParams(location.search).get("from") === "trial"; try { on = on || localStorage.getItem("ph_offer") === "first-episode"; } catch (e) {} return { on }; })();
 const trialOn = () => adOffer.on && val("plan") === "episode";   // the trial includes 1 custom thumbnail and 1 vertical clip; the worker adds them to the order
-const launchOn = plan => launch.live || (adOffer.on && plan === "episode");
+let introOn = true; try { introOn = localStorage.ph_intro_used !== "1"; } catch (e) {}
+const launchOn = plan => launch.live || (plan === "episode" && (adOffer.on || introOn));
 function launchOff() {   // the worker said no (returning client, or this show already used it): show regular prices from now on
-  adOffer.on = false; launch.end = 0; try { localStorage.removeItem("ph_offer"); localStorage.setItem("ph_first_seen", 1); } catch (e) {}
+  adOffer.on = introOn = false; launch.end = 0; try { localStorage.ph_intro_used = "1"; localStorage.removeItem("ph_offer"); localStorage.setItem("ph_first_seen", 1); } catch (e) {}
   $("#promo").hidden = true; applyLaunch(); render();
 }
 function launchLeft() {
@@ -418,11 +420,8 @@ try {
   if (qs.get("from") === "trial" || back) trial = JSON.parse(sessionStorage.getItem("ph_trial") || "null");
 } catch (e) {}
 if (trial) adOffer.on = true;
-if (adOffer.on) {   // their first episode is $199 with no deadline, so the countdown only covers the other two plans
-  $("#promo").dataset.launch = "episode";
-  $("#promo").innerHTML = '<b>Your first episode is $199.</b> For new clients, one per show.' + (trial ? "" : ' <span data-launch><b>Weekly show $595</b> first month and <b>Show launch $999</b> end in <b class="clock" data-launch-clock></b></span>');
-  applyLaunch();
-}
+if (trial) $("#promo").innerHTML = '<b>Your first episode is $199.</b> For new clients, one per show.';   // here for the single episode, so no countdown for the other plans
+applyLaunch();
 const FIRST = trial ? 3 : 0;   // first step this visitor sees
 if (trial) {
   $('input[name=plan][value="episode"]').checked = true;
@@ -578,7 +577,7 @@ async function next() {
     first_name: $("#fname").value, last_name: $("#lname").value, email: $("#email").value, phone: $("#phone").value,
     show: $("#show").value, hosts: $("#hosts").value, file_link: $("#later").checked ? "" : $("#files").value,
     files_later: $("#later").checked, reference: $("#ref").value, heard: $("#heard").value, notes: $("#notes").value,
-    sms_consent: false, terms_version: "2026-12-24", terms_accepted_at: new Date().toISOString(), renewal_consent: calc().plan.recurring ? $("#renew").checked : false, first_seen: launch.firstSeen, offer: adOffer.on ? "first-episode" : "", ad: adIds(), utm: Object.fromEntries([...(trial && trial.utm || []), ...qs].filter(([k]) => k.startsWith("utm_") || k === "fbclid"))
+    sms_consent: false, terms_version: "2026-12-29", terms_accepted_at: new Date().toISOString(), renewal_consent: calc().plan.recurring ? $("#renew").checked : false, first_seen: val("plan") === "episode" ? "" : launch.firstSeen,   /* only the timed plans have a deadline to check */ offer: adOffer.on ? "first-episode" : "", ad: adIds(), utm: Object.fromEntries([...(trial && trial.utm || []), ...qs].filter(([k]) => k.startsWith("utm_") || k === "fbclid"))
   };
   if (!CONFIG.checkoutApi && /podhouse\.media$/.test(location.hostname)) {   // live site without checkout connected: never fake a payment
     alert("Online checkout is being set up. Please book a quick call or email hello@podhouse.media and we'll get you booked today."); return;

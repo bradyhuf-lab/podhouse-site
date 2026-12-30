@@ -242,6 +242,20 @@ describe("trial extras at checkout", () => {
     assert.match(extras(), /Custom thumbnail x1, Vertical clips x1/);
   });
 
+  it("keeps the $199 first episode after the countdown, but not the timed plans", async () => {
+    const old = Date.now() - 30 * 864e5;
+    for (const first_seen of ["", old]) {
+      assert.equal((await book({ coupon: "LAUNCH", first_seen, total: 199 })).status, 200);
+      assert.equal(cents(), 19900);
+      assert.equal(extras(), "None");
+    }
+    for (const [plan, total] of [["weekly", 595], ["launch", 999]]) {
+      const r = await book({ coupon: "LAUNCH", plan, first_seen: old, total, renewal_consent: true });
+      assert.notEqual(r.status, 200);
+      assert.equal((await r.json()).code, "no_launch");
+    }
+  });
+
   it("gives nothing extra to orders that aren't the trial", async () => {
     for (const o of [{ total: 350 }, { offer: "first-episode", total: 350 }, { coupon: "LAUNCH", total: 199 }, { ...trial, plan: "launch", total: 999 }]) {
       assert.equal((await book(o)).status, 200);

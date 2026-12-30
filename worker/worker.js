@@ -30,7 +30,7 @@ const ADDONS = {
 };
 const TRIAL_EXTRAS = { thumb: 1, clip: 1 };          // included in the $199 trial from /first-episode, never charged
 const LAUNCH_PRICES = { episode: 199, weekly: 595, launch: 999 };  // launch pricing for new clients (Per episode: first episode only; Weekly show: first month only)
-const LAUNCH_MS = 18.5 * 36e5;                      // 17h 30m countdown from a visitor's first visit + 1h grace for checkout (soft check)
+const LAUNCH_MS = 18.5 * 36e5;                      // Weekly show and Show launch only: 17h 30m countdown from a visitor's first visit + 1h grace for checkout (soft check)
 const PROMO_CODES = ["LAUNCH", "FIRST149", "FIRST99"];   // past codes, so the repeat check still finds old bookings
 
 export default {
@@ -70,8 +70,8 @@ async function checkout(o, env, req) {
   let codeUsed = "", trial = false;
   const launchOk = code === "LAUNCH" && LAUNCH_PRICES[o.plan] !== undefined;
   if (launchOk) {
-    const adOffer = o.offer === "first-episode" && o.plan === "episode";   // qualified on the ad page: $199 has no countdown
-    if (!adOffer && Date.now() - Number(o.first_seen || Date.now()) > LAUNCH_MS) throw noLaunch("Launch pricing has ended.");
+    const adOffer = o.offer === "first-episode" && o.plan === "episode";   // qualified on the ad page: also gets TRIAL_EXTRAS
+    if (o.plan !== "episode" && Date.now() - Number(o.first_seen || Date.now()) > LAUNCH_MS) throw noLaunch("Launch pricing has ended.");
     if (!showKey(o.show)) throw userErr("Please add your show name to use launch pricing.");
     if (await isReturningCustomer(o.email, env)) throw noLaunch("Launch pricing is for new clients only.");
     if (await priorIntro(env, { show: showKey(o.show) }).catch(() => null)) throw noLaunch("Launch pricing has already been used for this show.");   // Notion down: allow, the webhook re-checks
