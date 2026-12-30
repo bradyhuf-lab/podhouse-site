@@ -171,7 +171,7 @@ if(navigator.globalPrivacyControl){window.fbq=function(){};}else{!function(f,b,e
 <main class="wrap">
   <div class="intro">
     <h1>Book your edit. <span class="it">Takes about 3 minutes.</span></h1>
-    <p class="lead">Pick a plan, add any extras, share your files and check out. Your producer confirms everything by email before the edit starts.</p>
+    <p class="lead">Pick a plan, add any extras, share your files and check out.</p>
     <p class="promo" id="promo" data-launch="episode"><b>Your first episode is $199.</b> For new clients, one per show. <span data-launch><b>Weekly show $595</b> first month and <b>Show launch $999</b> end in <b class="clock" data-launch-clock>17:30:00</b></span></p>
   </div>
 
@@ -432,7 +432,7 @@ if (trial) {
   state.step = state.maxStep = 3;
   document.body.classList.add("express");
   $(".intro h1").innerHTML = 'Your show qualifies. <span class="it">Let\'s book it.</span>';
-  $(".intro p").textContent = "Add your file link, check your total and pay. Your producer confirms everything by email before the edit starts.";
+  $(".intro p").textContent = "Add your file link, check your total and pay.";
   $$(".step-pill").forEach((p, i) => { if (i < 3) p.hidden = true; else p.querySelector("i").textContent = i - 2; });
   $$('a[href="index.html"], a[href="index.html#faq"]').forEach(a => { a.href = a.getAttribute("href").replace("index.html", "first-episode.html"); });
 }
