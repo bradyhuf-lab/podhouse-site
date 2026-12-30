@@ -27,7 +27,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@1,6..72,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="site.css?v=1230">
+<link rel="stylesheet" href="site.css?v=1231">
 <style>
 /* booking page only */
 h1{font-size:clamp(48px,5vw,72px);max-width:900px} .intro{padding:52px 0 40px} .intro .lead{margin-top:18px;max-width:680px}
@@ -337,6 +337,7 @@ if(navigator.globalPrivacyControl){window.fbq=function(){};}else{!function(f,b,e
 
 <footer class="foot"><div class="wrap"><span>PodHouse, a Huf Media company</span><nav><a href="mailto:hello@podhouse.media">hello@podhouse.media</a><a href="index.html#terms">Terms</a><a href="index.html#privacy">Privacy</a><a href="index.html">Back to site</a></nav></div></footer>
 
+<script src="ref.js?v=1"></script>
 <script>
 /* ============ PRICES & CONFIG ============ */
 const PLANS = {
@@ -587,7 +588,7 @@ async function next() {
     first_name: $("#fname").value, last_name: $("#lname").value, email: $("#email").value, phone: $("#phone").value,
     show: $("#show").value, hosts: $("#hosts").value, file_link: $("#later").checked ? "" : $("#files").value,
     files_later: $("#later").checked, reference: $("#ref").value, heard: $("#heard").value, notes: $("#notes").value,
-    sms_consent: false, terms_version: "2026-12-29", terms_accepted_at: new Date().toISOString(), renewal_consent: calc().plan.recurring ? $("#renew").checked : false, first_seen: val("plan") === "episode" ? "" : launch.firstSeen,   /* only the timed plans have a deadline to check */ offer: adOffer.on ? "first-episode" : "", ad: adIds(), utm: Object.fromEntries([...(trial && trial.utm || []), ...qs].filter(([k]) => k.startsWith("utm_") || k === "fbclid"))
+    sms_consent: false, terms_version: "2026-12-29", terms_accepted_at: new Date().toISOString(), renewal_consent: calc().plan.recurring ? $("#renew").checked : false, first_seen: val("plan") === "episode" ? "" : launch.firstSeen,   /* only the timed plans have a deadline to check */ offer: adOffer.on ? "first-episode" : "", ad: adIds(), ref: phRef.code, ref_v: phRef.visitor, utm: Object.fromEntries([...(trial && trial.utm || []), ...qs].filter(([k]) => k.startsWith("utm_") || k === "fbclid"))
   };
   if (!CONFIG.checkoutApi && /podhouse\.media$/.test(location.hostname)) {   // live site without checkout connected: never fake a payment
     say("Online checkout is being set up. Email hello@podhouse.media and we'll get you booked today."); return;
@@ -631,6 +632,7 @@ $("#applyCode").addEventListener("click", () => {
 $("#code").addEventListener("keydown", e => { if (e.key === "Enter") $("#applyCode").click(); });
 /* Only devices that have paid or signed in as a client are asked this. New visitors go straight to booking, and "I'm new" forgets the flag so they're never asked again. */
 {
+  if (phRef.code && !$("#heard").value) $("#heard").value = "Friend or referral";
   let known = /(?:^|; )ph_client=1/.test(document.cookie); try { known = known || localStorage.ph_client === "1"; if (qs.get("paid")) { localStorage.ph_client = "1"; localStorage.removeItem("ph_offer"); } } catch {}
   if (known && !qs.get("paid") && qs.get("from") !== "trial") {
     const w = $("#welcome"), m = document.querySelector("main"); w.hidden = false; m.hidden = true; document.body.classList.add("known");

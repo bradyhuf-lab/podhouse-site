@@ -7,6 +7,9 @@ Static site for **podhouse.media**, hosted on GitHub Pages.
 - `site.css`, `site.js`: the look and behaviour the pages share (`book.html` and `partners.html` use `site.css` only). After changing either, bump the `?v=` number in every page that loads it.
 - `book.html`: booking flow (prices and CONFIG block near the bottom). Look comes from `site.css` plus its own style block. The old look is in commit `a6eedc7`.
 - `partners.html`: partner program. Look comes from `site.css` plus its own style block.
+- `refer.html`: referral page for clients (their link itself lives in the portal, under Refer a show).
+- `ref.js`: remembers a referral link (`/?ref=CODE`) for 60 days and shows who sent the visitor. `book.html` passes the code to checkout, and the portal gives the credit.
+- `rewards.js`, `rewards.css`: the pictures and sliders on `partners.html` and `refer.html`, copied from the portal repo's `public/`. Keep them the same.
 - `worker/`: Cloudflare Worker that creates the Stripe Checkout for the exact total, logs paid bookings to Notion, and sends server-side Meta Lead and Purchase events. Setup in `worker/README.md`.
 
 Keep the prices in `book.html` and `worker/worker.js` the same.

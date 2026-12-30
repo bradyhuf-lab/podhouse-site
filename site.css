@@ -50,6 +50,10 @@ h2+.lead{margin-top:14px}
 .btn[disabled]{opacity:.6;cursor:default}
 @media (hover:hover){.btn:hover{background:var(--rust-2)}.quiet:hover{background:rgba(31,58,46,.14)}.lnk:hover{color:var(--rust-2)}.lnk.ink:hover{color:var(--rust)}}
 
+/* who sent you */
+.refbar{padding:12px 32px;text-align:center;font-size:15px;line-height:1.4;color:var(--mist)} .refbar b{color:var(--cream)}
+@media (max-width:760px){.refbar{padding:11px 20px;text-align:left}}
+
 /* header: a see-through layer the page slides under */
 .top{position:sticky;top:0;z-index:40;background:rgba(244,238,226,.8);-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%)}
 .top .wrap{display:flex;justify-content:space-between;align-items:center;gap:24px;min-height:68px}
