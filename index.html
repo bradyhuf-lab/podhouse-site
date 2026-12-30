@@ -68,9 +68,15 @@
 .risk{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:20px 64px;margin-top:64px} .risk .lnk{margin-top:6px}
 .incl>summary{display:none}
 .how>summary{display:none}
+#partner-terms{scroll-margin-top:84px}
+.pmenu{display:none}
 @media (max-width:1080px){.plan{padding:30px 24px 34px}.risk{grid-template-columns:1fr}.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:960px){.plans{grid-template-columns:1fr}.plan{padding:32px 28px}}
 @media (max-width:760px){
+  /* the menu: the page links that sit in the bar on a computer */
+  .pmenu{display:block;margin-right:-10px} .pmenu summary{justify-content:center;width:44px;height:44px} .pmenu summary::after{display:none} .pmenu summary i,.pmenu summary i::before{display:block;width:22px;height:2px;border-radius:2px;background:var(--forest);transition:transform .28s var(--ease)} .pmenu summary i{transform:translateY(-4px)} .pmenu summary i::before{content:"";transform:translateY(8px)}
+  .pmenu[open] summary i{transform:rotate(45deg)} .pmenu[open] summary i::before{transform:rotate(-90deg)}
+  .pmenu>div{position:absolute;left:0;right:0;top:100%;padding:4px 20px 14px;background:var(--cream);border-bottom:1px solid var(--line);box-shadow:0 18px 30px -18px rgba(20,35,28,.35)} .nav .pmenu a{display:flex;min-height:50px;border-top:1px solid var(--line);font-size:17px;font-weight:600;color:var(--forest)} .nav .pmenu a:first-child{border-top:0}
   .steps{grid-template-columns:1fr} .launch{margin-top:28px} .plan{gap:14px;padding:22px 20px 14px} .amt{font-size:48px} .amt s{font-size:21px} .note{margin-top:6px} .sub{margin-top:2px}
   .js .get>summary,.js .incl>summary,.js .how>summary{display:flex;min-height:44px} .js .how>summary{font-size:15px;color:var(--walnut)} .js .get[open]>summary{margin-bottom:6px}
   .js .incl{border:solid var(--line);border-width:1px 0;margin-top:28px} .js .incl>summary{min-height:56px} .js .incl .list{margin-top:0}
@@ -97,8 +103,9 @@ if(navigator.globalPrivacyControl){window.fbq=function(){};}else{!function(f,b,e
       <a href="#work" class="far">Work</a>
       <a href="#pricing" class="far">Pricing</a>
       <a href="#faq" class="far">FAQ</a>
-      <a href="https://portal.podhouse.media" data-portal>Client login</a>
+      <a href="https://portal.podhouse.media" class="far" data-portal>Client login</a>
       <a href="book.html" class="btn s" aria-label="Book your edit">Book<i> your edit</i></a>
+      <details class="pmenu" id="pmenu"><summary aria-label="Menu"><i></i></summary><div><a href="#work">Work</a><a href="#craft">The edit</a><a href="#pricing">Pricing</a><a href="#faq">Questions</a><a href="refer.html">Refer a show</a><a href="https://portal.podhouse.media" data-portal>Client login</a></div></details>
     </nav>
   </div>
 </header>
@@ -239,7 +246,7 @@ if(navigator.globalPrivacyControl){window.fbq=function(){};}else{!function(f,b,e
             <tr><th scope="row">Cuts on reactions and timing</th><td>Yes</td><td>No</td><td>Sometimes</td></tr>
             <tr><th scope="row">Color matched across cameras</th><td>Yes</td><td>No</td><td>Extra</td></tr>
             <tr><th scope="row">Unlimited revisions for 14 days</th><td>Yes</td><td>You redo it</td><td>2–3 rounds</td></tr>
-            <tr><th scope="row">One producer who knows your show</th><td>Weekly show</td><td>No</td><td>Hit or miss</td></tr>
+            <tr><th scope="row">One producer who knows your show</th><td>Yes</td><td>No</td><td>Hit or miss</td></tr>
           </tbody>
         </table>
       </div>
@@ -275,19 +282,19 @@ if(navigator.globalPrivacyControl){window.fbq=function(){};}else{!function(f,b,e
     <div class="plans">
         <div class="plan">
           <div class="ph"><h3>Per episode</h3></div>
-          <div><p class="amt"><s data-launch="episode">$350</s><span data-launch="episode">$199</span><span data-nolaunch="episode" style="display:none">$350</span></p><p class="note"><span data-launch="episode">Your first episode, then $350</span><span data-nolaunch="episode" style="display:none">Per episode</span></p><p class="sub">Pay as you go, up to <span data-raw-length>60</span> min raw</p></div>
+          <div><p class="amt"><s data-launch="episode">$350</s><span data-launch="episode">$199</span><span data-nolaunch="episode" style="display:none">$350</span></p><p class="note"><span data-launch="episode">Your first episode, then $350</span><span data-nolaunch="episode" style="display:none">Per episode</span></p><p class="sub">Pay as you go, up to <span data-raw-length>60</span> min raw<span data-launch="episode">. Your first one includes a custom thumbnail and show notes</span></p></div>
           <a href="book.html?plan=episode" class="quiet s wide">Book an episode</a>
-          <details class="get" open><summary>What you get</summary><ul><li>The full Producer-Checked Edit</li><li>Up to 3 camera angles</li><li>4K delivery</li><li>Feedback link in <span data-turnaround>72</span> hours</li><li>Unlimited revisions for 14 days</li><li><b>Buy 3, get the 4th free</b></li><li><b>First episode risk-free: 14-day refund</b></li></ul></details>
+          <details class="get" open><summary>What you get</summary><ul><li>The full Producer-Checked Edit</li><li>Up to 3 camera angles</li><li>4K delivery</li><li>Feedback link in <span data-turnaround>72</span> hours</li><li>Unlimited revisions for 14 days</li><li data-launch="episode"><b>First episode: 1 custom thumbnail and show notes included</b></li><li><b>Buy 3, get the 4th free</b></li><li><b>First episode risk-free: 14-day refund</b></li></ul></details>
         </div>
         <div class="plan pick">
           <div class="ph"><h3>Weekly show</h3><span class="tag">Most popular</span></div>
-          <div><p class="amt"><s data-launch>$850</s><span data-launch>$595</span><span data-nolaunch style="display:none">$850</span></p><p class="note"><span data-launch>Your first month, then $850/mo</span><span data-nolaunch style="display:none">Per month</span></p><p class="sub">Up to 4 episodes a month ($213/ep), 3-month minimum, then month to month</p></div>
+          <div><p class="amt"><s data-launch>$850</s><span data-launch>$595</span><span data-nolaunch style="display:none">$850</span></p><p class="note"><span data-launch>Your first month, then $850/mo</span><span data-nolaunch style="display:none">Per month</span></p><p class="sub">Up to 4 episodes a month ($213/ep), 3-month minimum (<span data-launch>$2,295</span><span data-nolaunch style="display:none">$2,550</span> in all), then month to month</p></div>
           <a href="book.html?plan=weekly" class="btn s wide">Go weekly</a>
-          <details class="get" open><summary>What you get</summary><ul><li>Everything in Per episode</li><li>1 episode a week, up to 60 min raw</li><li>Priority in the edit queue</li><li>One producer who knows your show</li></ul><div class="bonus"><p><b>Included in your first 3 months</b></p><p><span>Show setup: your look, grade &amp; intro bumper</span><span>$250</span></p><p><span>Custom thumbnail template</span><span>$150</span></p><p><span>4 vertical clips in your first month</span><span>$200</span></p><p class="t"><b>Total bonus value</b><b>$600 free</b></p></div></details>
+          <details class="get" open><summary>What you get</summary><ul><li>Everything in Per episode</li><li>1 episode a week, up to 60 min raw</li><li>Priority in the edit queue</li></ul><div class="bonus"><p><b>Included in your first 3 months</b></p><p><span>Show setup: your look, grade &amp; intro bumper</span><span>$250</span></p><p><span>Custom thumbnail template</span><span>$150</span></p><p><span>4 vertical clips in your first month</span><span>$200</span></p><p class="t"><b>Total bonus value</b><b>$600 free</b></p></div></details>
         </div>
         <div class="plan">
           <div class="ph"><h3>Show launch</h3></div>
-          <div><p class="amt"><s data-launch>$1,500</s><span data-launch>$999</span><span data-nolaunch style="display:none">$1,500</span></p><p class="note"><span data-launch>One-time launch price</span><span data-nolaunch style="display:none">One-time price</span></p><p class="sub">For new shows, any length</p></div>
+          <div><p class="amt"><s data-launch>$1,500</s><span data-launch>$999</span><span data-nolaunch style="display:none">$1,500</span></p><p class="note"><span data-launch>One-time launch price</span><span data-nolaunch style="display:none">One-time price</span></p><p class="sub">For new shows: 2 episodes, each up to <span data-raw-length>60</span> min raw, plus show setup and distribution</p></div>
           <a href="book.html?plan=launch" class="quiet s wide">Launch my show</a>
           <details class="get" open><summary>What you get</summary><ul><li>2 fully edited episodes</li><li>Your show look &amp; grade, saved</li><li>Podcast cover art + YouTube thumbnail template</li><li>Intro &amp; outro music and on-screen branding</li><li>Show description, titles &amp; show notes</li><li>5 launch clips for social</li><li>Podcast hosting setup on your own account (you pay the host directly)</li><li>Submission &amp; distribution to the top 9 podcast platforms: Apple, Spotify, YouTube &amp; more</li></ul></details>
         </div>
@@ -303,7 +310,7 @@ if(navigator.globalPrivacyControl){window.fbq=function(){};}else{!function(f,b,e
           <div><p><b>Captions + SRT</b><span class="sm d">Burned-in captions or an SRT file</span></p><b>$40/ep</b></div>
           <div><p><b>Lower thirds &amp; graphics</b><span class="sm d">Name titles, sponsor and topic cards</span></p><b>$50/ep</b></div>
           <div><p><b>Show notes</b><span class="sm d">Summary, timestamps and links</span></p><b>$50/ep</b></div>
-          <div><p><b>Distribution</b><span class="sm d">We publish to your podcast host and your YouTube channel (linked to your host), out to Apple, Spotify &amp; more in one go</span></p><b>$40/ep</b></div>
+          <div><p><b>Distribution</b><span class="sm d">We publish to your podcast host, which sends it to Apple, Spotify and more. YouTube too, if your channel is linked to your host.</span></p><b>$40/ep</b></div>
           <div><p><b>Extra camera angle</b><span class="sm d">Each angle over the 3 included</span></p><b>$35/ep</b></div>
           <div><p><b>Extra length</b><span class="sm d">Each 30 min of raw footage over 60 min</span></p><b>$75/30 min</b></div>
           <div><p><b>Rush edit</b><span class="sm d">Feedback link in 24 hours instead of 72</span></p><b>$100/ep</b></div>
@@ -324,7 +331,7 @@ if(navigator.globalPrivacyControl){window.fbq=function(){};}else{!function(f,b,e
         <details class="rest-m"><summary>How do I get my finished files?</summary><p>Once you approve the edit, we email you a download link to your final 4K files. Please save your own copy; we're not a storage service.</p></details>
         <details class="rest"><summary>Can you fix footage that's dark or soft?</summary><p>Exposure, color and framing, yes, a lot. Focus can't be fully repaired, and we'll tell you honestly before we start.</p></details>
         <details class="rest"><summary>What if I recorded remotely or on one camera?</summary><p>We edit remote recordings and single-camera shows too, using punch-ins and layouts to keep it moving.</p></details>
-        <details class="rest"><summary>How do the monthly plans work?</summary><p>Weekly show covers up to 4 episodes a month for one show, each up to 60 min raw. It starts with a 3-month minimum, then continues month to month until you cancel. Your first 3 months include show setup, a thumbnail template and 4 vertical clips ($600 in bonuses). Unused episodes don't roll over.</p></details>
+        <details class="rest"><summary>How do the monthly plans work?</summary><p>Weekly show covers up to 4 episodes a month for one show, each up to 60 min raw. It starts with a 3-month minimum (<span data-launch>$2,295</span><span data-nolaunch style="display:none">$2,550</span> in all), then continues month to month until you cancel. Your first 3 months include show setup, a thumbnail template and 4 vertical clips ($600 in bonuses). Unused episodes don't roll over.</p></details>
         <details class="rest"><summary>Who actually edits my episodes?</summary><p>Our editing team cuts each episode, and our lead producer sets your show's look and reviews every edit before it reaches you.</p></details>
         <details class="rest"><summary>Can you get it onto Apple, Spotify and YouTube for me?</summary><p>Yes. Add Distribution and we'll publish each episode to your podcast host (like Transistor or Buzzsprout) and upload it to your existing YouTube channel, with your title, description and thumbnail. Your YouTube channel needs to be linked to your hosting account. It's included in Show launch.</p></details>
         <details class="rest"><summary>Do I need to pay for podcast hosting?</summary><p>Yes, but it's small. With Show launch we set up a hosting account in your name (we recommend Transistor, about $19 a month) and connect it to Apple, Spotify, YouTube and more. You pay the host directly, so you always own your show and your listeners.</p></details>
@@ -340,7 +347,7 @@ if(navigator.globalPrivacyControl){window.fbq=function(){};}else{!function(f,b,e
     <h2>Questions before you book?<br>Grab 30 minutes with our producer.</h2>
     <a href="#" data-booking class="btn">Book a free 30-min call</a>
     <div class="foot-a" id="refer">
-      <p>Refer a show, get a free episode. <a href="refer.html">Get your link</a></p>
+      <p>Refer a show that books twice, get a free episode. <a href="refer.html">Get your link</a></p>
       <p>Coach, studio or agency? <a href="partners.html">See our partner program</a></p>
     </div>
     <div class="foot-b">
@@ -378,7 +385,7 @@ if(navigator.globalPrivacyControl){window.fbq=function(){};}else{!function(f,b,e
   <p><b>9. Refunds and cancellations.</b> Full refund if you cancel before editing has started. Once editing has started, orders are non-refundable except under the first-edit guarantee, or if we can't complete the work, in which case we refund the unfinished part. Monthly plan charges aren't refunded for partial months. Approved refunds go back to your original payment method; card refunds usually arrive in 5–10 business days and ACH refunds may take longer. Please contact us before disputing a charge so we can fix it.</p>
   <p><b>10. Your footage and ownership.</b> You confirm that you own or have permission to use everything you send us, including footage, music, logos and artwork, and that every host and guest has agreed to be recorded and published. You agree to cover any claims, costs or losses that come from material you provided. You own the finished episodes and clips once paid for. We may show short excerpts in our portfolio unless you ask us not to.</p>
   <p><b>11. File storage.</b> We are not a storage service and don't promise to keep your files after delivery. Please keep your own backups of your raw footage and finished files.</p>
-  <p><b>12. Referrals and partners.</b> A referral credit (one free standard episode) is earned once a client you refer has paid for a second booking, or right away if their first booking is at full price, for several episodes or for a plan. Add-ons to an open episode don't count as a second booking, and refunded bookings don't count. Partner commissions are 15% of payments received from referred clients during their first 12 months, paid monthly. Self-referrals don't count. Partners who promote PodHouse publicly must clearly disclose that they earn a commission, as FTC rules require.</p>
+  <p id="partner-terms"><b>12. Referrals and partners.</b> A referral credit (one free standard episode) is earned once a client you refer has paid for a second booking, or right away if their first booking is at full price, for several episodes or for a plan. Add-ons to an open episode don't count as a second booking, and refunded bookings don't count. Partner commissions are 15% of payments received from referred clients during their first 12 months, paid monthly. Self-referrals don't count. Partners who promote PodHouse publicly must clearly disclose that they earn a commission, as FTC rules require.</p>
   <p><b>13. Liability.</b> We take care with every edit, but you're responsible for reviewing it before publishing. To the fullest extent permitted by law, our total liability for any order is limited to the amount you paid for it, and we're not liable for indirect, incidental or consequential damages, such as lost profits, lost audience or lost data. Nothing in these terms limits rights you have under consumer protection laws that can't be waived.</p>
   <p><b>14. Disputes and governing law.</b> These terms are governed by the laws of the State of Arizona, without regard to its conflict-of-law rules. If a problem comes up, email hello@podhouse.media and we'll try in good faith to resolve it informally within 30 days. If we can't, any legal action must be brought in the state or federal courts located in Maricopa County, Arizona.</p>
   <p><b>15. Who does the work.</b> Editing may be done by our vetted contract editors under our lead producer's review. They only receive the files needed for your episode.</p>
@@ -439,15 +446,21 @@ document.documentElement.classList.add("js");
 $$("[data-open]").forEach(a => a.addEventListener("click", e => {
   e.preventDefault(); const d = document.getElementById("dlg-" + a.dataset.open); if (d && d.showModal) d.showModal();
 }));
-const openHash = () => { const m = location.hash.match(/^#(privacy|terms)$/); if (m) { const d = document.getElementById("dlg-" + m[1]); if (d && !d.open) d.showModal(); } };
+const openHash = () => { const m = location.hash.match(/^#(privacy|terms|partner-terms)$/); if (m) { const d = document.getElementById(m[1] === "privacy" ? "dlg-privacy" : "dlg-terms"); if (d && !d.open) d.showModal(); if (m[1] === "partner-terms") requestAnimationFrame(() => document.getElementById("partner-terms").scrollIntoView()); } };   // #partner-terms opens the Terms at section 12
 openHash(); window.addEventListener("hashchange", openHash);
 $$("[data-manage]").forEach(a => { if (CONFIG.manageUrl) { a.href = CONFIG.manageUrl; a.hidden = false; } });
 $$("dialog.legal").forEach(d => d.addEventListener("click", e => { if (e.target === d) d.close(); }));
 
 /* Returning clients: the header link says "My episodes". Book buttons always open book.html, so nobody has to sign in to buy. The flag only says "this device has booked before". */
 if (/(?:^|; )ph_client=1/.test(document.cookie) || (() => { try { return localStorage.ph_client === "1"; } catch { return false; } })()) {
-  document.querySelector("[data-portal]").textContent = "My episodes";
+  $$("[data-portal]").forEach(a => { a.textContent = "My episodes"; });
 }
+
+/* The phone menu closes when they pick something, tap elsewhere or press Escape */
+{ const m = document.getElementById("pmenu"), shut = () => { m.open = false; };
+  m.addEventListener("click", e => { if (e.target.closest("a")) shut(); });
+  document.addEventListener("click", e => { if (m.open && !m.contains(e.target)) shut(); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && m.open) { shut(); m.querySelector("summary").focus(); } }); }
 </script>
 </body>
 </html>

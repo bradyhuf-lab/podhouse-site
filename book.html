@@ -143,7 +143,7 @@ label.f{display:block;font-size:15px;font-weight:600;margin:20px 0 8px} label.f 
   .grid2.who{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px} .grid2.who>:nth-child(n+3){grid-column:1/-1} .xmore{display:block;margin-top:6px} .more .xmore{display:none} body:not(.more) [data-extra]{display:none}
   .slim .box{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 16px;align-items:center} .slim .price{grid-column:2;grid-row:1/3}
   .plan .box{grid-template-columns:minmax(0,1fr);gap:3px;padding:15px 16px} .plan .price{grid-column:1;grid-row:auto;text-align:left} .plan small{display:inline;margin:0 0 0 6px} .plan .was{margin-right:6px}
-  .arow{grid-template-columns:minmax(0,1fr) auto;gap:0 14px;padding:10px 0} .arow .p{grid-column:1;grid-row:2;font-size:15px} .arow .qty{grid-column:2;grid-row:1/3}
+  .arow{grid-template-columns:minmax(0,1fr) auto;gap:0 14px;padding:10px 0} .arow>div:first-child{display:contents} .arow b{grid-column:1;grid-row:1;align-self:end} .arow .p{grid-column:1;grid-row:2;align-self:start;font-size:15px} .arow .qty{grid-column:2;grid-row:1/3} .arow .desc{grid-column:1/-1;grid-row:3;margin-top:4px}   /* the text gets the full width, under the counter */
   .acts .btn{flex:1} .rev div{grid-template-columns:minmax(0,1fr) auto;gap:0 16px;padding:8px 0} .rev .k{grid-column:1} .rev div>span:nth-child(2){grid-column:1} .rev button{grid-column:2;grid-row:1/3}
   .summary{padding:30px 22px 26px} .done h2{font-size:38px!important} .portal .btn,.oto .btn,.oto .quiet{width:100%} .oto{padding:24px 20px}
   .welcome{padding-top:48px} .welcome-go>*{width:100%} .mbar{padding-left:20px;padding-right:20px} .foot{margin-top:64px} .foot nav a:last-child{display:none}
@@ -195,15 +195,15 @@ if(navigator.globalPrivacyControl){window.fbq=function(){};}else{!function(f,b,e
         <div class="cards plans">
           <label class="pick plan"><input type="radio" name="plan" value="episode" checked><div class="box">
             <span class="name">Per episode</span><span class="price"><s class="was" data-launch="episode">$350</s><span data-launch="episode">$199</span><span data-nolaunch="episode">$350</span><small> <span data-launch="episode">first episode</span><span data-nolaunch="episode">/episode</span></small></span>
-            <span class="desc">Pay as you go. Buy 3, get the 4th free. Up to 60 min raw. Your first episode is risk-free. <b data-launch="episode">Then $350 an episode.</b></span></div></label>
+            <span class="desc">Pay as you go. Buy 3, get the 4th free. Up to 60 min raw. Your first episode is risk-free<span data-launch="episode"> and includes 1 custom thumbnail and show notes</span>. <b data-launch="episode">Then $350 an episode.</b></span></div></label>
           <label class="pick plan"><input type="radio" name="plan" value="weekly"><div class="box">
             <span class="name">Weekly show</span><span class="price"><s class="was" data-launch>$850</s><span data-launch>$595</span><span data-nolaunch>$850</span><small> /month</small></span>
-            <span class="desc">Our most popular plan. Up to 4 episodes a month. $600 in bonuses with a 3-month commitment. <b data-launch>First month $595, then $850.</b></span></div></label>
+            <span class="desc">Our most popular plan. Up to 4 episodes a month. $600 in bonuses with a 3-month minimum (<span data-launch>$2,295</span><span data-nolaunch>$2,550</span> in all). <b data-launch>First month $595, then $850.</b></span></div></label>
           <label class="pick plan"><input type="radio" name="plan" value="launch"><div class="box">
             <span class="name">Show launch</span><span class="price"><s class="was" data-launch>$1,500</s><span data-launch>$999</span><span data-nolaunch>$1,500</span><small> one-time</small></span>
-            <span class="desc">2 edited episodes, show look, cover art, intro & outro music, 5 clips, hosting setup, and distribution to the top 9 platforms.</span></div></label>
+            <span class="desc">2 edited episodes, up to 60 min raw each, show look, cover art, intro & outro music, 5 clips, hosting setup, and distribution to the top 9 platforms.</span></div></label>
         </div>
-        <p class="note" id="commitGroup" style="display:none"><b>3-month minimum.</b> Weekly show starts with a 3-month commitment, then continues month to month. Your first 3 months include $600 in bonuses: show setup (look, grade and intro bumper), a custom thumbnail template and 4 vertical clips.</p>
+        <p class="note" id="commitGroup" style="display:none"><b>3-month minimum.</b> Weekly show starts with a 3-month minimum, <b><span data-launch>$2,295</span><span data-nolaunch>$2,550</span> in all</b>, then continues month to month. Your first 3 months include $600 in bonuses: show setup (look, grade and intro bumper), a custom thumbnail template and 4 vertical clips.</p>
         <p class="help wide-only" style="margin-top:20px">Recording weekly? <b>Weekly show</b> works out to $213 an episode, and pays for itself by your third episode of the month.</p>
       </section>
 
@@ -286,8 +286,8 @@ if(navigator.globalPrivacyControl){window.fbq=function(){};}else{!function(f,b,e
         <h2>Review & pay</h2>
         <p class="muted">Check everything, then head to secure checkout.</p>
         <div class="rev" id="revList"></div>
-        <label class="tick" id="renewWrap" hidden><input type="checkbox" id="renew"> <span><b>Subscription:</b> I understand Weekly show bills <span id="renewFirst"></span><b id="renewAmt">$850</b> every month with a 3-month minimum, then renews monthly until I cancel. I can cancel online from the "Manage subscription" link in my receipt emails, or by emailing hello@podhouse.media.</span></label>
-        <label class="tick"><input type="checkbox" id="terms"> <span>I agree to the <a href="index.html#terms" target="_blank" rel="noopener">Terms</a> and <a href="index.html#privacy" target="_blank" rel="noopener">Privacy Policy</a>. If this is my first episode with PodHouse, I can get a full refund within 14 days of my feedback link.</span></label>
+        <label class="tick" id="renewWrap" hidden><input type="checkbox" id="renew"> <span><b>Subscription:</b> I understand Weekly show bills <span id="renewFirst"></span><b id="renewAmt">$850</b> every month with a 3-month minimum (<b id="renewAll">$2,550</b> in all), then renews monthly until I cancel. I can cancel online from the "Manage subscription" link in my receipt emails, or by emailing hello@podhouse.media.</span></label>
+        <label class="tick"><input type="checkbox" id="terms"> <span>I agree to the <a href="index.html#terms" target="_blank" rel="noopener">Terms</a> and <a href="index.html#privacy" target="_blank" rel="noopener">Privacy Policy</a>.<span id="refundLine"> If this is my first episode with PodHouse, I can get a full refund within 14 days of my feedback link.</span></span></label>
       </section>
 
       <!-- DONE -->
@@ -329,7 +329,7 @@ if(navigator.globalPrivacyControl){window.fbq=function(){};}else{!function(f,b,e
       <div class="cmsg" id="cmsg"></div>
       <details><summary>Have a promo code?</summary><div class="coupon"><input type="text" id="code" placeholder="Promo code" aria-label="Promo code"><button type="button" id="applyCode">Apply</button></div></details>
       <div class="eta"><span>First feedback link</span><b id="eta">72 hours</b></div>
-      <p class="guar"><b>Your first episode is risk-free</b>Not happy? Tell us within 14 days of your feedback link and we refund that order in full.</p>
+      <p class="guar" id="guar"></p>
       <ul class="trust"><li>Secure payment by card or bank (ACH)</li><li>Unlimited revisions for 14 days</li><li>You own your files and footage</li></ul>
     </aside>
   </div>
@@ -351,13 +351,13 @@ const LENGTH = { "60": 0, "90": 75, "120": 150 };   // extra per episode
 const RUSH = 100;                                   // per episode
 const ADDONS = [
   { id: "social", name: "Grow on Social bundle", desc: "5 captioned vertical clips + a custom thumbnail. Most popular, save $21", price: 219, unit: "ep", max: 10 },
-  { id: "teaser", name: "Episode teaser",          desc: "The best moments, cut into a 60-second opener that keeps people watching", short: "A 60-second opener cut from the best moments", price: 125, unit: "ep", max: 10 },
+  { id: "teaser", name: "Episode teaser",          desc: "The best moments, cut into a 60-second opener that keeps people watching", price: 125, unit: "ep", max: 10 },
   { id: "clip",   name: "Vertical clips",          desc: "Captioned 9:16 cuts for Reels, Shorts & TikTok", price: 50,  unit: "clip", max: 20 },
   { id: "thumb",  name: "Custom thumbnail",        desc: "Designed YouTube thumbnail, 2 options",          price: 40,  unit: "ep",   max: 10 },
   { id: "caps",   name: "Captions + SRT",          desc: "Burned-in captions or an SRT file",              price: 40,  unit: "ep",   max: 10 },
   { id: "lower",  name: "Lower thirds & graphics", desc: "Name titles, sponsor and topic cards",           price: 50,  unit: "ep",   max: 10 },
   { id: "notes",  name: "Show notes",              desc: "Summary, timestamps and links",                  price: 50,  unit: "ep",   max: 10 },
-  { id: "pub",    name: "Distribution",            desc: "We publish to your podcast host, which sends it to Apple, Spotify, YouTube & more in one go", short: "We publish to your podcast host, out to Apple, Spotify & more", price: 40, unit: "ep", max: 10 }
+  { id: "pub",    name: "Distribution",            desc: "We publish to your podcast host, which sends it to Apple, Spotify and more. YouTube too, if your channel is linked to your host.", price: 40, unit: "ep", max: 10 }
 ];
 const LAUNCH_PRICES = { episode: 199, weekly: 595, launch: 999 };   // launch pricing for new clients during the countdown (first episode / first month / one-time); the worker re-checks
 const COUPONS = {};                                     // promo codes typed in the box (none right now)
@@ -377,7 +377,7 @@ const EXTRA_CAM = 35;   // per extra camera angle over 3, per episode
 /* The $199 first episode is for every new client, with no deadline (introOn). The worker still checks new client and one per show.
    Weekly show ($595 first month) and Show launch ($999) run 17h 30m from a visitor's first visit. That's a real deadline: when the timer
    ends those prices disappear here and the checkout worker refuses them.
-   adOffer = qualified on /first-episode: same $199, plus the trial's included thumbnail and show notes. */
+   Every $199 first episode includes 1 custom thumbnail and show notes. adOffer = qualified on /first-episode, so $199 stays whenever they come back. */
 const LAUNCH_HOURS = 17.5;
 const launch = (() => {
   let t = Date.now();
@@ -386,7 +386,7 @@ const launch = (() => {
   return { firstSeen: t, end, get live() { return Date.now() < this.end; } };
 })();
 const adOffer = (() => { let on = new URLSearchParams(location.search).get("from") === "trial"; try { on = on || localStorage.getItem("ph_offer") === "first-episode"; } catch (e) {} return { on }; })();
-const trialOn = () => adOffer.on && val("plan") === "episode";   // the trial includes 1 custom thumbnail and show notes; the worker adds them to the order
+const trialOn = () => val("plan") === "episode" && launchOn("episode");   // the $199 first episode includes 1 custom thumbnail and show notes; the worker adds them to the order
 let introOn = true; try { introOn = localStorage.ph_intro_used !== "1"; } catch (e) {}
 const launchOn = plan => launch.live || (plan === "episode" && (adOffer.on || introOn));
 function launchOff() {   // the worker said no (returning client, or this show already used it): show regular prices from now on
@@ -443,7 +443,7 @@ if (trial) {
 
 // build add-on rows
 $("#addonList").innerHTML = ADDONS.map(a => `
-  <div class="arow" data-row="${a.id}"><div><b>${a.name}</b><span class="desc">${a.short ? `<span class="wide-only">${a.desc}</span><span class="sm-only">${a.short}</span>` : a.desc}</span></div>
+  <div class="arow" data-row="${a.id}"><div><b>${a.name}</b><span class="desc">${a.desc}</span></div>
   <span class="p">${money(a.price)}<small> /${a.unit}</small></span>
   <div class="qty" data-q="${a.id}"><button type="button" data-d="-1" aria-label="Remove ${a.name}">−</button><span>0</span><button type="button" data-d="1" aria-label="Add ${a.name}">+</button></div></div>`).join("");
 
@@ -493,6 +493,10 @@ function render() {
   $("#mTotal").textContent = money(c.total);
   $("#totSub").textContent = c.plan.recurring ? `Then ${money(c.plan.price)}/mo for up to ${c.plan.perMonth} episodes, with a 3-month minimum` : "One payment, no subscription";
   $("#renewWrap").hidden = !c.plan.recurring; $("#renewAmt").textContent = money(c.plan.price); $("#renewFirst").textContent = c.plan.recurring && c.disc ? `${money(c.plan.price - c.disc)} for my first month, then ` : "";
+  const three = c.plan.price * 3 - c.disc, single = planKey === "episode" && c.eps === 1;   // the guarantee in the Terms (section 8) covers a first order of one episode, not Weekly show or Show launch
+  $("#renewAll").textContent = money(three); $("#refundLine").hidden = !single;
+  $("#guar").hidden = !single && !c.plan.recurring;
+  $("#guar").innerHTML = single ? "<b>Your first episode is risk-free</b>Not happy? Tell us within 14 days of your feedback link and we refund that order in full." : c.plan.recurring ? `<b>3-month minimum: ${money(three)} in all</b>${c.disc ? `${money(c.plan.price - c.disc)} for your first month, then ${money(c.plan.price)} for each of the next 2` : `${money(c.plan.price)} a month`}. After that it's month to month.` : "";
   $("#eta").textContent = val("speed") === "rush" ? "24 hours" : "72 hours";
   // step 2 tweaks per plan
   $("#qtyGroup").style.display = planKey === "episode" ? "" : "none";
@@ -591,7 +595,7 @@ async function next() {
     first_name: $("#fname").value, last_name: $("#lname").value, email: $("#email").value, phone: $("#phone").value,
     show: $("#show").value, hosts: $("#hosts").value, file_link: $("#later").checked ? "" : $("#files").value,
     files_later: $("#later").checked, reference: $("#ref").value, heard: $("#heard").value, notes: $("#notes").value,
-    sms_consent: false, terms_version: "2026-12-29", terms_accepted_at: new Date().toISOString(), renewal_consent: calc().plan.recurring ? $("#renew").checked : false, first_seen: val("plan") === "episode" ? "" : launch.firstSeen,   /* only the timed plans have a deadline to check */ offer: adOffer.on ? "first-episode" : "", ad: adIds(), ref: phRef.code, ref_v: phRef.visitor, utm: Object.fromEntries([...(trial && trial.utm || []), ...qs].filter(([k]) => k.startsWith("utm_") || k === "fbclid"))
+    sms_consent: false, terms_version: "2026-12-29", terms_accepted_at: new Date().toISOString(), renewal_consent: calc().plan.recurring ? $("#renew").checked : false, first_seen: val("plan") === "episode" ? "" : launch.firstSeen,   /* only the timed plans have a deadline to check */ offer: trialOn() ? "first-episode" : "", ad: adIds(), ref: phRef.code, ref_v: phRef.visitor, utm: Object.fromEntries([...(trial && trial.utm || []), ...qs].filter(([k]) => k.startsWith("utm_") || k === "fbclid"))
   };
   if (!CONFIG.checkoutApi && /podhouse\.media$/.test(location.hostname)) {   // live site without checkout connected: never fake a payment
     say("Online checkout is being set up. Email hello@podhouse.media and we'll get you booked today."); return;

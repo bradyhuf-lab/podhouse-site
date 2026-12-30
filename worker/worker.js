@@ -30,7 +30,7 @@ const ADDONS = {
   notes: { name: "Show notes", price: 50, max: 10 },
   pub:   { name: "Distribution to Apple, Spotify & YouTube", price: 40, max: 10 },
 };
-const TRIAL_EXTRAS = { thumb: 1, notes: 1 };          // included in the $199 trial from /first-episode, never charged
+const TRIAL_EXTRAS = { thumb: 1, notes: 1 };          // included in every $199 first episode, never charged
 const LAUNCH_PRICES = { episode: 199, weekly: 595, launch: 999 };  // launch pricing for new clients (Per episode: first episode only; Weekly show: first month only)
 const LAUNCH_MS = 18.5 * 36e5;                      // Weekly show and Show launch only: 17h 30m countdown from a visitor's first visit + 1h grace for checkout (soft check)
 const PROMO_CODES = ["LAUNCH", "FIRST149", "FIRST99"];   // past codes, so the repeat check still finds old bookings
@@ -72,12 +72,11 @@ async function checkout(o, env, req) {
   let codeUsed = "", trial = false;
   const launchOk = code === "LAUNCH" && LAUNCH_PRICES[o.plan] !== undefined;
   if (launchOk) {
-    const adOffer = o.offer === "first-episode" && o.plan === "episode";   // qualified on the ad page: also gets TRIAL_EXTRAS
     if (o.plan !== "episode" && Date.now() - Number(o.first_seen || Date.now()) > LAUNCH_MS) throw noLaunch("Launch pricing has ended.");
     if (!showKey(o.show)) throw userErr("Please add your show name to use launch pricing.");
     if (await isReturningCustomer(o.email, env)) throw noLaunch("Launch pricing is for new clients only.");
     if (await priorIntro(env, { show: showKey(o.show) }).catch(() => null)) throw noLaunch("Launch pricing has already been used for this show.");   // Notion down: allow, the webhook re-checks
-    codeUsed = "LAUNCH"; trial = adOffer;
+    codeUsed = "LAUNCH"; trial = o.plan === "episode";   // every $199 first episode gets TRIAL_EXTRAS, whichever page they came from
   }
   if (o.plan === "episode") {
     const free = Math.floor(eps / 4), paid = eps - free;
@@ -151,7 +150,7 @@ async function checkout(o, env, req) {
     if (!o.renewal_consent) throw userErr("Please confirm the monthly renewal terms.");
     const mo = items.find(i => i.recurring);
     if (weeklyOff) p.set("discounts[0][coupon]", env.WEEKLY_LAUNCH_COUPON || "WEEKLY595");
-    p.set("custom_text[submit][message]", `${weeklyOff ? `Launch pricing: your first month is $${mo.cents / 100 - weeklyOff}. ` : ""}Weekly show bills $${mo.cents / 100}/month with a 3-month minimum, then renews monthly until you cancel. Cancel online anytime from the link in your receipt emails, or email hello@podhouse.media.`);
+    p.set("custom_text[submit][message]", `${weeklyOff ? `Launch pricing: your first month is $${mo.cents / 100 - weeklyOff}. ` : ""}Weekly show bills $${mo.cents / 100}/month with a 3-month minimum ($${(mo.cents / 100 * 3 - weeklyOff).toLocaleString("en-US")} in all), then renews monthly until you cancel. Cancel online anytime from the link in your receipt emails, or email hello@podhouse.media.`);
   }
   if (!o.terms_version) throw userErr("Please accept the Terms.");
   const s = await stripe("POST", "/v1/checkout/sessions", env, p, test ? { "Stripe-Version": "2023-08-16" } : {});   // the first version that allows a $0 total

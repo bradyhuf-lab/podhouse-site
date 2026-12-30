@@ -254,7 +254,7 @@ describe("trial extras at checkout", () => {
     for (const first_seen of ["", old]) {
       assert.equal((await book({ coupon: "LAUNCH", first_seen, total: 199 })).status, 200);
       assert.equal(cents(), 19900);
-      assert.equal(extras(), "None");
+      assert.match(extras(), /^Custom thumbnail x1, Show notes x1 /);   // from the homepage too, not only the ad page
     }
     for (const [plan, total] of [["weekly", 595], ["launch", 999]]) {
       const r = await book({ coupon: "LAUNCH", plan, first_seen: old, total, renewal_consent: true });
@@ -263,8 +263,8 @@ describe("trial extras at checkout", () => {
     }
   });
 
-  it("gives nothing extra to orders that aren't the trial", async () => {
-    for (const o of [{ total: 350 }, { offer: "first-episode", total: 350 }, { coupon: "LAUNCH", total: 199 }, { ...trial, plan: "launch", total: 999 }]) {
+  it("gives nothing extra to orders that aren't a $199 first episode", async () => {
+    for (const o of [{ total: 350 }, { offer: "first-episode", total: 350 }, { ...trial, plan: "launch", total: 999 }]) {
       assert.equal((await book(o)).status, 200);
       assert.equal(extras(), "None");
     }
