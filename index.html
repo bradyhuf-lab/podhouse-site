@@ -38,7 +38,7 @@
 .plan{display:flex;flex-direction:column;gap:22px;padding:34px 32px 38px;font-size:15px;line-height:1.45}
 .plan.pick{background:var(--forest);color:var(--cream);border-radius:20px}
 .ph{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:27px} .tag{font-weight:600}
-.amt{font-size:64px;font-weight:600;line-height:1;letter-spacing:-.05em}
+.amt{font-size:64px;font-weight:600;line-height:1;letter-spacing:-.05em;white-space:nowrap} .amt s{margin-right:10px;font-size:26px;font-weight:400;letter-spacing:-.02em;color:var(--walnut);text-decoration-thickness:1px} .pick .amt s{color:var(--mist)}
 .note{margin-top:10px;font-weight:600} .sub{margin-top:4px;color:var(--walnut)} .pick .sub{color:var(--mist)}
 .plan .btn,.plan .quiet{min-height:48px}
 .get>summary{display:none}
@@ -257,19 +257,19 @@ if(navigator.globalPrivacyControl){window.fbq=function(){};}else{!function(f,b,e
     <div class="plans">
         <div class="plan">
           <div class="ph"><h3>Per episode</h3></div>
-          <div><p class="amt"><span data-launch="episode">$199</span><span data-nolaunch="episode" style="display:none">$350</span></p><p class="note"><span data-launch="episode">Your first episode, then $350</span><span data-nolaunch="episode" style="display:none">Per episode</span></p><p class="sub">Pay as you go, up to <span data-raw-length>60</span> min raw</p></div>
+          <div><p class="amt"><s data-launch="episode">$350</s><span data-launch="episode">$199</span><span data-nolaunch="episode" style="display:none">$350</span></p><p class="note"><span data-launch="episode">Your first episode, then $350</span><span data-nolaunch="episode" style="display:none">Per episode</span></p><p class="sub">Pay as you go, up to <span data-raw-length>60</span> min raw</p></div>
           <a href="book.html?plan=episode" class="quiet s wide">Book an episode</a>
           <details class="get" open><summary>What you get</summary><ul><li>The full Producer-Checked Edit</li><li>Up to 3 camera angles</li><li>4K delivery</li><li>Feedback link in <span data-turnaround>72</span> hours</li><li>Unlimited revisions for 14 days</li><li><b>Buy 3, get the 4th free</b></li><li><b>First episode risk-free: 14-day refund</b></li></ul></details>
         </div>
         <div class="plan pick">
           <div class="ph"><h3>Weekly show</h3><span class="tag">Most popular</span></div>
-          <div><p class="amt"><span data-launch>$595</span><span data-nolaunch style="display:none">$850</span></p><p class="note"><span data-launch>Your first month, then $850/mo</span><span data-nolaunch style="display:none">Per month</span></p><p class="sub">Up to 4 episodes a month ($213/ep), 3-month minimum, then month to month</p></div>
+          <div><p class="amt"><s data-launch>$850</s><span data-launch>$595</span><span data-nolaunch style="display:none">$850</span></p><p class="note"><span data-launch>Your first month, then $850/mo</span><span data-nolaunch style="display:none">Per month</span></p><p class="sub">Up to 4 episodes a month ($213/ep), 3-month minimum, then month to month</p></div>
           <a href="book.html?plan=weekly" class="btn s wide">Go weekly</a>
           <details class="get" open><summary>What you get</summary><ul><li>Everything in Per episode</li><li>1 episode a week, up to 60 min raw</li><li>Priority in the edit queue</li><li>One producer who knows your show</li></ul><div class="bonus"><p><b>Included in your first 3 months</b></p><p><span>Show setup: your look, grade &amp; intro bumper</span><span>$250</span></p><p><span>Custom thumbnail template</span><span>$150</span></p><p><span>4 vertical clips in your first month</span><span>$200</span></p><p class="t"><b>Total bonus value</b><b>$600 free</b></p></div></details>
         </div>
         <div class="plan">
           <div class="ph"><h3>Show launch</h3></div>
-          <div><p class="amt"><span data-launch>$999</span><span data-nolaunch style="display:none">$1,500</span></p><p class="note"><span data-launch>One-time launch price, normally $1,500</span><span data-nolaunch style="display:none">One-time price</span></p><p class="sub">For new shows, any length</p></div>
+          <div><p class="amt"><s data-launch>$1,500</s><span data-launch>$999</span><span data-nolaunch style="display:none">$1,500</span></p><p class="note"><span data-launch>One-time launch price</span><span data-nolaunch style="display:none">One-time price</span></p><p class="sub">For new shows, any length</p></div>
           <a href="book.html?plan=launch" class="quiet s wide">Launch my show</a>
           <details class="get" open><summary>What you get</summary><ul><li>2 fully edited episodes</li><li>Your show look &amp; grade, saved</li><li>Podcast cover art + YouTube thumbnail template</li><li>Intro &amp; outro music and on-screen branding</li><li>Show description, titles &amp; show notes</li><li>5 launch clips for social</li><li>Podcast hosting setup on your own account (you pay the host directly)</li><li>Submission &amp; distribution to the top 9 podcast platforms: Apple, Spotify, YouTube &amp; more</li></ul></details>
         </div>
