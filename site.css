@@ -105,6 +105,12 @@ h2+.lead{margin-top:14px}
 .cap{display:flex;justify-content:space-between;gap:12px;margin-top:12px}
 .cap p{line-height:1.4} .cap .lnk{margin-top:-9px;white-space:nowrap}
 
+/* the main video at the top of the homepage and the ad page: the cover asks to be played, then the browser's own controls take over */
+.vsl{margin-top:clamp(30px,3.6vw,52px)} .vsl .media{background:#1B382A}
+.vsl .play{left:0;right:0;top:9%;bottom:auto;width:fit-content;height:60px;margin:0 auto;padding:0 28px 0 22px;gap:10px;background:var(--bone);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none;color:var(--forest);font:600 17px/1 var(--sans);letter-spacing:-.005em;white-space:nowrap}
+.vsl+.under{align-items:center}
+#work .ba{margin-top:56px}
+
 /* the edit, as a timeline you can drag */
 .edit{margin-top:128px;padding:104px 0}
 .edit-top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:56px;align-items:center}
@@ -214,6 +220,7 @@ dialog.legal[open],dialog.player[open],dialog[open]::backdrop{opacity:1;transfor
   .hero-act .btn{width:100%}
   .ba .grip{width:44px;height:44px;margin:-22px 0 0 -22px} .chip{bottom:12px} .chip.l{left:12px} .chip.r{right:12px}
   .under .facts{display:none}
+  .vsl{margin-top:24px} .vsl .play{top:6%;height:44px;padding:0 20px 0 15px;gap:7px;font-size:15px} #work .ba{margin-top:28px}
   /* episodes are one row you swipe; the edge of the next one shows there are more */
   .eps{display:flex;gap:12px;margin:22px -20px 0;padding:0 20px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 20px;overscroll-behavior-x:contain;scrollbar-width:none} .eps::-webkit-scrollbar{display:none}
   .ep{flex:0 0 84%;scroll-snap-align:start} .ep.side{margin-bottom:0}
@@ -237,5 +244,5 @@ dialog.legal[open],dialog.player[open],dialog[open]::backdrop{opacity:1;transfor
 }
 @media (prefers-reduced-transparency:reduce),(prefers-contrast:more){
   .top,.stick{background:var(--cream);-webkit-backdrop-filter:none;backdrop-filter:none}
-  .chip,.play{background:var(--theatre);-webkit-backdrop-filter:none;backdrop-filter:none}
+  .chip,.play:not(.vsl .play){background:var(--theatre);-webkit-backdrop-filter:none;backdrop-filter:none}
 }

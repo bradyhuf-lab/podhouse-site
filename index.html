@@ -26,7 +26,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@1,6..72,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="site.css?v=1232">
+<link rel="preload" as="image" href="previews/vsl.webp" fetchpriority="high">
+<link rel="stylesheet" href="site.css?v=1233">
 <style>
 /* homepage only */
 .surf{background:var(--bone);border-radius:20px}
@@ -121,15 +122,10 @@ if(navigator.globalPrivacyControl){window.fbq=function(){};}else{!function(f,b,e
         <p class="sm">Full refund within 14 days if you're not happy with your first episode.</p>
       </div>
     </div>
-    <div class="media drag ba" id="ba">
-      <img src="img/ba-raw.webp" alt="Raw camera footage of two men talking: flat, grey and washed out" width="1600" height="900" fetchpriority="high">
-      <img id="baAfter" src="img/ba-edit.webp" alt="The same frame after our edit: color corrected and graded" width="1600" height="900" fetchpriority="high" style="clip-path:inset(0 0 0 50%)">
-      <span class="bar"></span>
-      <span class="grip"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M7 5L2.500 10 7 15M13 5l4.500 5L13 15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-      <span class="chip l">Raw</span><span class="chip r">Our edit</span>
-      <input type="range" min="0" max="100" value="50" id="baRange" aria-label="Compare raw and edited footage">
+    <div class="ep vsl">
+      <div class="media ep-screen"><video playsinline preload="none" poster="previews/vsl.webp" aria-label="How PodHouse works, a 2-minute video with captions"><source src="previews/vsl-720.mp4" type="video/mp4" media="(max-width:760px)"><source src="previews/vsl-1080.mp4" type="video/mp4"></video><button type="button" class="play"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M5.5 3.5v11l9-5.500z" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>Watch the 2-minute video</button></div>
     </div>
-    <div class="under sm"><span>Drag to compare raw and edited</span><span class="facts"><span><b><span data-turnaround>72</span>h</b> turnaround</span><span><b>4K</b> masters at your source resolution</span></span></div>
+    <div class="under"><p class="sm">Brady, our lead producer, on how it works.</p><a href="/first-episode#eligibility" class="lnk">Check if my show qualifies</a></div>
 </section>
 
 <!-- Client testimonials go here once reviews are in. -->
@@ -221,6 +217,15 @@ if(navigator.globalPrivacyControl){window.fbq=function(){};}else{!function(f,b,e
         <div class="cap"><div><p><b>Steadpoint</b></p><p class="sm">Episode 5</p></div></div>
       </div>
     </div>
+    <div class="media drag ba" id="ba">
+      <img src="img/ba-raw.webp" alt="Raw camera footage of two men talking: flat, grey and washed out" width="1600" height="900" loading="lazy">
+      <img id="baAfter" src="img/ba-edit.webp" alt="The same frame after our edit: color corrected and graded" width="1600" height="900" loading="lazy" style="clip-path:inset(0 0 0 50%)">
+      <span class="bar"></span>
+      <span class="grip"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M7 5L2.500 10 7 15M13 5l4.500 5L13 15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      <span class="chip l">Raw</span><span class="chip r">Our edit</span>
+      <input type="range" min="0" max="100" value="50" id="baRange" aria-label="Compare raw and edited footage">
+    </div>
+    <div class="under sm"><span>Drag to compare raw and edited</span><span class="facts"><span><b><span data-turnaround>72</span>h</b> turnaround</span><span><b>4K</b> masters at your source resolution</span></span></div>
 </section>
 
 <!-- INCLUDED + COMPARE -->
@@ -396,7 +401,7 @@ if(navigator.globalPrivacyControl){window.fbq=function(){};}else{!function(f,b,e
 </dialog>
 
 <script src="ref.js?v=1"></script>
-<script src="site.js?v=1232"></script>
+<script src="site.js?v=1233"></script>
 <script>
 /* ============ CONFIG ============ */
 const CONFIG = {

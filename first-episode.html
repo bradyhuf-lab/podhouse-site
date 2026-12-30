@@ -22,7 +22,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@1,6..72,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="site.css?v=1232">
+<link rel="preload" as="image" href="previews/vsl.webp" fetchpriority="high">
+<link rel="stylesheet" href="site.css?v=1233">
 <style>
 /* ad page only */
 main{display:flex;flex-direction:column}
@@ -67,7 +68,7 @@ form{display:flex;flex-direction:column;gap:28px} .deal-r h3{font-size:26px;lett
 @media (max-width:1080px){.quote blockquote{font-size:30px}.deal-l{padding:40px 32px}.deal-r{padding:40px 32px}.c4>div{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:860px){.deal{grid-template-columns:1fr}}
 @media (max-width:760px){
-  h1{font-size:clamp(38px,11.3vw,44px)} .hero{padding-top:24px} .quote{margin-top:44px} .quote blockquote{font-size:21px;line-height:1.35} .promise{font-size:21px} .promise+.lead{margin-top:6px}
+  h1{font-size:clamp(38px,11.3vw,44px)} .hero{display:flex;flex-direction:column;padding-top:24px} .hero-row,.pitch{display:contents} .hero .promise{margin-top:14px} .hero .vsl{order:1;margin-top:18px} .hero .hero-act{order:2;margin-top:16px} .hero .pitch>.lead{order:3;margin-top:22px} .quote{margin-top:44px} .quote blockquote{font-size:21px;line-height:1.35} .promise{font-size:21px} .promise+.lead{margin-top:6px}
   .deal-l{padding:26px 20px} .deal-r{padding:26px 20px} .offer{margin-top:16px;font-size:21px} .amt{margin-top:6px;font-size:60px} .spots{margin-top:10px} .spots+.muted{font-size:15px} .deal-l ul{margin:16px 0 14px} .deal-l li{padding:8px 0;line-height:1.4} form{gap:20px} .opts legend{margin-bottom:8px}
   .fields{grid-template-columns:1fr;gap:14px} .send{gap:12px;padding-top:16px} .send .btn{width:100%} .ai{gap:0;margin-top:22px} .end h2{font-size:36px}
   .stick{position:fixed;left:0;right:0;bottom:0;z-index:50;display:flex;justify-content:space-between;align-items:center;padding:10px 20px calc(12px + env(safe-area-inset-bottom));background:rgba(244,238,226,.82);-webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%);transition:transform .34s var(--ease),visibility 0s}
@@ -99,15 +100,10 @@ if(navigator.globalPrivacyControl){window.fbq=function(){};}else{!function(f,b,e
       <div class="pitch"><p class="promise">Your first episode is $199, normally $350.</p><p class="lead">You record and send us the files. A real editor cuts <span class="wide-only">between your cameras, matches the color and cleans up the audio</span><span class="sm-only">your episode</span>. Then our lead producer checks the full edit before you see it. Your feedback link lands within 72 hours of all your files arriving.</p></div>
       <div class="hero-act" id="heroAct"><a href="#eligibility" class="btn">Check if my show qualifies</a><p class="sm">Unlimited revisions for 14 days, and a full refund in that time if you don't love it.</p></div>
     </div>
-    <div class="media drag ba" id="ba">
-      <img src="img/ba-raw.webp" alt="Raw camera footage of two men talking: flat, grey and washed out" width="1600" height="900" fetchpriority="high">
-      <img id="baAfter" src="img/ba-edit.webp" alt="The same frame after our edit: color corrected and graded" width="1600" height="900" fetchpriority="high" style="clip-path:inset(0 0 0 50%)">
-      <span class="bar"></span>
-      <span class="grip"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M7 5L2.500 10 7 15M13 5l4.500 5L13 15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-      <span class="chip l">Raw recording</span><span class="chip r">PodHouse edit</span>
-      <input type="range" min="0" max="100" value="50" id="baRange" aria-label="Compare raw and edited footage">
+    <div class="ep vsl">
+      <div class="media ep-screen"><video playsinline preload="none" poster="previews/vsl.webp" aria-label="How PodHouse works, a 2-minute video with captions"><source src="previews/vsl-720.mp4" type="video/mp4" media="(max-width:760px)"><source src="previews/vsl-1080.mp4" type="video/mp4"></video><button type="button" class="play"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M5.5 3.5v11l9-5.500z" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>Watch the 2-minute video</button></div>
     </div>
-    <p class="sm" style="margin-top:12px">Drag to compare raw and edited</p>
+    <div class="under wide-only"><p class="sm">Brady, our lead producer, on how it works.</p><a href="#eligibility" class="btn">Check if my show qualifies</a></div>
 </section>
 
 <!-- PRODUCER -->
@@ -177,6 +173,15 @@ if(navigator.globalPrivacyControl){window.fbq=function(){};}else{!function(f,b,e
         <div class="cap"><div><p><b>Casey Lau</b></p><p class="sm">Interview</p></div></div>
       </div>
     </div>
+    <div class="media drag ba" id="ba">
+      <img src="img/ba-raw.webp" alt="Raw camera footage of two men talking: flat, grey and washed out" width="1600" height="900" loading="lazy">
+      <img id="baAfter" src="img/ba-edit.webp" alt="The same frame after our edit: color corrected and graded" width="1600" height="900" loading="lazy" style="clip-path:inset(0 0 0 50%)">
+      <span class="bar"></span>
+      <span class="grip"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M7 5L2.500 10 7 15M13 5l4.500 5L13 15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      <span class="chip l">Raw recording</span><span class="chip r">PodHouse edit</span>
+      <input type="range" min="0" max="100" value="50" id="baRange" aria-label="Compare raw and edited footage">
+    </div>
+    <p class="sm" style="margin-top:12px">Drag to compare raw and edited</p>
 </section>
 
 <!-- CRAFT + COMPARE -->
@@ -258,7 +263,7 @@ if(navigator.globalPrivacyControl){window.fbq=function(){};}else{!function(f,b,e
 
 <div class="stick hide" id="stick"><p><b>$199</b><span class="sm">First episode</span></p><a href="#eligibility" class="btn s">See if I qualify</a></div>
 <script src="ref.js?v=1"></script>
-<script src="site.js?v=1232"></script>
+<script src="site.js?v=1233"></script>
 <script>
 const CONFIG = {
   leadApi: "https://checkout.podhouse.media/lead",                 // checkout worker: saves each form to Notion (Status "Lead")
