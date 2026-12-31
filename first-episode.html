@@ -126,7 +126,7 @@ if(navigator.globalPrivacyControl){window.fbq=function(){};}else{!function(f,b,e
       </div>
       <div class="deal-r" id="eligibility">
         <form id="elig" novalidate>
-          <div><h3>See if your show qualifies</h3><p class="muted">For video podcasts publishing <b>weekly or every two weeks</b>. Not there yet? Send it anyway and we'll tell you the best next step.</p></div>
+          <div><h3>See if your show qualifies</h3><p class="muted">Weekly, monthly or not publishing yet, you can start here. Your answers set your price.</p></div>
           <div class="hp" aria-hidden="true"><label>Website <input name="website" tabindex="-1" autocomplete="off"></label></div>
           <fieldset class="opts c2" id="q-cadence"><legend>How often do you publish?</legend><div><label class="opt"><input type="radio" name="cadence" value="Weekly" required><span>Weekly</span></label><label class="opt"><input type="radio" name="cadence" value="Every 2 weeks" required><span>Every 2 weeks</span></label><label class="opt"><input type="radio" name="cadence" value="Monthly" required><span>Monthly</span></label><label class="opt"><input type="radio" name="cadence" value="Not publishing yet" required><span>Not publishing yet</span></label></div></fieldset>
           <fieldset class="opts c6" id="q-cameras"><legend>How many cameras do you record with?</legend><div><label class="opt"><input type="radio" name="cameras" value="1" required><span>1</span></label><label class="opt"><input type="radio" name="cameras" value="2" required><span>2</span></label><label class="opt"><input type="radio" name="cameras" value="3" required><span>3</span></label><label class="opt"><input type="radio" name="cameras" value="4" required><span>4</span></label><label class="opt"><input type="radio" name="cameras" value="5" required><span>5</span></label><label class="opt"><input type="radio" name="cameras" value="6+" required><span>6+</span></label></div></fieldset>
@@ -141,16 +141,10 @@ if(navigator.globalPrivacyControl){window.fbq=function(){};}else{!function(f,b,e
           <p class="sm">We use your answers to check the fit, price your episode and follow up about booking. See our <a href="/privacy">Privacy Policy</a>.<span class="wide-only"> We take 2 new shows a month so every edit gets producer review.</span></p>
         </form>
         <div class="route" id="routeReview">
-        <h3>Thanks, we'll confirm fit and price</h3>
-        <p class="muted">Your show may still be a fit for the $199 first episode, but we need to check your setup before booking. We'll email you at <b data-email></b> within one business day with the best next step and exact price.</p>
-        <p class="muted">No payment has been taken.</p>
-      </div>
-      <div class="route" id="routeNo">
-        <h3>The $199 first episode is for weekly and every-two-weeks shows</h3>
-        <p class="muted">Thanks for telling us about <b data-show></b>. Because you <span data-why></span>, it doesn't apply right now.</p>
-        <p class="muted">We may still be able to help with a regular episode edit at $350, or with launch support. Email <a href="mailto:hello@podhouse.media">hello@podhouse.media</a> and tell us what you're planning, and we'll recommend the right option.</p>
-        <p class="muted">No payment has been taken.</p>
-      </div>
+          <h3>Your show qualifies. We'll confirm your price.</h3>
+          <p class="muted">You record with more cameras or more footage than our online prices cover, so we need to check your setup first. We'll email you at <b data-email></b> within one business day with your exact price and a way to book.</p>
+          <p class="muted">No payment has been taken.</p>
+        </div>
       </div>
     </div>
 </section>
@@ -257,7 +251,7 @@ if(navigator.globalPrivacyControl){window.fbq=function(){};}else{!function(f,b,e
       <a href="mailto:hello@podhouse.media">hello@podhouse.media</a>
       <nav><a href="/privacy">Privacy Policy</a><a href="/terms">Terms</a></nav>
     </div>
-    <p class="fine">The $199 first episode is one per show, for shows publishing weekly or every two weeks, up to 60 minutes of raw footage and 3 camera angles, with 1 custom thumbnail and show notes included. Additional length, camera angles, rush delivery and add-ons are priced before booking. Launch pricing is for new clients, one per show. The episode price may be credited toward the first month of Weekly when upgrading within 7 days of its approval link; rush fees and add-ons do not count toward the credit. Refund requests can be made within 14 days of the approval link; refunded edits may not be used. Full terms in our <a href="/terms">Terms</a>.</p>
+    <p class="fine">The $199 first episode is one per show, up to 60 minutes of raw footage and 3 camera angles, with 1 custom thumbnail and show notes included. Additional length, camera angles, rush delivery and add-ons are priced before booking. Launch pricing is for new clients, one per show. The episode price may be credited toward the first month of Weekly when upgrading within 7 days of its approval link; rush fees and add-ons do not count toward the credit. Refund requests can be made within 14 days of the approval link; refunded edits may not be used. Full terms in our <a href="/terms">Terms</a>.</p>
   </div>
 </footer>
 
@@ -272,10 +266,11 @@ const CONFIG = {
    (ph_offer) so book.html keeps $199 whenever they come back; the checkout worker still checks new client and one per show. */
 try { if (!localStorage.getItem("ph_first_seen")) localStorage.setItem("ph_first_seen", Date.now()); } catch (e) {}   // the homepage countdown runs from the first visit
 
-/* Eligibility form (6 questions): save the answers to Notion, then route.
-   Qualified (weekly / every 2 weeks, 1-5 cameras, up to 2 hours) -> booking page, straight to details with the exact total.
-   6+ cameras or over 2 hours -> manual review. Monthly / not launched -> not eligible.
-   Lead fires only for Weekly / Every 2 weeks cadence, once. */
+/* The form (6 questions): save the answers to Notion, then route. Every show qualifies (Brady, December 30, 2026).
+   1-5 cameras and up to 2 hours -> booking page, straight to details with the exact total.
+   6+ cameras or over 2 hours -> we email the exact price.
+   Meta's Lead event still fires only for Weekly / Every 2 weeks shows, once, so the ads keep looking for those. Other shows get a "qualified-other"
+   route, which the checkout worker saves to Notion but doesn't report to Meta. */
 const q = new URLSearchParams(location.search);
 const pass = [...q].filter(([k]) => k.startsWith("utm_") || k === "fbclid");
 const form = document.getElementById("elig");
@@ -288,20 +283,16 @@ function flag(name, bad) {   // the message sits right under the question it's a
 }
 const LABELS = { show: "Show name", cadence: "How often you publish", cameras: "Number of cameras", length: "Raw episode length", name: "Your name", email: "Email" };
 let sent = false;
-function routeOf(f) {
-  const regular = f.cadence === "Weekly" || f.cadence === "Every 2 weeks";
-  return !regular ? "not-eligible"
-    : (f.cameras === "6+" || f.length === "Over 2 hours") ? "manual-review"
-    : (+f.cameras > 3 || f.length !== "Up to 60 minutes") ? "qualified-surcharge" : "qualified";
-}
+const regular = f => f.cadence === "Weekly" || f.cadence === "Every 2 weeks";
+const byEmail = f => f.cameras === "6+" || f.length === "Over 2 hours";   // no online price for these
+const routeOf = f => !regular(f) ? (byEmail(f) ? "qualified-other-review" : "qualified-other")
+  : byEmail(f) ? "manual-review" : (+f.cameras > 3 || f.length !== "Up to 60 minutes") ? "qualified-surcharge" : "qualified";
 /* Live total under the questions. Same prices as the booking page. */
 function render() {
   if (sent) return;
   const f = Object.fromEntries(new FormData(form)), show = (total, note, btn) => { document.getElementById("tot").textContent = total; document.getElementById("totNote").textContent = note; document.getElementById("eligTxt").textContent = btn; };
   if (!f.cadence || !f.cameras || !f.length) return;   // blank form: "$199, up to 60 minutes and 3 cameras"
-  const route = routeOf(f);
-  if (route === "not-eligible") return show("Send it anyway", "The $199 first episode is for weekly and every-two-weeks shows, but we'll tell you the best next step", "Send my details");
-  if (route === "manual-review") return show("We'll email you", "an exact price within one business day. Nothing to pay now", "Send for a quote");
+  if (byEmail(f)) return show("We'll email you", "an exact price within one business day. Nothing to pay now", "Send for a quote");
   const len = f.length === "61–90 minutes" ? 75 : f.length === "91–120 minutes" ? 150 : 0, cams = Math.max(0, +f.cameras - 3);
   const extra = [len && `$${len} for the extra length`, cams && `$${cams * 35} for ${cams} extra camera${cams > 1 ? "s" : ""}`].filter(Boolean);
   show("$" + (199 + len + cams * 35), extra.length ? `First episode $199, plus ${extra.join(" and ")}. No payment on this step` : "Your total. No payment on this step", "Continue to booking");
@@ -341,11 +332,11 @@ form.addEventListener("submit", async e => {
     await fetch(CONFIG.leadApi, { method: "POST", headers: { "Content-Type": "application/json" }, signal: AbortSignal.timeout ? AbortSignal.timeout(6000) : undefined,
       body: JSON.stringify({ ...f, editor: "Not asked", timing: "Not asked", route, event_id: leadId, ad: adIds(), utm: pass.map(([k, v]) => `${k}=${v}`).join("&") }) });
   } catch (err) { /* never block the next step if saving the lead fails */ }
-  if (route !== "not-eligible" && window.fbq) {   // Weekly or Every 2 weeks, whatever the camera count or length
+  if (regular(f) && window.fbq) {   // Weekly or Every 2 weeks, whatever the camera count or length
     fbq("track", "Lead", { content_name: "Qualified $199 trial lead", value: 199, currency: "USD", publish_frequency: f.cadence, camera_count: f.cameras, length_bucket: f.length }, { eventID: leadId });
   }
-  if (route !== "not-eligible") try { localStorage.setItem("ph_offer", "first-episode"); } catch (err) {}
-  if (route.startsWith("qualified")) {
+  try { localStorage.setItem("ph_offer", "first-episode"); } catch (err) {}
+  if (!byEmail(f)) {
     const parts = f.name.trim().split(/\s+/);
     // Name, email and show travel in this tab's storage, never in the URL, so the Meta Pixel can't pick them up.
     try { sessionStorage.setItem("ph_trial", JSON.stringify({ show: f.show.trim(), fname: parts[0], lname: parts.slice(1).join(" "), email: f.email.trim(),
@@ -354,10 +345,8 @@ form.addEventListener("submit", async e => {
     return;
   }
   form.style.display = "none";
-  const panel = document.getElementById(route === "not-eligible" ? "routeNo" : "routeReview");
+  const panel = document.getElementById("routeReview");
   panel.querySelectorAll("[data-email]").forEach(el => el.textContent = f.email);
-  panel.querySelectorAll("[data-show]").forEach(el => el.textContent = f.show);
-  panel.querySelectorAll("[data-why]").forEach(el => el.textContent = f.cadence === "Monthly" ? "publish monthly" : "haven't launched yet");
   panel.style.display = "block"; panel.setAttribute("tabindex", "-1"); panel.focus({ preventScroll: true }); document.getElementById("eligibility").scrollIntoView({ block: "start" });
 });
 /* coming back from the booking page with the Back button: the form works again */
