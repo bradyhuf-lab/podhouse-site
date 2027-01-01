@@ -50,7 +50,7 @@ export function season(n, { won = [], next = "Your next show" } = {}) {
 
 // "What if I sent a few more?" Drag it, or use the arrow keys.
 export function whatIf({ max, value = 1, label, words, change }) {
-  const r = el("input"), out = el("p", "if-say"), box = el("div", "what-if", el("label", "", label, r), out); r.type = "range"; r.min = 1; r.max = max; r.value = value; out.setAttribute("aria-live", "polite");
+  const r = el("input"), out = el("p", "if-say"), box = el("div", "what-if", el("label", "", label, r), out); r.type = "range"; r.dataset.clarityMask = "true"; r.min = 1; r.max = max; r.value = value; out.setAttribute("aria-live", "polite");
   const set = () => { const v = +r.value; r.style.setProperty("--p", (v - 1) / Math.max(1, max - 1) * 100 + "%"); r.setAttribute("aria-valuetext", `${v} ${v === 1 ? "show" : "shows"}`); out.replaceChildren(...words(v)); change(v); }; r.addEventListener("input", set); set(); return box;
 }
 

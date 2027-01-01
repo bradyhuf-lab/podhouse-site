@@ -24,7 +24,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@1,6..72,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="site.css?v=1233">
+<link rel="stylesheet" href="site.css?v=1234">
 <link rel="stylesheet" href="rewards.css?v=2">
 <style>
 /* referral page only */
@@ -32,10 +32,11 @@ h1{font-size:clamp(52px,6.4vw,92px)} .hero-row{align-items:flex-start}
 @media (min-width:761px){.steps{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-width:760px){h1{font-size:clamp(40px,12.2vw,48px)}}
 </style>
-<script src="/ga.js?v=1"></script>
+<script src="/consent.js?v=1"></script>
+<script src="/ga.js?v=2"></script>
 <!-- Meta Pixel -->
-<script>/* Meta Pixel. Skipped when the browser sends Global Privacy Control, as our Privacy policy promises. */
-if(navigator.globalPrivacyControl){window.fbq=function(){};}else{!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','1155623054026915');fbq('track','PageView');}</script>
+<script>/* Meta Pixel. Skipped after Decline on the cookie banner, or when the browser sends Global Privacy Control, as our Privacy policy promises. */
+if(!window.phConsent||phConsent.off){window.fbq=function(){};}else{!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','1155623054026915');fbq('track','PageView');}</script>
 <noscript><img height="1" width="1" style="display:none" alt="" src="https://www.facebook.com/tr?id=1155623054026915&ev=PageView&noscript=1"></noscript>
 <!-- End Meta Pixel -->
 
@@ -90,11 +91,11 @@ if(navigator.globalPrivacyControl){window.fbq=function(){};}else{!function(f,b,e
   <div class="foot-b first">
     <a href="index.html" class="wordmark">podhouse<b>.</b></a>
     <span>PodHouse, a Huf Media company. <a href="mailto:hello@podhouse.media">hello@podhouse.media</a></span>
-    <nav><a href="index.html#privacy">Privacy</a><a href="index.html#terms">Terms</a></nav>
+    <nav><a href="index.html#privacy">Privacy</a><button type="button" data-cookies>Cookie settings</button><a href="index.html#terms">Terms</a></nav>
   </div>
 </div></footer>
 <script type="module">
-import { season, whatIf, countUp } from "./rewards.js?v=1";
+import { season, whatIf, countUp } from "./rewards.js?v=2";
 const $ = q => document.querySelector(q); if (matchMedia("(max-width:760px)").matches) $("[data-first]").open = false;
 const row = season(12, { next: "Ep 1" }), money = c => "$" + (c / 100).toLocaleString("en-US"); $("#season").append(row.el); let was = 0;
 $("#slide").append(whatIf({ max: 12, value: 3, label: "How many podcasters do you know?", change: v => { row.more(v); countUp($("#say"), was, v * 35000, 500, c => money(c) + " in free edits"); was = v * 35000; $("#say2").textContent = v === 1 ? "when one person you know sticks with us" : v === 12 ? "That's a whole season, free." : `when ${v} people you know stick with us`; }, words: v => { const b = document.createElement("b"); b.textContent = `${v} of your next 12 episodes free.`; return [b, " One for each show that books twice."]; } }));

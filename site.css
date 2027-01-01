@@ -205,6 +205,18 @@ dialog.legal{transform:translateY(14px) scale(.98)}
 dialog.legal[open],dialog.player[open],dialog[open]::backdrop{opacity:1;transform:none}
 @starting-style{dialog.legal[open],dialog.player[open],dialog[open]::backdrop{opacity:0}dialog.legal[open]{transform:translateY(14px) scale(.98)}}
 
+/* cookie choice (consent.js): a small card in the corner that never blocks the page */
+.cookies{position:fixed;left:24px;bottom:calc(24px + var(--bar,0px));z-index:45;width:min(430px,calc(100% - 48px));padding:20px 22px 22px;border-radius:20px;background:var(--bone);color:var(--forest);box-shadow:0 0 0 1px var(--line),0 14px 44px rgba(20,35,28,.2);font-size:15px;line-height:1.45;transition:transform .34s var(--ease),opacity .2s ease,visibility 0s}
+.cookies p{text-wrap:pretty} .cookies a{color:var(--rust);font-weight:600;text-underline-offset:3px}
+.cookies div{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.cookies button{min-height:44px;border:0;border-radius:999px;background:var(--forest);color:var(--cream);font:600 15px/1.2 var(--sans);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:background-color .2s ease}
+@media (hover:hover){.cookies button:hover{background:var(--forest-2)}}
+.cookies:focus:not(:focus-visible){outline:none}
+.cookies.aside{transform:translateY(16px);opacity:0;visibility:hidden;transition:transform .34s var(--ease),opacity .2s ease,visibility 0s .2s}   /* a form's button is on screen right here */
+.has-cookies{scroll-padding-bottom:calc(var(--cookies,0px) + var(--bar,0px))} .has-cookies body>footer{padding-bottom:calc(var(--cookies,0px) + var(--bar,0px) + 20px)!important}   /* the last lines of the page stay reachable */
+button[data-cookies]{border:0;background:none;color:inherit;font:inherit;cursor:pointer} nav button[data-cookies]{min-height:44px} .legal button[data-cookies]{color:var(--rust);text-decoration:underline;text-underline-offset:3px}
+@media (hover:hover){.foot-b button[data-cookies]:hover{color:var(--cream)}}
+
 @media (max-width:1080px){
   .nav{gap:22px} h2{font-size:42px} .sec{padding-top:104px}
   .duo{grid-template-columns:1fr;gap:72px} .edit-top,.faq-grid{grid-template-columns:1fr;gap:32px}
@@ -232,6 +244,7 @@ dialog.legal[open],dialog.player[open],dialog[open]::backdrop{opacity:1;transfor
   .faq-grid{gap:20px} .faq summary{padding:15px 0} .faq details>p{padding-right:12px}
   .end{margin-top:60px;padding:48px 0 20px} .end h2{font-size:34px;line-height:1.06} .end .btn{margin-top:24px} .end .btn{width:100%}
   .foot-a,.foot-b.first{margin-top:32px} .foot-a,.foot-b{gap:0 32px} .foot-b .wordmark{width:100%;margin:12px 0}
+  .cookies{left:12px;bottom:calc(12px + var(--bar,0px) + env(safe-area-inset-bottom));width:calc(100% - 24px);padding:16px 18px 18px} .cookies div{margin-top:12px}
   dialog.legal{padding:0 22px 26px} .lbar{margin:0 -22px;padding:14px 14px 10px 22px}
 }
 @media (max-width:384px){.nav .btn i{display:none}}

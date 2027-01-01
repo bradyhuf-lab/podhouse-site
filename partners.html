@@ -24,7 +24,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@1,6..72,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="site.css?v=1233">
+<link rel="stylesheet" href="site.css?v=1234">
 <link rel="stylesheet" href="rewards.css?v=2">
 <style>
 /* partner page only */
@@ -37,10 +37,11 @@ h1{font-size:clamp(52px,6.4vw,92px)} .hero-row{align-items:flex-start}
 @media (max-width:860px){.join{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:760px){h1{font-size:clamp(40px,12.2vw,48px)} .join{gap:22px} .join form{gap:14px 12px} .join form>:not(.half){grid-column:1/-1} .join select{padding-left:12px;padding-right:32px;background-position:right 12px center}}
 </style>
-<script src="/ga.js?v=1"></script>
+<script src="/consent.js?v=1"></script>
+<script src="/ga.js?v=2"></script>
 <!-- Meta Pixel -->
-<script>/* Meta Pixel. Skipped when the browser sends Global Privacy Control, as our Privacy policy promises. */
-if(navigator.globalPrivacyControl){window.fbq=function(){};}else{!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','1155623054026915');fbq('track','PageView');}</script>
+<script>/* Meta Pixel. Skipped after Decline on the cookie banner, or when the browser sends Global Privacy Control, as our Privacy policy promises. */
+if(!window.phConsent||phConsent.off){window.fbq=function(){};}else{!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','1155623054026915');fbq('track','PageView');}</script>
 <noscript><img height="1" width="1" style="display:none" alt="" src="https://www.facebook.com/tr?id=1155623054026915&ev=PageView&noscript=1"></noscript>
 <!-- End Meta Pixel -->
 
@@ -92,14 +93,14 @@ if(navigator.globalPrivacyControl){window.fbq=function(){};}else{!function(f,b,e
 </main>
 
 <footer class="dark end"><div class="wrap">
-  <div class="join" id="join">
+  <div class="join" id="join" data-clarity-mask="true">
     <div><h2>Know a show that needs us?</h2><p class="lead">Your link and your board are free, and there's nothing to install.</p></div>
-    <form action="/partners" id="joinForm" novalidate>
-      <label class="t">Your name<input name="name" autocomplete="name" maxlength="60" required></label>
-      <label class="t">Email<input name="email" type="email" autocomplete="email" inputmode="email" required></label>
-      <label class="t half">What you do<select name="kind"><option>Podcast coach</option><option>Studio</option><option>Agency</option><option>Consultant</option><option>Creator</option><option>Something else</option></select></label>
-      <label class="t half">Business<span class="wide-only"> name</span> (optional)<input name="business" autocomplete="organization" maxlength="100"></label>
-      <label class="agree full"><input type="checkbox" name="terms"><span>I agree to the <a href="index.html#partner-terms" target="_blank">partner terms</a>, and I'll say I earn a commission when I share my link publicly.</span></label>
+    <form data-clarity-mask="true" action="/partners" id="joinForm" novalidate>
+      <label class="t">Your name<input data-clarity-mask="true" name="name" autocomplete="name" maxlength="60" required></label>
+      <label class="t">Email<input data-clarity-mask="true" name="email" type="email" autocomplete="email" inputmode="email" required></label>
+      <label class="t half">What you do<select data-clarity-mask="true" name="kind"><option>Podcast coach</option><option>Studio</option><option>Agency</option><option>Consultant</option><option>Creator</option><option>Something else</option></select></label>
+      <label class="t half">Business<span class="wide-only"> name</span> (optional)<input data-clarity-mask="true" name="business" autocomplete="organization" maxlength="100"></label>
+      <label class="agree full"><input data-clarity-mask="true" type="checkbox" name="terms"><span>I agree to the <a href="index.html#partner-terms" target="_blank">partner terms</a>, and I'll say I earn a commission when I share my link publicly.</span></label>
       <p class="err full" role="alert" hidden></p>
       <div class="full"><button class="btn">Send me my link</button></div>
     </form>
@@ -107,12 +108,12 @@ if(navigator.globalPrivacyControl){window.fbq=function(){};}else{!function(f,b,e
   <div class="foot-b first">
     <a href="index.html" class="wordmark">podhouse<b>.</b></a>
     <span>PodHouse, a Huf Media company. <a href="mailto:hello@podhouse.media">hello@podhouse.media</a></span>
-    <nav><a href="index.html#privacy">Privacy</a><a href="index.html#terms">Terms</a></nav>
+    <nav><a href="index.html#privacy">Privacy</a><button type="button" data-cookies>Cookie settings</button><a href="index.html#terms">Terms</a></nav>
   </div>
 </div></footer>
 <script src="ref.js?v=1"></script>
 <script type="module">
-import { months, whatIf, countUp } from "./rewards.js?v=1";
+import { months, whatIf, countUp } from "./rewards.js?v=2";
 const PER = 12750, $ = q => document.querySelector(q), money = c => "$" + (c / 100).toLocaleString("en-US", { minimumFractionDigits: c % 100 ? 2 : 0 }), small = matchMedia("(max-width:760px)").matches;   // 15% of $850, in cents
 const start = new Date(), at = i => new Date(start.getFullYear(), start.getMonth() + 1 + i, 1), cols = Array.from({ length: 12 }, (_, i) => ({ name: at(i).toLocaleDateString("en-US", { month: "short" }).slice(0, small ? 1 : 3), full: at(i).toLocaleDateString("en-US", { month: "long", year: "numeric" }), won: [], ahead: [], shows: 0 }));
 const wave = months(cols, { label: "What you could earn each month", height: small ? 120 : 260, stairs: true }); $("#wave").append(wave.el); let was = 0;

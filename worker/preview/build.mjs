@@ -12,11 +12,13 @@ const SWAP = [
   ["https://buy.stripe.com", "/api/stripe"], ["https://billing.stripe.com", "/api/stripe"],
   ["https://calendar.app.google", "/api/calendar"], ["https://podhouse.media/call", "/call"],
 ];
+// Links to read, not endpoints. Only these exact links are allowed; anything else on the same hosts still stops the build.
+const READ_ONLY = ['<a href="https://www.facebook.com/privacy/policy/" target="_blank" rel="noopener">'];
 const pages = { "/preview-pixel.js": read(here, "pixel.js") };
 for (const f of readdirSync(root).filter(f => /\.(html|js|css|webmanifest)$/.test(f))) {
   let s = read(root, f);
   for (const [a, b] of SWAP) s = s.replaceAll(a, b);
-  if (/facebook\.(com|net)|stripe\.com|notion\.|calendar\.app\.google|(checkout|portal)\.podhouse\.media/.test(s)) throw new Error(f + " still points at a live endpoint");
+  if (/facebook\.(com|net)|stripe\.com|notion\.|calendar\.app\.google|(checkout|portal)\.podhouse\.media/.test(READ_ONLY.reduce((t, link) => t.replaceAll(link, ""), s))) throw new Error(f + " still points at a live endpoint");
   pages["/" + f] = s;
 }
 // The checkout worker as a function of fetch, so each request gets its own mocks and the real fetch is out of its reach.

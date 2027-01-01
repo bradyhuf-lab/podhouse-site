@@ -9,9 +9,9 @@ function browser() {   // one visitor: storage and cookies survive from page to 
   const store = {}, b = { store, cookie: "", gpc: undefined, blocked: false };
   b.open = (search, now = T0) => {
     class D extends Date { static now() { return now; } }
-    const c = vm.createContext({ URLSearchParams, Date: D, location: { search }, navigator: { globalPrivacyControl: b.gpc }, document: { get cookie() { return b.cookie; } },
+    const c = vm.createContext({ URLSearchParams, Date: D, location: { search }, phConsent: { off: !!b.gpc }, document: { get cookie() { return b.cookie; } },
       localStorage: { getItem: k => { if (b.blocked) throw new Error("blocked"); return store[k] ?? null; }, setItem: (k, v) => { if (b.blocked) throw new Error("blocked"); store[k] = v; }, removeItem: k => { delete store[k]; } } });
-    const v = vm.runInContext(src + ";phVisit", c);
+    c.window = c; const v = vm.runInContext(src + ";phVisit", c);
     return { ids: () => JSON.parse(JSON.stringify(v.adIds())), pass: JSON.parse(JSON.stringify(v.pass)) };
   };
   return b;
@@ -40,7 +40,7 @@ describe("visit.js", () => {
     const v = b.open("", T0 + 91 * DAY);
     assert.deepEqual([v.ids(), v.pass], [{ fbp: "", fbc: "" }, []]);
   });
-  it("returns no ad IDs and stores nothing with Global Privacy Control", () => {
+  it("returns no ad IDs and stores nothing after Decline or with Global Privacy Control", () => {
     const b = browser(); b.open("?fbclid=A"); b.gpc = true;
     assert.equal(b.open("?utm_source=meta&fbclid=B").ids(), null);
     assert.deepEqual(b.store, {});
@@ -64,12 +64,14 @@ describe("pages", () => {
     assert.match(read("index.html"), /src="visit\.js/);
   });
   it("has Google Analytics in the head of every page", () => { for (const p of readdirSync(new URL("../", import.meta.url)).filter(f => f.endsWith(".html"))) { const h = read(p); assert.ok(h.indexOf('src="/ga.js') > 0 && h.indexOf('src="/ga.js') < h.indexOf("</head>"), p); } });
+  it("loads consent.js before anything that tracks", () => { for (const p of readdirSync(new URL("../", import.meta.url)).filter(f => f.endsWith(".html"))) { const h = read(p), at = h.indexOf('src="/consent.js'); assert.ok(at > 0 && at < h.indexOf('src="/ga.js') && !(h.indexOf("fbevents.js") < at && h.includes("fbevents.js")), p); } });
+  it("masks every form and field from Clarity, and has Cookie settings in every footer", () => { for (const p of readdirSync(new URL("../", import.meta.url)).filter(f => f.endsWith(".html"))) { const h = read(p).replace(/<script\b[\s\S]*?<\/script>/g, ""); for (const [t] of h.matchAll(/<(form|input|select|textarea)\b[^>]*>/g)) assert.match(t, /data-clarity-mask="true"/, p); if (h.includes("<footer")) assert.match(h.slice(h.indexOf("<footer")), /data-cookies>Cookie settings/, p); } });
   it("gives every form a plain address, since Google's form events report it", () => { for (const p of readdirSync(new URL("../", import.meta.url)).filter(f => f.endsWith(".html"))) for (const [f] of read(p).matchAll(/<form[^>]*>/g)) assert.match(f, / action="\/[\w-]*"/, p); });
   it("keeps the approved wording", () => { assert.match(ad, /Check if my show qualifies/); assert.match(ad, /approval link/); });
 });
 
 describe("ga.js", () => {
-  const run = (href, { gpc, referrer = "" } = {}) => { const u = new URL(href), added = [], w = { URL, URLSearchParams, Date, location: { href, origin: u.origin }, history: { replaceState: (s, t, h) => { w.location.href = h; } }, navigator: { globalPrivacyControl: gpc }, document: { referrer, createElement: () => ({}), head: { append: s => added.push(s.src) } } }; w.window = w; vm.runInContext(read("ga.js"), vm.createContext(w)); return { added, calls: (w.dataLayer || []).map(a => JSON.parse(JSON.stringify([...a]))), gtag: w.gtag, href: w.location.href }; };
+  const run = (href, { gpc, referrer = "" } = {}) => { const u = new URL(href), added = [], w = { URL, URLSearchParams, Date, location: { href, origin: u.origin }, history: { replaceState: (s, t, h) => { w.location.href = h; } }, phConsent: { off: !!gpc }, document: { referrer, createElement: () => ({}), head: { append: s => added.push(s.src) } } }; w.window = w; vm.runInContext(read("ga.js"), vm.createContext(w)); return { added, calls: (w.dataLayer || []).map(a => JSON.parse(JSON.stringify([...a]))), gtag: w.gtag, href: w.location.href }; };
   it("loads the property's tag and reports the campaign", () => {
     const g = run("https://podhouse.media/first-episode?utm_source=meta&utm_content=h4&fbclid=X");
     assert.deepEqual(g.added, ["https://www.googletagmanager.com/gtag/js?id=G-F0P0Q0KQS5"]);
@@ -89,5 +91,5 @@ describe("ga.js", () => {
     assert.equal(run("https://podhouse.media/?utm_content=a%20b").href, "https://podhouse.media/?utm_content=a%20b");
     assert.match(read("book.html"), /\(qs\.get\("b"\) \|\| qs\.get\("s"\)\) === "1"/);
   });
-  it("does nothing with Global Privacy Control", () => { const g = run("https://podhouse.media/", { gpc: true }); assert.deepEqual([g.added, g.calls, g.gtag], [[], [], undefined]); });
+  it("does nothing after Decline or with Global Privacy Control", () => { const g = run("https://podhouse.media/", { gpc: true }); assert.deepEqual([g.added, g.calls, g.gtag], [[], [], undefined]); });
 });

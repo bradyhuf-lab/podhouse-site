@@ -1,7 +1,7 @@
-/* Google Analytics 4, in the head of every page. Skipped when the browser sends Global Privacy Control, like the Meta Pixel.
+/* Google Analytics 4, in the head of every page. Skipped after Decline on the cookie banner (consent.js) or with Global Privacy Control, like the Meta Pixel.
    Google's standard tag, except that it reports a trimmed page address: campaign tags and the plan stay, everything else
    (Stripe session IDs, referral codes, Meta click IDs, anything that looks like an email) never reaches Google. */
-if (!navigator.globalPrivacyControl) {
+if (window.phConsent && !phConsent.off) {
   window.dataLayer = window.dataLayer || [];
   window.gtag = function () { dataLayer.push(arguments); };
   (id => {

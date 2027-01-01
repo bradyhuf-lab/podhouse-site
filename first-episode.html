@@ -23,7 +23,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@1,6..72,400&display=swap" rel="stylesheet">
 <link rel="preload" as="image" href="previews/vsl.webp" fetchpriority="high">
-<link rel="stylesheet" href="site.css?v=1233">
+<link rel="stylesheet" href="site.css?v=1234">
 <style>
 /* ad page only */
 main{display:flex;flex-direction:column}
@@ -77,10 +77,11 @@ form{display:flex;flex-direction:column;gap:28px} .deal-r h3{font-size:26px;lett
   body{padding-bottom:0}
 }
 </style>
-<script src="/ga.js?v=1"></script>
+<script src="/consent.js?v=1"></script>
+<script src="/ga.js?v=2"></script>
 <!-- Meta Pixel -->
-<script>/* Meta Pixel. Skipped when the browser sends Global Privacy Control, as our Privacy policy promises. */
-if(navigator.globalPrivacyControl){window.fbq=function(){};}else{!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','1155623054026915');fbq('track','PageView');fbq('track','ViewContent',{content_name:'PodHouse $199 First Episode',content_category:'Podcast editing trial',value:199,currency:'USD'});}</script>
+<script>/* Meta Pixel. Skipped after Decline on the cookie banner, or when the browser sends Global Privacy Control, as our Privacy policy promises. */
+if(!window.phConsent||phConsent.off){window.fbq=function(){};}else{!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','1155623054026915');fbq('track','PageView');fbq('track','ViewContent',{content_name:'PodHouse $199 First Episode',content_category:'Podcast editing trial',value:199,currency:'USD'});}</script>
 <noscript><img height="1" width="1" style="display:none" alt="" src="https://www.facebook.com/tr?id=1155623054026915&ev=PageView&noscript=1"></noscript>
 <!-- End Meta Pixel -->
 </head>
@@ -126,22 +127,22 @@ if(navigator.globalPrivacyControl){window.fbq=function(){};}else{!function(f,b,e
         <p class="sm">Don't love it? Tell us within 14 days of your approval link and you get every dollar back (you just can't use that edit).<span class="wide-only"> You get unlimited revisions in that time too.</span></p>
       </div>
       <div class="deal-r" id="eligibility">
-        <form action="/first-episode" id="elig" novalidate>
+        <form data-clarity-mask="true" action="/first-episode" id="elig" novalidate>
           <div><h3>See if your show qualifies</h3><p class="muted">Weekly, monthly or not publishing yet, you can start here. Your answers set your price.</p></div>
-          <div class="hp" aria-hidden="true"><label>Website <input name="website" tabindex="-1" autocomplete="off"></label></div>
-          <fieldset class="opts c2" id="q-cadence"><legend>How often do you publish?</legend><div><label class="opt"><input type="radio" name="cadence" value="Weekly" required><span>Weekly</span></label><label class="opt"><input type="radio" name="cadence" value="Every 2 weeks" required><span>Every 2 weeks</span></label><label class="opt"><input type="radio" name="cadence" value="Monthly" required><span>Monthly</span></label><label class="opt"><input type="radio" name="cadence" value="Not publishing yet" required><span>Not publishing yet</span></label></div></fieldset>
-          <fieldset class="opts c6" id="q-cameras"><legend>How many cameras do you record with?</legend><div><label class="opt"><input type="radio" name="cameras" value="1" required><span>1</span></label><label class="opt"><input type="radio" name="cameras" value="2" required><span>2</span></label><label class="opt"><input type="radio" name="cameras" value="3" required><span>3</span></label><label class="opt"><input type="radio" name="cameras" value="4" required><span>4</span></label><label class="opt"><input type="radio" name="cameras" value="5" required><span>5</span></label><label class="opt"><input type="radio" name="cameras" value="6+" required><span>6+</span></label></div></fieldset>
-          <fieldset class="opts c4" id="q-length"><legend>How long is a raw episode?</legend><div><label class="opt"><input type="radio" name="length" value="Up to 60 minutes" required><span>Up to 60 min</span></label><label class="opt"><input type="radio" name="length" value="61–90 minutes" required><span>61–90 min</span></label><label class="opt"><input type="radio" name="length" value="91–120 minutes" required><span>91–120 min</span></label><label class="opt"><input type="radio" name="length" value="Over 2 hours" required><span>Over 2 hours</span></label></div></fieldset>
+          <div class="hp" aria-hidden="true"><label>Website <input data-clarity-mask="true" name="website" tabindex="-1" autocomplete="off"></label></div>
+          <fieldset class="opts c2" id="q-cadence"><legend>How often do you publish?</legend><div><label class="opt"><input data-clarity-mask="true" type="radio" name="cadence" value="Weekly" required><span>Weekly</span></label><label class="opt"><input data-clarity-mask="true" type="radio" name="cadence" value="Every 2 weeks" required><span>Every 2 weeks</span></label><label class="opt"><input data-clarity-mask="true" type="radio" name="cadence" value="Monthly" required><span>Monthly</span></label><label class="opt"><input data-clarity-mask="true" type="radio" name="cadence" value="Not publishing yet" required><span>Not publishing yet</span></label></div></fieldset>
+          <fieldset class="opts c6" id="q-cameras"><legend>How many cameras do you record with?</legend><div><label class="opt"><input data-clarity-mask="true" type="radio" name="cameras" value="1" required><span>1</span></label><label class="opt"><input data-clarity-mask="true" type="radio" name="cameras" value="2" required><span>2</span></label><label class="opt"><input data-clarity-mask="true" type="radio" name="cameras" value="3" required><span>3</span></label><label class="opt"><input data-clarity-mask="true" type="radio" name="cameras" value="4" required><span>4</span></label><label class="opt"><input data-clarity-mask="true" type="radio" name="cameras" value="5" required><span>5</span></label><label class="opt"><input data-clarity-mask="true" type="radio" name="cameras" value="6+" required><span>6+</span></label></div></fieldset>
+          <fieldset class="opts c4" id="q-length"><legend>How long is a raw episode?</legend><div><label class="opt"><input data-clarity-mask="true" type="radio" name="length" value="Up to 60 minutes" required><span>Up to 60 min</span></label><label class="opt"><input data-clarity-mask="true" type="radio" name="length" value="61–90 minutes" required><span>61–90 min</span></label><label class="opt"><input data-clarity-mask="true" type="radio" name="length" value="91–120 minutes" required><span>91–120 min</span></label><label class="opt"><input data-clarity-mask="true" type="radio" name="length" value="Over 2 hours" required><span>Over 2 hours</span></label></div></fieldset>
           <div class="fields">
-            <div><label for="show">Show name</label><input id="show" name="show" required autocomplete="organization" placeholder="Your podcast name"></div>
-            <div><label for="name">Your name</label><input id="name" name="name" required autocomplete="name" placeholder="First and last name"></div>
-            <div class="full"><label for="email">Email</label><input id="email" name="email" type="email" required autocomplete="email" placeholder="you@example.com"></div>
+            <div><label for="show">Show name</label><input data-clarity-mask="true" id="show" name="show" required autocomplete="organization" placeholder="Your podcast name"></div>
+            <div><label for="name">Your name</label><input data-clarity-mask="true" id="name" name="name" required autocomplete="name" placeholder="First and last name"></div>
+            <div class="full"><label for="email">Email</label><input data-clarity-mask="true" id="email" name="email" type="email" required autocomplete="email" placeholder="you@example.com"></div>
           </div>
           <p class="errsum" id="errsum" role="alert" tabindex="-1"></p>
           <div class="send"><div id="quote" aria-live="polite"><p class="tot" id="tot">$199</p><p class="sm" id="totNote">Up to 60 minutes and 3 cameras. No payment on this step</p></div><button type="submit" class="btn" id="eligBtn"><span id="eligTxt">See if I qualify</span></button></div>
           <p class="sm">We use your answers to check the fit, price your episode and follow up about booking. See our <a href="/privacy">Privacy Policy</a>.<span class="wide-only"> We take 2 new shows a month so every edit gets producer review.</span></p>
         </form>
-        <div class="route" id="routeReview">
+        <div class="route" id="routeReview" data-clarity-mask="true">
           <h3>Your show qualifies. We'll confirm your price.</h3>
           <p class="muted">You record with more cameras or more footage than our online prices cover, so we need to check your setup first. We'll email you at <b data-email></b> within one business day with your exact price and a way to book.</p>
           <p class="muted">No payment has been taken.</p>
@@ -174,7 +175,7 @@ if(navigator.globalPrivacyControl){window.fbq=function(){};}else{!function(f,b,e
       <span class="bar"></span>
       <span class="grip"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M7 5L2.500 10 7 15M13 5l4.500 5L13 15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
       <span class="chip l">Raw recording</span><span class="chip r">PodHouse edit</span>
-      <input type="range" min="0" max="100" value="50" id="baRange" aria-label="Compare raw and edited footage">
+      <input data-clarity-mask="true" type="range" min="0" max="100" value="50" id="baRange" aria-label="Compare raw and edited footage">
     </div>
     <p class="sm" style="margin-top:12px">Drag to compare raw and edited</p>
 </section>
@@ -250,14 +251,14 @@ if(navigator.globalPrivacyControl){window.fbq=function(){};}else{!function(f,b,e
     <div class="foot-b first">
       <a href="#top" class="wordmark">podhouse<b>.</b></a>
       <a href="mailto:hello@podhouse.media">hello@podhouse.media</a>
-      <nav><a href="/privacy">Privacy Policy</a><a href="/terms">Terms</a></nav>
+      <nav><a href="/privacy">Privacy Policy</a><button type="button" data-cookies>Cookie settings</button><a href="/terms">Terms</a></nav>
     </div>
     <p class="fine">The $199 first episode is one per show, up to 60 minutes of raw footage and 3 camera angles, with 1 custom thumbnail and show notes included. Additional length, camera angles, rush delivery and add-ons are priced before booking. Launch pricing is for new clients, one per show. The episode price may be credited toward the first month of Weekly when upgrading within 7 days of its approval link; rush fees and add-ons do not count toward the credit. Refund requests can be made within 14 days of the approval link; refunded edits may not be used. Full terms in our <a href="/terms">Terms</a>.</p>
   </div>
 </footer>
 
 <div class="stick hide" id="stick"><p><b>$199</b><span class="sm">First episode</span></p><a href="#eligibility" class="btn s">See if I qualify</a></div>
-<script src="visit.js?v=1"></script>
+<script src="visit.js?v=2"></script>
 <script src="ref.js?v=1"></script>
 <script src="site.js?v=1233"></script>
 <script>

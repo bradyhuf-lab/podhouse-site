@@ -20,7 +20,8 @@ const mockFetch = seen => async (url, opts = {}) => {
 };
 
 const GA = "https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com";
-const CSP = `default-src 'self'; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://podhouse.media ${GA}; media-src 'self' https://podhouse.media; connect-src 'self' ${GA}; frame-src https://www.youtube-nocookie.com; form-action 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'`;
+const CLARITY = "https://*.clarity.ms https://c.bing.com";   // Microsoft's own list for Clarity; loads only after Accept
+const CSP = `default-src 'self'; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://*.clarity.ms; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://podhouse.media ${GA} ${CLARITY}; media-src 'self' https://podhouse.media; connect-src 'self' ${GA} ${CLARITY}; frame-src https://www.youtube-nocookie.com; form-action 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'`;
 const guard = r => { const h = new Headers(r.headers); for (const [k, v] of Object.entries({ "Content-Security-Policy": CSP, "X-Robots-Tag": "noindex, nofollow", "X-Content-Type-Options": "nosniff", "Referrer-Policy": "strict-origin-when-cross-origin", "Cache-Control": "no-store", "X-Preview-Commit": COMMIT })) h.set(k, v); return new Response(r.body, { status: r.status, headers: h }); };
 const TYPES = { html: "text/html; charset=utf-8", js: "text/javascript; charset=utf-8", css: "text/css; charset=utf-8", webmanifest: "application/manifest+json" };
 
