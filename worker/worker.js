@@ -108,7 +108,7 @@ async function checkout(o, env, req) {
   const test = !!env.TEST_KEY && env.TEST_KEY.length >= 32 && o.test_key === env.TEST_KEY;
   if (test) { if (o.plan === "weekly") throw userErr("Test bookings are for one-time plans."); items.forEach(i => { i.cents = 0; }); }
 
-  const ours = isTest(o, req);   // not the same as `test` above: this one pays the normal price, and only keeps the sale out of Meta
+  const ours = test || isTest(o, req);   // wider than `test` above: these pay the normal price unless TEST_KEY made them $0, and the mark keeps the sale out of Meta
   const orderId = "PH-" + Date.now().toString(36).toUpperCase();
   const make = { ...(o.addons || {}) };   // what we have to deliver: extras they bought, plus the trial's. The portal reads "Name xN" as the work to do and the note at the end as the part that was $0, so keep both formats.
   if (trial) for (const [id, n] of Object.entries(TRIAL_EXTRAS)) make[id] = Math.max(0, int(make[id])) + n;
@@ -202,7 +202,7 @@ const metaOn = env => !!(env.META_CAPI_TOKEN && pixelId(env));
 async function metaPurchase(s, at, env) {
   const m = s.metadata || {};
   if (!metaOn(env) || !m.fb_ua) return;                                        // not switched on, opted out, or not a website booking
-  if (!(s.amount_total > 0) && !env.META_TEST_CODE) return;                    // a $0 test booking isn't a sale
+  if (!(s.amount_total > 0) && m.ph_test !== "yes") return;                    // $0 isn't a sale. Our own $0 test goes on to metaSend, which only ever sends it as TestPurchase
   await metaSend(env, m.ph_test === "yes", { event_name: "Purchase", event_time: at, event_id: s.id, event_source_url: `${env.SITE_URL}/book.html`,
     custom_data: { currency: "USD", value: (s.amount_total || 0) / 100, order_id: m.order_id } },
     { email: s.customer_details?.email || s.customer_email, name: m.name, phone: m.phone, ua: m.fb_ua, ip: m.fb_ip, fbp: m.fbp, fbc: m.fbc });

@@ -27,9 +27,9 @@ async function post(path, body, { headers, extra, raw } = {}) {
 }
 const lead = (o, x) => post("/lead", { email: REAL, name: "Ada Lovelace", show: "Weekly Show", cadence: "Weekly", cameras: "2", length: "Up to 60 minutes", route: "qualified", event_id: "lead_abcdefgh", ad: { fbp: "fb.1.1.1" }, ...o }, x);
 const book = (o, x) => post("/checkout", { plan: "episode", episodes: 1, length: "60", email: REAL, show: "Weekly Show", terms_version: "t", addons: {}, coupon: "LAUNCH", total: 199, ad: { fbp: "fb.1.1.1" }, ...o }, x);
-async function paid(extra) {   // Stripe's webhook for the checkout just made
+async function paid(extra, cents = 19900) {   // Stripe's webhook for the checkout just made
   const metadata = Object.fromEntries([...stripe].filter(([k]) => k.startsWith("metadata[")).map(([k, v]) => [k.slice(9, -1), v])), t = Math.floor(Date.now() / 1000), e = new TextEncoder();
-  const raw = JSON.stringify({ type: "checkout.session.completed", created: t, data: { object: { id: "cs_test_1", payment_status: "paid", amount_total: 19900, metadata } } });
+  const raw = JSON.stringify({ type: "checkout.session.completed", created: t, data: { object: { id: "cs_test_1", payment_status: "paid", amount_total: cents, metadata } } });
   const key = await crypto.subtle.importKey("raw", e.encode("whsec"), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]), sig = Buffer.from(await crypto.subtle.sign("HMAC", key, e.encode(`${t}.${raw}`))).toString("hex");
   return post("/webhook", null, { raw, extra, headers: { "Stripe-Signature": `t=${t},v1=${sig}` } });
 }
@@ -84,4 +84,25 @@ describe("testing.js", () => {
   it("remembers ?ph_test=1 for the tab until ?ph_test=0", () => { assert.equal(open("").on, false); assert.equal(open("?ph_test=1").on, true); assert.equal(open("?plan=episode").on, true); assert.equal(open("?ph_test=0").on, false); assert.equal(open("").on, false); });
   it("spots automated browsers, and leaves others alone", () => { for (const o of [{ webdriver: true }, { ua: CHROME.replace("Chrome", "HeadlessChrome") }, { brands: [{ brand: "HeadlessChrome" }] }]) assert.equal(open("", { store: {}, ...o }).on, true); assert.equal(open("", { store: {}, brands: [{ brand: "Google Chrome" }] }).is(REAL), false); });
   it("uses the same test addresses as the Worker", () => { const rule = s => s.match(/TEST_EMAIL = (.*?);/)[1]; assert.equal(rule(src), rule(readFileSync(new URL("./worker.js", import.meta.url), "utf8"))); assert.equal(open("", { store: {} }).is(" a@Example.com "), true); });
+});
+
+describe("a $0 booking made with TEST_KEY", () => {
+  const TEST_KEY = "k".repeat(32), zero = extra => book({ test_key: TEST_KEY }, { extra: { TEST_KEY, ...extra } });
+  it("is marked as a test, and META_TEST_CODE alone never sends it", async () => {
+    const extra = { META_TEST_CODE: "TEST1" }; await zero(extra);
+    assert.equal(stripe.get("metadata[ph_test]"), "yes");
+    await paid(extra, 0); assert.equal(meta.length, 0); assert.match(JSON.stringify(rows.at(-1).p), /test=true/);
+  });
+  it("goes out only as TestPurchase, when META_TEST_EVENT_CODE is set", async () => {
+    const extra = { META_TEST_EVENT_CODE: "TEST2" }; await zero(extra); await paid(extra, 0);
+    assert.deepEqual(meta.map(m => [m.data[0].event_name, m.test_event_code]), [["TestPurchase", "TEST2"]]);
+  });
+  it("a wrong key changes nothing: normal price, no mark", async () => {
+    await book({ test_key: "x".repeat(32) }, { extra: { TEST_KEY } });
+    assert.equal(stripe.get("metadata[ph_test]"), null);
+    assert.ok([...stripe].some(([k, v]) => /unit_amount/.test(k) && Number(v) > 0));
+  });
+  it("an unmarked $0 session sends nothing", async () => {
+    await book(); await paid({ META_TEST_CODE: "TEST1" }, 0); assert.equal(meta.length, 0);
+  });
 });
