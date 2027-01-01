@@ -339,6 +339,7 @@ if(navigator.globalPrivacyControl){window.fbq=function(){};}else{!function(f,b,e
 
 <footer class="foot"><div class="wrap"><span>PodHouse, a Huf Media company</span><nav><a href="mailto:hello@podhouse.media">hello@podhouse.media</a><a href="index.html#terms">Terms</a><a href="index.html#privacy">Privacy</a><a href="index.html">Back to site</a></nav></div></footer>
 
+<script src="visit.js?v=1"></script>
 <script src="ref.js?v=1"></script>
 <script>
 /* ============ PRICES & CONFIG ============ */
@@ -576,13 +577,6 @@ function validate(step) {
 $("#later").addEventListener("change", e => { $("#files").disabled = e.target.checked; flag($("#files"), false); if (!$(".err")) $("#errline").hidden = true; });
 
 function go(n) { $("#errline").hidden = true; state.step = n; state.maxStep = Math.max(state.maxStep, n); render(); { const h = $(".stage.on h2"); h.tabIndex = -1; h.focus({ preventScroll: true }); } window.scrollTo({ top: Math.max(0, $("#steps").offsetTop - 88), behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth" }); }
-/* Meta's own ad cookies, so the worker's Purchase matches the Pixel's. Nothing is sent when the browser opts out (Global Privacy Control). */
-function adIds() {
-  if (navigator.globalPrivacyControl) return null;
-  const ck = n => (document.cookie.match(new RegExp("(?:^|; )" + n + "=([^;]*)")) || [])[1] || "";
-  const click = Object.fromEntries([...(trial && trial.utm || []), ...qs]).fbclid;
-  return { fbp: ck("_fbp"), fbc: ck("_fbc") || (click ? `fb.1.${Date.now()}.${click}` : "") };
-}
 async function next() {
   if (!validate(state.step)) return;
   if (trial && state.step < 3) return go(returnTo);
@@ -595,7 +589,7 @@ async function next() {
     first_name: $("#fname").value, last_name: $("#lname").value, email: $("#email").value, phone: $("#phone").value,
     show: $("#show").value, hosts: $("#hosts").value, file_link: $("#later").checked ? "" : $("#files").value,
     files_later: $("#later").checked, reference: $("#ref").value, heard: $("#heard").value, notes: $("#notes").value,
-    sms_consent: false, terms_version: "2026-12-30", terms_accepted_at: new Date().toISOString(), renewal_consent: calc().plan.recurring ? $("#renew").checked : false, first_seen: val("plan") === "episode" ? "" : launch.firstSeen,   /* only the timed plans have a deadline to check */ offer: trialOn() ? "first-episode" : "", ad: adIds(), ref: phRef.code, ref_v: phRef.visitor, utm: Object.fromEntries([...(trial && trial.utm || []), ...qs].filter(([k]) => k.startsWith("utm_") || k === "fbclid"))
+    sms_consent: false, terms_version: "2026-12-30", terms_accepted_at: new Date().toISOString(), renewal_consent: calc().plan.recurring ? $("#renew").checked : false, first_seen: val("plan") === "episode" ? "" : launch.firstSeen,   /* only the timed plans have a deadline to check */ offer: trialOn() ? "first-episode" : "", ad: phVisit.adIds(), ref: phRef.code, ref_v: phRef.visitor, utm: Object.fromEntries([...(trial && trial.utm || []), ...phVisit.pass])
   };
   if (!CONFIG.checkoutApi && /podhouse\.media$/.test(location.hostname)) {   // live site without checkout connected: never fake a payment
     say("Online checkout is being set up. Email hello@podhouse.media and we'll get you booked today."); return;

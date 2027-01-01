@@ -1,5 +1,6 @@
 import { describe, it, beforeEach, afterEach } from "node:test";
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import worker, { verifyStripe, pixelId, metaOn } from "./worker.js";
 
 const ORIGIN = "https://podhouse.media";
@@ -131,9 +132,9 @@ describe("qualified Lead conditioning", () => {
     const pending = [];
     const r = await worker.fetch(new Request("https://checkout.podhouse.media/lead", {
       method: "POST",
-      headers: { "Content-Type": "application/json", "User-Agent": "Test", Origin: ORIGIN },
+      headers: { "Content-Type": "application/json", "User-Agent": "Test", "CF-Connecting-IP": "1.2.3.4", Origin: ORIGIN },
       body: JSON.stringify({
-        email: "lead@example.com", name: "Ada Lovelace", show: "Weekly Show",
+        email: " Lead@Example.com ", name: "Ada Lovelace", show: "Weekly Show",
         cadence: "Weekly", cameras: "3", length: "Up to 60 minutes",
         route: "qualified", event_id: "lead_abcdefgh", ad: { fbp: "fb.1.1.1", fbc: "fb.1.1.click" },
       }),
@@ -149,6 +150,13 @@ describe("qualified Lead conditioning", () => {
     assert.equal(payload.access_token, "tok");
     assert.ok(Array.isArray(payload.data[0].user_data.em));
     assert.equal(payload.data[0].user_data.em[0].length, 64);
+    const { event_time, user_data: u, ...e } = payload.data[0];
+    assert.ok(Math.abs(Date.now() / 1000 - event_time) < 60);
+    assert.deepEqual([u.fbp, u.fbc, u.client_ip_address, u.client_user_agent], ["fb.1.1.1", "fb.1.1.click", "1.2.3.4", "Test"]);
+    assert.equal(u.em[0], createHash("sha256").update("lead@example.com").digest("hex"));
+    assert.equal(e.action_source, "website");
+    assert.equal(e.event_source_url, ORIGIN + "/first-episode");
+    assert.strictEqual(e.custom_data.value, 199); assert.equal(e.custom_data.currency, "USD");
   });
 });
 
@@ -190,7 +198,10 @@ describe("verified Stripe Purchase to CAPI", () => {
     const payload = JSON.parse(capi.body);
     assert.equal(payload.data[0].event_name, "Purchase");
     assert.equal(payload.data[0].event_id, "cs_test_paid1");
-    assert.equal(payload.data[0].custom_data.value, 199);
+    assert.strictEqual(payload.data[0].custom_data.value, 199);
+    assert.equal(payload.data[0].custom_data.currency, "USD");
+    assert.equal(payload.data[0].action_source, "website");
+    assert.equal(payload.data[0].event_source_url, ORIGIN + "/book.html");
     assert.equal(payload.data[0].user_data.client_ip_address, "1.2.3.4");
     assert.equal(payload.data[0].user_data.client_user_agent, "TestUA");
     assert.equal(payload.data[0].user_data.fbp, "fb.1.1.1");

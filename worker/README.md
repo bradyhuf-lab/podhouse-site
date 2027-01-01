@@ -60,6 +60,9 @@ The checkout worker already owns `/webhook` and `/lead`. Keep CAPI on this same 
 5. Optional while testing: `npx wrangler secret put META_TEST_CODE` with the Test events code, then delete that secret before ads go live.
 6. The thank-you page calls `GET /session?session_id=cs_…` and fires Pixel `Purchase` only after Stripe confirms a completed paid session. The `$150` clip-offer button does not fire `Purchase`.
 
+### Checking tracking changes safely
+`worker/preview/` runs the whole site with the real checkout worker, but Meta, Stripe, Notion and the portal are all mocked and there are no secrets. In that folder: `npx wrangler dev`, then open `/first-episode?fbclid=TEST123`. Browser events are listed in `sessionStorage.ph_preview_pixel`, and each `/api/lead` or `/api/checkout` answer includes `preview_meta`, the exact payload Meta would have received. It deploys as `podhouse-tracking-preview`, never as `podhouse-checkout`.
+
 ## 3. Stripe
 1. Settings → Payment methods: turn on Cards and ACH Direct Debit (US bank account).
 2. Developers → Webhooks → Add endpoint: `https://<your-worker-url>/webhook`

@@ -256,6 +256,7 @@ if(navigator.globalPrivacyControl){window.fbq=function(){};}else{!function(f,b,e
 </footer>
 
 <div class="stick hide" id="stick"><p><b>$199</b><span class="sm">First episode</span></p><a href="#eligibility" class="btn s">See if I qualify</a></div>
+<script src="visit.js?v=1"></script>
 <script src="ref.js?v=1"></script>
 <script src="site.js?v=1233"></script>
 <script>
@@ -271,8 +272,6 @@ try { if (!localStorage.getItem("ph_first_seen")) localStorage.setItem("ph_first
    6+ cameras or over 2 hours -> we email the exact price.
    Meta's Lead event still fires only for Weekly / Every 2 weeks shows, once, so the ads keep looking for those. Other shows get a "qualified-other"
    route, which the checkout worker saves to Notion but doesn't report to Meta. */
-const q = new URLSearchParams(location.search);
-const pass = [...q].filter(([k]) => k.startsWith("utm_") || k === "fbclid");
 const form = document.getElementById("elig");
 const ASK = { cadence: "Pick how often you publish.", cameras: "Pick how many cameras you use.", length: "Pick the closest length.", show: "Add your show's name.", name: "Add your name.", email: "Enter an email like name@company.com." };
 function flag(name, bad) {   // the message sits right under the question it's about
@@ -298,12 +297,6 @@ function render() {
   show("$" + (199 + len + cams * 35), extra.length ? `First episode $199, plus ${extra.join(" and ")}. No payment on this step` : "Your total. No payment on this step", "Continue to booking");
 }
 form.addEventListener("change", render); render();
-/* Meta's own ad cookies, so the lead our server reports matches the Pixel's. Nothing is sent when the browser opts out (Global Privacy Control). */
-function adIds() {
-  if (navigator.globalPrivacyControl) return null;
-  const ck = n => (document.cookie.match(new RegExp("(?:^|; )" + n + "=([^;]*)")) || [])[1] || "", click = Object.fromEntries(pass).fbclid;
-  return { fbp: ck("_fbp"), fbc: ck("_fbc") || (click ? `fb.1.${Date.now()}.${click}` : "") };
-}
 form.addEventListener("submit", async e => {
   e.preventDefault();
   if (sent) return;
@@ -328,20 +321,20 @@ form.addEventListener("submit", async e => {
   const route = routeOf(f), leadId = "lead_" + (crypto.randomUUID ? crypto.randomUUID() : Date.now() + "_" + Math.random().toString(36).slice(2));   // same ID in the browser and on the server, so Meta counts one lead
   sent = true;
   const btn = document.getElementById("eligBtn"); btn.disabled = true; document.getElementById("eligTxt").textContent = "Sending…";
-  try {
-    await fetch(CONFIG.leadApi, { method: "POST", headers: { "Content-Type": "application/json" }, signal: AbortSignal.timeout ? AbortSignal.timeout(6000) : undefined,
-      body: JSON.stringify({ ...f, editor: "Not asked", timing: "Not asked", route, event_id: leadId, ad: adIds(), utm: pass.map(([k, v]) => `${k}=${v}`).join("&") }) });
-  } catch (err) { /* never block the next step if saving the lead fails */ }
-  if (regular(f) && window.fbq) {   // Weekly or Every 2 weeks, whatever the camera count or length
+  if (regular(f) && window.fbq) {   // Weekly or Every 2 weeks, whatever the camera count or length. Before the save below, which can take 6 seconds: someone who leaves while it runs still counts
     fbq("track", "Lead", { content_name: "Qualified $199 trial lead", value: 199, currency: "USD", publish_frequency: f.cadence, camera_count: f.cameras, length_bucket: f.length }, { eventID: leadId });
   }
+  try {
+    await fetch(CONFIG.leadApi, { method: "POST", keepalive: true, headers: { "Content-Type": "application/json" }, signal: AbortSignal.timeout ? AbortSignal.timeout(6000) : undefined,
+      body: JSON.stringify({ ...f, editor: "Not asked", timing: "Not asked", route, event_id: leadId, ad: phVisit.adIds(), utm: phVisit.pass.map(([k, v]) => `${k}=${v}`).join("&") }) });
+  } catch (err) { /* never block the next step if saving the lead fails */ }
   try { localStorage.setItem("ph_offer", "first-episode"); } catch (err) {}
   if (!byEmail(f)) {
     const parts = f.name.trim().split(/\s+/);
     // Name, email and show travel in this tab's storage, never in the URL, so the Meta Pixel can't pick them up.
     try { sessionStorage.setItem("ph_trial", JSON.stringify({ show: f.show.trim(), fname: parts[0], lname: parts.slice(1).join(" "), email: f.email.trim(),
-      length: f.length === "61–90 minutes" ? "90" : f.length === "91–120 minutes" ? "120" : "60", cams: Math.max(0, +f.cameras - 3), utm: pass })); } catch (err) {}
-    location.href = "book.html?" + new URLSearchParams([["plan", "episode"], ["from", "trial"], ...pass]).toString();
+      length: f.length === "61–90 minutes" ? "90" : f.length === "91–120 minutes" ? "120" : "60", cams: Math.max(0, +f.cameras - 3), utm: phVisit.pass })); } catch (err) {}
+    location.href = "book.html?" + new URLSearchParams([["plan", "episode"], ["from", "trial"], ...phVisit.pass]).toString();
     return;
   }
   form.style.display = "none";
