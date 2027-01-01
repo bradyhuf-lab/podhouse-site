@@ -8,7 +8,7 @@ window.phConsent = (() => {
   let choice = read(), off = gpc || choice === "decline", box = null, opener = null;
 
   // Google's tag holds events for a few seconds and would still send those after Decline. These are wrapped before it loads, so its requests (and Clarity's) end here instead.
-  const dropped = u => { try { return off && /(^|\.)(google-analytics\.com|analytics\.google\.com|doubleclick\.net|clarity\.ms)$/.test(new URL(u?.url || u, location.href).hostname); } catch { return false; } };
+  const dropped = u => { try { return off && /(^|\.)(google-analytics\.com|googletagmanager\.com|analytics\.google\.com|doubleclick\.net|clarity\.ms)$/.test(new URL(u?.url || u, location.href).hostname); } catch { return false; } };
   const send = window.fetch, beacon = navigator.sendBeacon;
   window.fetch = function (u) { return dropped(u) ? Promise.resolve(new Response(null, { status: 204 })) : send.apply(window, arguments); };
   if (beacon) navigator.sendBeacon = function (u) { return dropped(u) || beacon.apply(navigator, arguments); };
