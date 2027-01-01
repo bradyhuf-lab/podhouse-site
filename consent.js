@@ -7,6 +7,12 @@ window.phConsent = (() => {
   const read = () => { try { const c = JSON.parse(localStorage.getItem(KEY)); return c && Date.now() - c.at < YEAR && /^(accept|decline)$/.test(c.choice) ? c.choice : ""; } catch { return ""; } };
   let choice = read(), off = gpc || choice === "decline", box = null, opener = null;
 
+  // Stripe sends people back with a session ID in the address. Take it out before any tracking script can read it there, or pass it on as the next page's referrer.
+  // It stays in this tab's history entry, so book.html can still confirm the sale, also after a refresh.
+  const SESSION = /\bcs_(test_|live_)?[A-Za-z0-9]{8,}/;
+  try { const u = new URL(location.href), id = u.searchParams.get("session_id"); if (id !== null) { u.searchParams.delete("session_id"); history.replaceState({ ...history.state, ph_session: id }, "", u.href); } } catch {}
+  try { if (SESSION.test(document.referrer)) { const clean = new URL(document.referrer).origin + "/"; Object.defineProperty(document, "referrer", { configurable: true, get: () => clean }); } } catch {}
+
   // Google's tag holds events for a few seconds and would still send those after Decline. These are wrapped before it loads, so its requests (and Clarity's) end here instead.
   const dropped = u => { try { return off && /(^|\.)(google-analytics\.com|googletagmanager\.com|analytics\.google\.com|doubleclick\.net|clarity\.ms)$/.test(new URL(u?.url || u, location.href).hostname); } catch { return false; } };
   const send = window.fetch, beacon = navigator.sendBeacon;
@@ -29,7 +35,7 @@ window.phConsent = (() => {
     clear();
   }
   function record() {   // Microsoft Clarity: only after Accept
-    if (gpc || choice !== "accept" || window.clarity) return;
+    if (gpc || choice !== "accept" || window.clarity || SESSION.test(location.href + " " + document.referrer)) return;   // never with a Stripe session ID in reach
     window.clarity = function () { (clarity.q = clarity.q || []).push(arguments); };
     clarity("consentv2", { ad_Storage: "denied", analytics_Storage: "granted" });
     const s = document.createElement("script"); s.async = true; s.src = "https://www.clarity.ms/tag/" + CLARITY; document.head.append(s);
@@ -84,5 +90,5 @@ window.phConsent = (() => {
     const bars = new MutationObserver(place); [document.body, ...document.querySelectorAll(".mbar,.stick")].forEach(b => bars.observe(b, { attributeFilter: ["class"] })); addEventListener("resize", place); document.fonts?.ready.then(place);
     if (!choice && !gpc) open();
   });
-  return { get off() { return off; } };
+  return { get off() { return off; }, get session() { return history.state?.ph_session || ""; } };
 })();
