@@ -27,7 +27,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@1,6..72,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="site.css?v=1235">
+<link rel="stylesheet" href="site.css?v=1236">
 <style>
 /* booking page only */
 h1{font-size:clamp(48px,5vw,72px);max-width:900px} .intro{padding:52px 0 40px} .intro .lead{margin-top:18px;max-width:680px}
@@ -82,6 +82,9 @@ label.f{display:block;font-size:15px;font-weight:600;margin:20px 0 8px} label.f 
 .panel input:disabled{background:rgba(31,58,46,.05);color:var(--walnut)} .panel .err{box-shadow:inset 0 0 0 2px var(--rust)!important}
 .help{font-size:15px;line-height:1.45;color:var(--walnut);margin-top:10px}
 .note{margin-top:20px;padding:16px 18px;border-radius:12px;background:var(--cream);font-size:15px;line-height:1.5;text-wrap:pretty}
+.after{margin-top:28px} .after h3,.weekly-faq h3{font-size:17px;letter-spacing:-.005em} .after p{margin-top:6px;font-size:15px}
+.weekly-faq{margin-top:20px;border:solid var(--line);border-width:1px 0} .weekly-faq>summary{min-height:56px} .weekly-faq .faq summary{padding:14px 0;font-size:15px} .weekly-faq .faq p{font-size:15px}
+.done .after-note{margin-top:32px;padding:24px} .after-note h3{font-size:21px} .after-note p{margin-top:10px}
 .tick{display:flex;gap:12px;align-items:flex-start;padding:10px 0;margin-top:8px;font-size:15px;line-height:1.5;cursor:pointer} .tick input{flex:none;width:22px;height:22px;margin:0;accent-color:var(--forest);cursor:pointer} .tick b{color:var(--forest)} .tick a{color:var(--rust)}
 .tick.miss{color:var(--rust)} .tick.miss input{outline:2px solid var(--rust);outline-offset:2px;border-radius:3px}
 .errline{margin-top:20px;color:var(--rust);font-weight:600}
@@ -201,13 +204,24 @@ if(!window.phConsent||phConsent.off){window.fbq=function(){};}else{!function(f,b
             <span class="desc">Pay as you go. Buy 3, get the 4th free. Up to 60 min raw. Your first episode is risk-free<span data-launch="episode"> and includes 1 custom thumbnail and show notes</span>. <b data-launch="episode">Then $350 an episode.</b></span></div></label>
           <label class="pick plan"><input data-clarity-mask="true" type="radio" name="plan" value="weekly"><div class="box">
             <span class="name">Weekly show</span><span class="price"><s class="was" data-launch>$850</s><span data-launch>$595</span><span data-nolaunch>$850</span><small> /month</small></span>
-            <span class="desc">Our most popular plan. Up to 4 episodes a month. $600 in bonuses with a 3-month minimum (<span data-launch>$2,295</span><span data-nolaunch>$2,550</span> in all). <b data-launch>First month $595, then $850.</b></span></div></label>
+            <span class="desc">Keep Brady and Carlos on your business podcast or sponsored weekly show. Up to 4 episodes a month. <b data-launch>First month $595, then $850 a month.</b><b data-nolaunch>$850 a month.</b> 3-month minimum (<span data-launch>$2,295</span><span data-nolaunch>$2,550</span> in all). Includes $600 in bonuses during your first 3 months.</span></div></label>
           <label class="pick plan"><input data-clarity-mask="true" type="radio" name="plan" value="launch"><div class="box">
             <span class="name">Show launch</span><span class="price"><s class="was" data-launch>$1,500</s><span data-launch>$999</span><span data-nolaunch>$1,500</span><small> one-time</small></span>
             <span class="desc">2 edited episodes, up to 60 min raw each, show look, cover art, intro & outro music, 5 clips, hosting setup, and distribution to the top 9 platforms.</span></div></label>
         </div>
         <p class="note" id="commitGroup" style="display:none"><b>3-month minimum.</b> Weekly show starts with a 3-month minimum, <b><span data-launch>$2,295</span><span data-nolaunch>$2,550</span> in all</b>, then continues month to month. Your first 3 months include $600 in bonuses: show setup (look, grade and intro bumper), a custom thumbnail template and 4 vertical clips.</p>
-        <p class="help wide-only" style="margin-top:20px">Recording weekly? <b>Weekly show</b> works out to $213 an episode, and pays for itself by your third episode of the month.</p>
+        <div class="after"><h3>What happens after your first episode</h3><p class="muted">After your first episode, move to Weekly show and keep Brady and Carlos on your business podcast or sponsored weekly show. We edit up to 4 episodes a month, and Brady checks each one before you get your approval link. Weekly show costs $850 a month. The plan has a 3-month minimum. You choose whether to continue after your first episode.</p></div>
+        <details class="weekly-faq" id="weekly-faq"><summary><h3>Weekly show questions</h3></summary>
+          <div class="faq">
+            <details data-weekly-q id="weekly-questions"><summary>What happens after my first episode?</summary><p>After your first episode, move to Weekly show and keep Brady and Carlos on your business podcast or sponsored weekly show. We edit up to 4 episodes a month, and Brady checks each one before you get your approval link. Weekly show costs $850 a month. The plan has a 3-month minimum. You choose whether to continue after your first episode.</p><p>When you open your approval link, approve the episode or leave notes on the video. Once you approve, we email your final files. Booking your first episode doesn't start a monthly plan.</p></details>
+            <details data-weekly-q><summary>What does the Weekly show include?</summary><p>Weekly show covers one show and up to 4 episodes a month. Each episode can have up to 60 minutes of raw footage and 3 camera angles. We cut between your cameras, match the color, clean the sound and place your intro, music and sponsor reads. Brady checks each edit before we send your approval link. You keep Brady and Carlos on every episode and get priority in the edit queue.</p><p>Your first 3 months include show setup (your look, grade and intro bumper) and a custom thumbnail template. Your first month also includes 4 vertical clips.</p><p>The custom thumbnail and show notes that come with your $199 first episode apply to that episode only. For other episodes, a custom thumbnail costs $40 per episode and show notes cost $50 per episode.</p></details>
+            <details data-weekly-q><summary>How much does Weekly show cost?</summary><p>Weekly show costs $850 a month. We bill each month in advance.</p><p>If you start Weekly show within 7 days of your approval link, we take the price you paid for your first episode off your first month. Rush fees and add-ons don't count toward this credit. Message us through your portal, or email <a href="mailto:hello@podhouse.media">hello@podhouse.media</a>, before you pay so we can apply the credit.</p></details>
+            <details data-weekly-q><summary>What does the 3-month minimum mean?</summary><p>You pay for at least 3 months of Weekly show. After your first 3 monthly payments, the plan renews each month until you cancel.</p></details>
+            <details data-weekly-q><summary>Do unused episodes roll over?</summary><p>Unused episodes don't roll over to the next month. If you send 3 episodes in a month, the fourth doesn't carry over.</p><p>Weekly show covers up to 4 episodes a month.</p><p>If an episode is longer than 60 minutes, each additional 30 minutes costs $75. Each camera angle after the first 3 costs $35 per episode.</p></details>
+            <details data-weekly-q><summary>How do I cancel Weekly show?</summary><p>Use the "Manage subscription" link in your receipt emails or in our homepage footer, or email <a href="mailto:hello@podhouse.media">hello@podhouse.media</a>. Your future monthly charges stop at the end of your current billing month. We still deliver the episodes you already sent.</p><p>If you cancel before your third monthly payment, we invoice you for the remaining payments of the 3-month minimum. That invoice is due within 7 days. We don't refund part of a month.</p></details>
+            <details data-weekly-q><summary>Do I have to continue after my first episode?</summary><p>No. You can stop after your first episode, and we won't charge you again. You can also book single episodes for $350 each. If you book 4 single episodes together in one order, you pay for 3 and get the 4th free.</p></details>
+          </div>
+        </details>
       </section>
 
       <!-- STEP 2 EPISODE -->
@@ -312,7 +326,8 @@ if(!window.phConsent||phConsent.off){window.fbq=function(){};}else{!function(f,b
           <p class="muted">Captioned 9:16 clips from this episode for Reels, Shorts and TikTok. Normally $250. Only available on this screen.</p>
           <div class="oto-row"><button class="quiet" type="button" id="otoYes">Add 5 clips for $150</button><button class="lnk ink s" type="button" id="otoNo">No thanks</button></div>
         </div>
-        <p class="note" id="rollNote" style="display:none"><b>Recording weekly?</b> Upgrade to Weekly show within 7 days of your approval link and your episode price counts toward your first month (rush and add-ons don't).</p>
+        <div class="note after-note" id="rollNote" style="display:none"><h3>What happens next</h3><p>Share every camera and audio file if you haven't already. We start the clock when we have all your files. Your approval link arrives within 72 hours, or within 24 hours if you chose Rush.</p><p>When you approve the episode, we email your final files.</p><p>After your first episode, keep Brady and Carlos on your business podcast or sponsored weekly show with Weekly show: up to 4 producer-checked episodes a month for $850, with a 3-month minimum.</p><p>If you start within 7 days of your approval link, we take the price of your first episode off your first month. Rush fees and add-ons don't count. Message us in your portal before you pay to apply the credit. You don't have to continue.</p></div>
+        <div class="note after-note" id="weeklyNote" style="display:none"><h3>What happens next</h3><p>Brady and Carlos will work on your Weekly show. Send each new episode from your portal. Your plan covers up to 4 episodes a month.</p></div>
         <p class="sm" id="paidHelp" hidden>Something not right, or booked with the wrong email? Write to <a href="mailto:hello@podhouse.media">hello@podhouse.media</a> and we'll fix it.</p>
         <p style="margin-top:12px"><a href="index.html" class="lnk ink">Back to PodHouse</a></p>
         <p class="sm" id="simNote"><span class="ph">Preview: no payment was taken and nothing was sent.</span></p>
@@ -543,6 +558,7 @@ function buildReview(c) {
   ];
   $("#revList").innerHTML = rows.map(([k, v, s]) => `<div><span class="k">${k}</span><span>${v.replace(/</g, "&lt;")}</span><button type="button" data-edit="${s}">Edit</button></div>`).join("");
 }
+function nextNote(plan) { $("#rollNote").style.display = plan === "episode" ? "" : "none"; $("#weeklyNote").style.display = plan === "weekly" ? "" : "none"; }   // "What happens next" on the confirmation; Show launch has none
 let returnTo = 3;   // where an express visitor goes after changing something
 const edit = e => { const b = e.target.closest("[data-edit]"); if (b) { returnTo = state.step; go(+b.dataset.edit); } };
 $("#revList").addEventListener("click", edit); $("#xsum").addEventListener("click", edit);
@@ -617,7 +633,7 @@ async function next() {
   $("#tlEta").textContent = `Within ${val("speed") === "rush" ? 24 : 72} hours of receiving all files. Leave timestamped notes online.`;
   if (order.files_later) { $("#tlFiles").textContent = "Share your files"; $("#tlFilesSub").textContent = "Email your Dropbox, Google Drive, Riverside or Frame.io link to hello@podhouse.media. The clock starts once every file is in."; }
   $("#oto").style.display = (state.addons.social || 0) ? "none" : "";   // already bought the clips bundle: skip the clip offer
-  $("#rollNote").style.display = val("plan") === "episode" ? "" : "none";
+  nextNote(val("plan"));
   if (val("plan") === "launch") $("#oto").style.display = "none";   // Show launch already includes 5 clips
   go(5);
 }
@@ -670,7 +686,7 @@ if (qs.get("paid")) {   // Stripe success_url: book.html?paid=1&session_id={CHEC
     $("#tlEta").textContent = !o ? "Within 72 hours of every file being in, or 24 hours for rush. Leave timestamped notes online." : `Within ${o.rush ? 24 : 72} hours of every file being in. Leave timestamped notes online.`;
   }
   const paidPlan = qs.get("p") || "";              // worker adds the plan and whether the clips bundle was bought
-  $("#rollNote").style.display = paidPlan === "episode" ? "" : "none";
+  nextNote(paidPlan);
   $("#oto").style.display = (qs.get("b") || qs.get("s")) === "1" || paidPlan === "launch" ? "none" : "";
   $("#simNote").style.display = "none";
   go(5);

@@ -62,6 +62,13 @@ document.querySelectorAll("[data-all]").forEach(btn => {
   btn.addEventListener("click", () => { open(); (small.matches ? rest[0] : [...rest].find(d => d.classList.contains("rest"))).querySelector("summary").focus({ preventScroll: true }); });
 });
 
+/* "See Weekly show questions": shows the whole list, opens the first of them and goes there */
+document.querySelectorAll("[data-weekly-faq]").forEach(a => a.addEventListener("click", e => {
+  e.preventDefault(); const q = document.getElementById("weekly-questions"), all = document.querySelector("[data-all]");
+  if (!all.parentElement.hidden) all.click();
+  q.open = true; q.scrollIntoView({ block: "start" }); q.querySelector("summary").focus({ preventScroll: true });
+}));
+
 document.querySelectorAll("[data-booking]").forEach(a => { a.href = PH_CALL; a.target = "_blank"; a.rel = "noopener"; a.addEventListener("click", () => { if (window.fbq) fbq("track", "Contact"); }); });
 
 /* Folds animate only after the page has set which ones start open */

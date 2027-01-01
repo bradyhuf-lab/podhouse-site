@@ -27,12 +27,12 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@1,6..72,400&display=swap" rel="stylesheet">
 <link rel="preload" as="image" href="previews/vsl-brady.webp" fetchpriority="high">
-<link rel="stylesheet" href="site.css?v=1235">
+<link rel="stylesheet" href="site.css?v=1236">
 <style>
 /* homepage only */
 .surf{background:var(--bone);border-radius:20px}
-.price-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px 56px}
-.price-head h2{flex:1 1 420px} .price-head p{flex:1 1 420px;max-width:520px}
+.price-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:16px 56px}
+.price-head h2{flex:1 1 420px} .price-head>div{flex:1 1 420px;max-width:520px} .price-head p+p{margin-top:10px}
 .launch{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 24px;margin:44px 0 14px}
 .clock i{font-style:normal;font-variant-numeric:tabular-nums}
 .plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--bone);border-radius:20px;padding:8px;margin-top:14px}
@@ -275,7 +275,7 @@ if(!window.phConsent||phConsent.off){window.fbq=function(){};}else{!function(f,b
 
 <!-- PRICING -->
 <section class="wrap sec" id="pricing">
-    <div class="price-head"><h2>Send us one episode. Judge us on that.</h2><p class="muted">Try the edit once, then go weekly if it takes the work off your plate.<span class="wide-only"> Every plan gets the same producer-checked edit, up to <span data-raw-length>60</span> min raw and 3 camera angles per episode.</span></p></div>
+    <div class="price-head"><h2>Send us one episode. Judge us on that.</h2><div class="muted"><p>After your first episode, keep Brady and Carlos on your business podcast or sponsored weekly show with Weekly show: up to 4 producer-checked episodes a month for $850, with a 3-month minimum.</p><p>Every plan gets the same Producer-Checked Edit, up to <span data-raw-length>60</span> minutes of raw footage and 3 camera angles per episode.</p></div></div>
     <div class="cost"><h3>What one finished episode really costs</h3>
       <ul>
         <li style="--w:.96"><span>Edit it yourself, 8 hours at $150</span><i></i><b>$1,200</b></li>
@@ -297,7 +297,7 @@ if(!window.phConsent||phConsent.off){window.fbq=function(){};}else{!function(f,b
           <div class="ph"><h3>Weekly show</h3><span class="tag">Most popular</span></div>
           <div><p class="amt"><s data-launch>$850</s><span data-launch>$595</span><span data-nolaunch style="display:none">$850</span></p><p class="note"><span data-launch>Your first month, then $850/mo</span><span data-nolaunch style="display:none">Per month</span></p><p class="sub">Up to 4 episodes a month ($213/ep), 3-month minimum (<span data-launch>$2,295</span><span data-nolaunch style="display:none">$2,550</span> in all), then month to month</p></div>
           <a href="book.html?plan=weekly" class="btn s wide">Go weekly</a>
-          <details class="get" open><summary>What you get</summary><ul><li>Everything in Per episode</li><li>1 episode a week, up to 60 min raw</li><li>Priority in the edit queue</li></ul><div class="bonus"><p><b>Included in your first 3 months</b></p><p><span>Show setup: your look, grade &amp; intro bumper</span><span>$250</span></p><p><span>Custom thumbnail template</span><span>$150</span></p><p><span>4 vertical clips in your first month</span><span>$200</span></p><p class="t"><b>Total bonus value</b><b>$600 free</b></p></div></details>
+          <details class="get" open><summary>What you get</summary><ul><li>The full Producer-Checked Edit</li><li>Up to 4 episodes a month, up to <span data-raw-length>60</span> minutes and 3 camera angles each</li><li>Brady and Carlos, your same producer and editor on every episode</li><li>Approval link in <span data-turnaround>72</span> hours</li><li>Unlimited revisions for 14 days</li><li>Priority in the edit queue</li></ul><div class="bonus"><p><b>Included in your first 3 months</b></p><p><span>Show setup: your look, grade &amp; intro bumper</span><span>$250</span></p><p><span>Custom thumbnail template</span><span>$150</span></p><p><span>4 vertical clips in your first month</span><span>$200</span></p><p class="t"><b>Total bonus value</b><b>$600 free</b></p></div></details>
         </div>
         <div class="plan">
           <div class="ph"><h3>Show launch</h3></div>
@@ -326,6 +326,23 @@ if(!window.phConsent||phConsent.off){window.fbq=function(){};}else{!function(f,b
     </details>
 </section>
 
+<!-- NEXT STEP: Weekly show -->
+<section class="wrap sec next" id="after-first-episode">
+    <h2>What happens after your first episode</h2>
+    <p class="lead">Send us your next recording, and you won't have to explain your show again.</p>
+    <div class="next-cols">
+      <div class="next-l">
+        <h3>Your first episode</h3>
+        <p><span data-launch="episode">$199, normally $350. You get 1 thumbnail and show notes. </span><span data-nolaunch="episode" style="display:none">$350. </span>Your approval link arrives within 72 hours, or within 24 hours with Rush ($100). You get unlimited revisions for 14 days and a full refund if you ask within 14 days of your approval link.</p>
+      </div>
+      <div class="next-r">
+        <p>After your first episode, move to Weekly show and keep Brady and Carlos on your business podcast or sponsored weekly show. We edit up to 4 episodes a month, and Brady checks each one before you get your approval link. Weekly show costs $850 a month. The plan has a 3-month minimum. You choose whether to continue after your first episode.</p>
+        <p>Your first 3 months of Weekly show also include show setup (your look, grade and intro bumper), a custom thumbnail template and 4 vertical clips in your first month. If you start within 7 days of your approval link, we take the price of your first episode off your first month. Rush fees and add-ons don't count.</p>
+        <div class="next-act"><a href="book.html?plan=weekly" class="btn">Go weekly</a><a href="#weekly-questions" class="lnk" data-weekly-faq>See Weekly show questions</a></div>
+      </div>
+    </div>
+</section>
+
 <!-- FAQ -->
 <section class="wrap sec faq-grid" id="faq">
       <h2>Common questions</h2>
@@ -338,13 +355,19 @@ if(!window.phConsent||phConsent.off){window.fbq=function(){};}else{!function(f,b
         <details class="rest-m"><summary>How do I get my finished files?</summary><p>Once you approve the edit, we email you a download link to your final 4K files. Please save your own copy; we're not a storage service.</p></details>
         <details class="rest"><summary>Can you fix footage that's dark or soft?</summary><p>Exposure, color and framing, yes, a lot. Focus can't be fully repaired, and we'll tell you honestly before we start.</p></details>
         <details class="rest"><summary>What if I recorded remotely or on one camera?</summary><p>We edit remote recordings and single-camera shows too, using punch-ins and layouts to keep it moving.</p></details>
-        <details class="rest"><summary>How do the monthly plans work?</summary><p>Weekly show covers up to 4 episodes a month for one show, each up to 60 min raw. It starts with a 3-month minimum (<span data-launch>$2,295</span><span data-nolaunch style="display:none">$2,550</span> in all), then continues month to month until you cancel. Your first 3 months include show setup, a thumbnail template and 4 vertical clips ($600 in bonuses). Unused episodes don't roll over.</p></details>
+        <details class="rest" data-weekly-q id="weekly-questions"><summary>What happens after my first episode?</summary><p>After your first episode, move to Weekly show and keep Brady and Carlos on your business podcast or sponsored weekly show. We edit up to 4 episodes a month, and Brady checks each one before you get your approval link. Weekly show costs $850 a month. The plan has a 3-month minimum. You choose whether to continue after your first episode.</p><p>When you open your approval link, approve the episode or leave notes on the video. Once you approve, we email your final files. Booking your first episode doesn't start a monthly plan.</p></details>
+        <details class="rest" data-weekly-q><summary>What does the Weekly show include?</summary><p>Weekly show covers one show and up to 4 episodes a month. Each episode can have up to 60 minutes of raw footage and 3 camera angles. We cut between your cameras, match the color, clean the sound and place your intro, music and sponsor reads. Brady checks each edit before we send your approval link. You keep Brady and Carlos on every episode and get priority in the edit queue.</p><p>Your first 3 months include show setup (your look, grade and intro bumper) and a custom thumbnail template. Your first month also includes 4 vertical clips.</p><p>The custom thumbnail and show notes that come with your $199 first episode apply to that episode only. For other episodes, a custom thumbnail costs $40 per episode and show notes cost $50 per episode.</p></details>
+        <details class="rest" data-weekly-q><summary>How much does Weekly show cost?</summary><p>Weekly show costs $850 a month. We bill each month in advance.</p><p>If you start Weekly show within 7 days of your approval link, we take the price you paid for your first episode off your first month. Rush fees and add-ons don't count toward this credit. Message us through your portal, or email <a href="mailto:hello@podhouse.media">hello@podhouse.media</a>, before you pay so we can apply the credit.</p></details>
+        <details class="rest" data-weekly-q><summary>What does the 3-month minimum mean?</summary><p>You pay for at least 3 months of Weekly show. After your first 3 monthly payments, the plan renews each month until you cancel.</p></details>
+        <details class="rest" data-weekly-q><summary>Do unused episodes roll over?</summary><p>Unused episodes don't roll over to the next month. If you send 3 episodes in a month, the fourth doesn't carry over.</p><p>Weekly show covers up to 4 episodes a month.</p><p>If an episode is longer than 60 minutes, each additional 30 minutes costs $75. Each camera angle after the first 3 costs $35 per episode.</p></details>
+        <details class="rest" data-weekly-q><summary>How do I cancel Weekly show?</summary><p>Use the "Manage subscription" link in your receipt emails or in our homepage footer, or email <a href="mailto:hello@podhouse.media">hello@podhouse.media</a>. Your future monthly charges stop at the end of your current billing month. We still deliver the episodes you already sent.</p><p>If you cancel before your third monthly payment, we invoice you for the remaining payments of the 3-month minimum. That invoice is due within 7 days. We don't refund part of a month.</p></details>
+        <details class="rest" data-weekly-q><summary>Do I have to continue after my first episode?</summary><p>No. You can stop after your first episode, and we won't charge you again. You can also book single episodes for $350 each. If you book 4 single episodes together in one order, you pay for 3 and get the 4th free.</p></details>
         <details class="rest"><summary>Who actually edits my episodes?</summary><p>Our editing team cuts each episode, and our lead producer sets your show's look and reviews every edit before it reaches you.</p></details>
         <details class="rest"><summary>Can you get it onto Apple, Spotify and YouTube for me?</summary><p>Yes. Add Distribution and we'll publish each episode to your podcast host (like Transistor or Buzzsprout) and upload it to your existing YouTube channel, with your title, description and thumbnail. Your YouTube channel needs to be linked to your hosting account. It's included in Show launch.</p></details>
         <details class="rest"><summary>Do I need to pay for podcast hosting?</summary><p>Yes, but it's small. With Show launch we set up a hosting account in your name (we recommend Transistor, about $19 a month) and connect it to Apple, Spotify, YouTube and more. You pay the host directly, so you always own your show and your listeners.</p></details>
         <details class="rest"><summary>Who owns the final video?</summary><p>You do. Full rights to the finished episode and any clips.</p></details>
         <details class="rest"><summary>Do I have to get on a call?</summary><p>No. You can book and pay online in about 3 minutes. Rather talk first? Book a free 30-minute call or email hello@podhouse.media.</p></details>
-        <p class="faq-all"><button type="button" class="lnk" data-all>See all 14 questions</button></p>
+        <p class="faq-all"><button type="button" class="lnk" data-all>See all 20 questions</button></p>
       </div>
 </section>
 </main>
@@ -408,7 +431,7 @@ if(!window.phConsent||phConsent.off){window.fbq=function(){};}else{!function(f,b
 
 <script src="visit.js?v=2"></script>
 <script src="ref.js?v=1"></script>
-<script src="site.js?v=1233"></script>
+<script src="site.js?v=1234"></script>
 <script>
 /* ============ CONFIG ============ */
 const CONFIG = {

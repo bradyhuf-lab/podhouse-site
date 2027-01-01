@@ -151,6 +151,13 @@ h2+.lead{margin-top:14px}
 /* the steps stand on their own dark band */
 .dark .steps li{border-top-color:var(--mist)} .dark .steps p,.dark .steps h3::before{color:var(--mist)}
 
+/* the next step after the first episode: Weekly show */
+.next-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:24px 72px;margin-top:52px}
+.next-cols p{color:var(--walnut);text-wrap:pretty} .next-cols h3+p{margin-top:10px} .next-cols p+p{margin-top:14px}
+.next .list{margin-top:16px} .next .list li{padding:13px 0;text-wrap:pretty} .nums+h3{margin-top:40px}
+.nums{counter-reset:n} .nums li{position:relative;padding-left:32px!important;counter-increment:n} .nums li::before{content:counter(n);position:absolute;left:0;color:var(--walnut)}
+.next-act{display:flex;flex-wrap:wrap;align-items:center;gap:8px 28px;margin-top:36px}
+
 /* folds */
 summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:20px;font-weight:600;-webkit-tap-highlight-color:transparent}
 summary::-webkit-details-marker{display:none}
@@ -159,7 +166,7 @@ details[open]>summary::after{transform:translateY(4px) rotate(225deg)}
 .faq-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.2fr);gap:64px}
 .faq details{border-top:1px solid var(--line)}
 .faq summary{padding:20px 0;letter-spacing:-.01em}
-.faq details>p{padding:0 40px 24px 0;color:var(--walnut);text-wrap:pretty} .faq p a{color:var(--rust)}
+.faq details>p{padding:0 40px 24px 0;color:var(--walnut);text-wrap:pretty} .faq p a{color:var(--rust)} .faq details>p+p{margin-top:-10px}
 /* folds open and close smoothly, and can be reversed halfway (.ready is added once the page has settled) */
 @supports (interpolate-size:allow-keywords){
   :root{interpolate-size:allow-keywords}
@@ -243,6 +250,7 @@ button[data-cookies]{border:0;background:none;color:inherit;font:inherit;cursor:
   .three{grid-template-columns:1fr;margin-top:48px}
   .duo{gap:48px} .cmp{font-size:14px;margin-top:16px} .cmp th,.cmp td{padding:12px 6px 12px 0;width:19%} .cmp tr>:first-child{width:43%}
   .steps{grid-template-columns:1fr;gap:0;margin-top:22px} .steps li{position:relative;padding:13px 0 13px 34px;border-top-color:var(--line)} .dark .steps li{border-top-color:var(--line-d)} .steps h3::before{position:absolute;left:0} .steps p{margin-top:3px}
+  .next-cols{grid-template-columns:minmax(0,1fr);gap:36px;margin-top:28px} .next-act{margin-top:28px} .next-act .btn{width:100%}
   .faq-grid{gap:20px} .faq summary{padding:15px 0} .faq details>p{padding-right:12px}
   .end{margin-top:60px;padding:48px 0 20px} .end h2{font-size:34px;line-height:1.06} .end .btn{margin-top:24px} .end .btn{width:100%}
   .foot-a,.foot-b.first{margin-top:32px} .foot-a,.foot-b{gap:0 32px} .foot-b .wordmark{width:100%;margin:12px 0}
