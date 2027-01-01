@@ -1,11 +1,9 @@
-// Tracking preview: the real checkout worker behind mocks. Nothing here can reach Notion, Stripe, Meta or the portal: fetch() is replaced below and refuses every other host.
-import { AsyncLocalStorage } from "node:async_hooks";
-import checkout from "../worker.js";
-
-const call = new AsyncLocalStorage(), ok = o => new Response(JSON.stringify(o), { headers: { "Content-Type": "application/json" } });
-globalThis.fetch = async (url, opts = {}) => {
-  const u = new URL(String(url)), seen = call.getStore();
-  if (u.hostname === "graph.facebook.com") { const { access_token, ...body } = JSON.parse(opts.body); seen?.meta.push(body); return ok({ events_received: 1 }); }
+// Tracking preview: the site's pages and the real checkout worker behind mocks. build.mjs puts COMMIT, PAGES and createCheckout above this.
+// This Worker never calls fetch() itself, and the checkout code only gets mockFetch, so nothing here can reach Notion, Stripe, Meta or the portal.
+const ok = o => new Response(JSON.stringify(o), { headers: { "Content-Type": "application/json" } });
+const mockFetch = seen => async (url, opts = {}) => {
+  const u = new URL(String(url));
+  if (u.hostname === "graph.facebook.com") { const { access_token, ...body } = JSON.parse(opts.body); seen.meta.push(body); return ok({ events_received: 1 }); }
   if (u.hostname === "api.notion.com") return ok({ id: "preview", results: [] });
   if (u.hostname === "api.stripe.com" && u.pathname === "/v1/customers/search") return ok({ data: [] });
   if (u.hostname === "api.stripe.com" && u.pathname === "/v1/checkout/sessions") {
@@ -13,7 +11,7 @@ globalThis.fetch = async (url, opts = {}) => {
     for (let i = 0; p.has(`line_items[${i}][quantity]`); i++) cents += p.get(`line_items[${i}][quantity]`) * p.get(`line_items[${i}][price_data][unit_amount]`);
     if (p.has("discounts[0][coupon]")) cents -= 25500;
     const id = `cs_test_preview${cents}x${crypto.randomUUID().replaceAll("-", "")}`;   // the amount travels in the ID, so nothing has to be stored
-    if (seen) seen.session = { id, amount_total: cents, payment_status: "paid", customer_email: p.get("customer_email"), metadata: Object.fromEntries([...p].filter(([k]) => k.startsWith("metadata[")).map(([k, v]) => [k.slice(9, -1), v])) };
+    seen.session = { id, amount_total: cents, payment_status: "paid", customer_email: p.get("customer_email"), metadata: Object.fromEntries([...p].filter(([k]) => k.startsWith("metadata[")).map(([k, v]) => [k.slice(9, -1), v])) };
     return ok({ id, url: p.get("success_url").replace("{CHECKOUT_SESSION_ID}", id) });   // skips the payment page
   }
   const m = u.hostname === "api.stripe.com" && u.pathname.match(/^\/v1\/checkout\/sessions\/(cs_test_preview(\d+)x[a-f0-9]{32})$/);
@@ -21,19 +19,21 @@ globalThis.fetch = async (url, opts = {}) => {
   throw new Error("The preview blocks requests to " + u.hostname);
 };
 
-const CSP = "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; media-src 'self' https://podhouse.media; connect-src 'self'; frame-src https://www.youtube-nocookie.com; form-action 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'";
-const guard = r => { const h = new Headers(r.headers); for (const [k, v] of Object.entries({ "Content-Security-Policy": CSP, "X-Robots-Tag": "noindex, nofollow", "X-Content-Type-Options": "nosniff", "Referrer-Policy": "strict-origin-when-cross-origin", "Cache-Control": "no-store" })) h.set(k, v); return new Response(r.body, { status: r.status, headers: h }); };
+const GA = "https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com";
+const CSP = `default-src 'self'; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://podhouse.media ${GA}; media-src 'self' https://podhouse.media; connect-src 'self' ${GA}; frame-src https://www.youtube-nocookie.com; form-action 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'`;
+const guard = r => { const h = new Headers(r.headers); for (const [k, v] of Object.entries({ "Content-Security-Policy": CSP, "X-Robots-Tag": "noindex, nofollow", "X-Content-Type-Options": "nosniff", "Referrer-Policy": "strict-origin-when-cross-origin", "Cache-Control": "no-store", "X-Preview-Commit": COMMIT })) h.set(k, v); return new Response(r.body, { status: r.status, headers: h }); };
+const TYPES = { html: "text/html; charset=utf-8", js: "text/javascript; charset=utf-8", css: "text/css; charset=utf-8", webmanifest: "application/manifest+json" };
 
 export default {
-  async fetch(req, env) {
+  async fetch(req) {
     const url = new URL(req.url);
     if (url.pathname.startsWith("/api/")) return guard(await api(req, url));
-    if (!["GET", "HEAD"].includes(req.method)) return guard(new Response("Not allowed", { status: 405 }));
+    if (req.method !== "GET" && req.method !== "HEAD") return guard(new Response("Not allowed", { status: 405 }));
     let path = url.pathname === "/" ? "/index.html" : url.pathname;
+    if (/^\/(img|previews)\/[\w-]+\.\w+$|^\/(favicon\.ico|apple-touch-icon\.png)$/.test(path)) return guard(new Response(null, { status: 302, headers: { Location: "https://podhouse.media" + path } }));
     if (!/\.\w+$/.test(path)) path += ".html";                        // as GitHub Pages does: /first-episode
-    const r = await env.ASSETS.fetch(new Request(new URL(path, url), req));
-    if (r.status === 404 && /^\/previews\/[\w-]+\.mp4$/.test(path)) return guard(new Response(null, { status: 302, headers: { Location: "https://podhouse.media" + path } }));
-    return guard(r);
+    if (!Object.hasOwn(PAGES, path)) return guard(new Response("Not found", { status: 404 }));
+    return guard(new Response(req.method === "HEAD" ? null : PAGES[path], { headers: { "Content-Type": TYPES[path.split(".").pop()] } }));
   },
 };
 
@@ -42,16 +42,15 @@ async function api(req, url) {
   if (!["/lead", "/checkout", "/session"].includes(path)) return new Response(JSON.stringify({ error: "This is switched off on the preview." }), { status: 404, headers: { "Content-Type": "application/json" } });
   if (req.method === "POST" && req.headers.get("Origin") !== url.origin) return new Response("Forbidden", { status: 403 });
   const secret = crypto.randomUUID(), env = { SITE_URL: url.origin, ALLOWED_ORIGIN: url.origin, META_PIXEL_ID: "preview", META_CAPI_TOKEN: "preview", STRIPE_SECRET_KEY: "preview", STRIPE_WEBHOOK_SECRET: secret, NOTION_TOKEN: "preview", NOTION_DB_ID: "preview" };
-  const seen = { meta: [], session: null }, jobs = [], ctx = { waitUntil: p => jobs.push(p) };
-  return call.run(seen, async () => {
-    const r = await checkout.fetch(new Request(url.origin + path + url.search, req), env, ctx);
-    if (seen.session) {   // what Stripe would send after payment, signed the way Stripe signs it
-      const t = Math.floor(Date.now() / 1000), body = JSON.stringify({ type: "checkout.session.completed", created: t, data: { object: { ...seen.session, created: t } } }), e = new TextEncoder();
-      const key = await crypto.subtle.importKey("raw", e.encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
-      const sig = [...new Uint8Array(await crypto.subtle.sign("HMAC", key, e.encode(`${t}.${body}`)))].map(b => b.toString(16).padStart(2, "0")).join("");
-      await checkout.fetch(new Request(url.origin + "/webhook", { method: "POST", headers: { "Stripe-Signature": `t=${t},v1=${sig}` }, body }), env, ctx);
-    }
-    await Promise.all(jobs);
-    return new Response(JSON.stringify({ ...(await r.json()), preview_meta: seen.meta }), { status: r.status, headers: r.headers });   // the exact payloads Meta would have received, minus the token
-  });
+  const seen = { meta: [], session: null }, checkout = createCheckout(mockFetch(seen)), jobs = [], ctx = { waitUntil: p => jobs.push(p) };
+  const r = await checkout.fetch(new Request(url.origin + path + url.search, req), env, ctx);
+  if (!(r.headers.get("Content-Type") || "").includes("json")) return r;
+  if (seen.session) {   // what Stripe would send after payment, signed the way Stripe signs it
+    const t = Math.floor(Date.now() / 1000), body = JSON.stringify({ type: "checkout.session.completed", created: t, data: { object: { ...seen.session, created: t } } }), e = new TextEncoder();
+    const key = await crypto.subtle.importKey("raw", e.encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+    const sig = [...new Uint8Array(await crypto.subtle.sign("HMAC", key, e.encode(`${t}.${body}`)))].map(b => b.toString(16).padStart(2, "0")).join("");
+    await checkout.fetch(new Request(url.origin + "/webhook", { method: "POST", headers: { "Stripe-Signature": `t=${t},v1=${sig}` }, body }), env, ctx);
+  }
+  await Promise.all(jobs);
+  return new Response(JSON.stringify({ ...(await r.json()), preview_meta: seen.meta }), { status: r.status, headers: r.headers });   // the exact payloads Meta would have received, minus the token
 }

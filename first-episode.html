@@ -77,6 +77,7 @@ form{display:flex;flex-direction:column;gap:28px} .deal-r h3{font-size:26px;lett
   body{padding-bottom:0}
 }
 </style>
+<script src="/ga.js?v=1"></script>
 <!-- Meta Pixel -->
 <script>/* Meta Pixel. Skipped when the browser sends Global Privacy Control, as our Privacy policy promises. */
 if(navigator.globalPrivacyControl){window.fbq=function(){};}else{!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','1155623054026915');fbq('track','PageView');fbq('track','ViewContent',{content_name:'PodHouse $199 First Episode',content_category:'Podcast editing trial',value:199,currency:'USD'});}</script>
@@ -125,7 +126,7 @@ if(navigator.globalPrivacyControl){window.fbq=function(){};}else{!function(f,b,e
         <p class="sm">Don't love it? Tell us within 14 days of your approval link and you get every dollar back (you just can't use that edit).<span class="wide-only"> You get unlimited revisions in that time too.</span></p>
       </div>
       <div class="deal-r" id="eligibility">
-        <form id="elig" novalidate>
+        <form action="/first-episode" id="elig" novalidate>
           <div><h3>See if your show qualifies</h3><p class="muted">Weekly, monthly or not publishing yet, you can start here. Your answers set your price.</p></div>
           <div class="hp" aria-hidden="true"><label>Website <input name="website" tabindex="-1" autocomplete="off"></label></div>
           <fieldset class="opts c2" id="q-cadence"><legend>How often do you publish?</legend><div><label class="opt"><input type="radio" name="cadence" value="Weekly" required><span>Weekly</span></label><label class="opt"><input type="radio" name="cadence" value="Every 2 weeks" required><span>Every 2 weeks</span></label><label class="opt"><input type="radio" name="cadence" value="Monthly" required><span>Monthly</span></label><label class="opt"><input type="radio" name="cadence" value="Not publishing yet" required><span>Not publishing yet</span></label></div></fieldset>
@@ -321,8 +322,9 @@ form.addEventListener("submit", async e => {
   const route = routeOf(f), leadId = "lead_" + (crypto.randomUUID ? crypto.randomUUID() : Date.now() + "_" + Math.random().toString(36).slice(2));   // same ID in the browser and on the server, so Meta counts one lead
   sent = true;
   const btn = document.getElementById("eligBtn"); btn.disabled = true; document.getElementById("eligTxt").textContent = "Sending…";
-  if (regular(f) && window.fbq) {   // Weekly or Every 2 weeks, whatever the camera count or length. Before the save below, which can take 6 seconds: someone who leaves while it runs still counts
-    fbq("track", "Lead", { content_name: "Qualified $199 trial lead", value: 199, currency: "USD", publish_frequency: f.cadence, camera_count: f.cameras, length_bucket: f.length }, { eventID: leadId });
+  if (regular(f)) {   // Weekly or Every 2 weeks, whatever the camera count or length. Before the save below, which can take 6 seconds: someone who leaves while it runs still counts
+    if (window.fbq) fbq("track", "Lead", { content_name: "Qualified $199 trial lead", value: 199, currency: "USD", publish_frequency: f.cadence, camera_count: f.cameras, length_bucket: f.length }, { eventID: leadId });
+    if (window.gtag) gtag("event", "generate_lead", { value: 199, currency: "USD", publish_frequency: f.cadence, camera_count: f.cameras, length_bucket: f.length });   // never the name, email or show
   }
   try {
     await fetch(CONFIG.leadApi, { method: "POST", keepalive: true, headers: { "Content-Type": "application/json" }, signal: AbortSignal.timeout ? AbortSignal.timeout(6000) : undefined,

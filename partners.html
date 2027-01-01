@@ -37,6 +37,7 @@ h1{font-size:clamp(52px,6.4vw,92px)} .hero-row{align-items:flex-start}
 @media (max-width:860px){.join{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:760px){h1{font-size:clamp(40px,12.2vw,48px)} .join{gap:22px} .join form{gap:14px 12px} .join form>:not(.half){grid-column:1/-1} .join select{padding-left:12px;padding-right:32px;background-position:right 12px center}}
 </style>
+<script src="/ga.js?v=1"></script>
 <!-- Meta Pixel -->
 <script>/* Meta Pixel. Skipped when the browser sends Global Privacy Control, as our Privacy policy promises. */
 if(navigator.globalPrivacyControl){window.fbq=function(){};}else{!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','1155623054026915');fbq('track','PageView');}</script>
@@ -93,7 +94,7 @@ if(navigator.globalPrivacyControl){window.fbq=function(){};}else{!function(f,b,e
 <footer class="dark end"><div class="wrap">
   <div class="join" id="join">
     <div><h2>Know a show that needs us?</h2><p class="lead">Your link and your board are free, and there's nothing to install.</p></div>
-    <form id="joinForm" novalidate>
+    <form action="/partners" id="joinForm" novalidate>
       <label class="t">Your name<input name="name" autocomplete="name" maxlength="60" required></label>
       <label class="t">Email<input name="email" type="email" autocomplete="email" inputmode="email" required></label>
       <label class="t half">What you do<select name="kind"><option>Podcast coach</option><option>Studio</option><option>Agency</option><option>Consultant</option><option>Creator</option><option>Something else</option></select></label>

@@ -1,7 +1,7 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import vm from "node:vm";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 
 const read = f => readFileSync(new URL("../" + f, import.meta.url), "utf8");
 const src = read("visit.js"), DAY = 864e5, T0 = 1798800000000;
@@ -56,12 +56,38 @@ describe("pages", () => {
   it("fires the browser Lead before waiting on the server, with the server's event ID", () => {
     const lead = ad.indexOf('fbq("track", "Lead"'), post = ad.indexOf("await fetch(CONFIG.leadApi");
     assert.ok(lead > 0 && post > lead);
-    assert.match(ad, /if \(regular\(f\) && window\.fbq\)/);
+    assert.match(ad, /if \(regular\(f\)\) \{[^\n]*\n\s+if \(window\.fbq\) fbq\("track", "Lead"[^\n]*\n\s+if \(window\.gtag\) gtag\("event", "generate_lead"[^\n]*\n\s+\}/);
     assert.match(ad, /\{ eventID: leadId \}/); assert.match(ad, /event_id: leadId/); assert.match(ad, /keepalive: true/);
   });
   it("loads visit.js before the code that uses it", () => {
     for (const p of ["first-episode.html", "book.html"]) { const h = read(p); assert.ok(h.indexOf('src="visit.js') > 0 && h.indexOf('src="visit.js') < h.indexOf("phVisit."), p); }
     assert.match(read("index.html"), /src="visit\.js/);
   });
+  it("has Google Analytics in the head of every page", () => { for (const p of readdirSync(new URL("../", import.meta.url)).filter(f => f.endsWith(".html"))) { const h = read(p); assert.ok(h.indexOf('src="/ga.js') > 0 && h.indexOf('src="/ga.js') < h.indexOf("</head>"), p); } });
+  it("gives every form a plain address, since Google's form events report it", () => { for (const p of readdirSync(new URL("../", import.meta.url)).filter(f => f.endsWith(".html"))) for (const [f] of read(p).matchAll(/<form[^>]*>/g)) assert.match(f, / action="\/[\w-]*"/, p); });
   it("keeps the approved wording", () => { assert.match(ad, /Check if my show qualifies/); assert.match(ad, /approval link/); });
+});
+
+describe("ga.js", () => {
+  const run = (href, { gpc, referrer = "" } = {}) => { const u = new URL(href), added = [], w = { URL, URLSearchParams, Date, location: { href, origin: u.origin }, history: { replaceState: (s, t, h) => { w.location.href = h; } }, navigator: { globalPrivacyControl: gpc }, document: { referrer, createElement: () => ({}), head: { append: s => added.push(s.src) } } }; w.window = w; vm.runInContext(read("ga.js"), vm.createContext(w)); return { added, calls: (w.dataLayer || []).map(a => JSON.parse(JSON.stringify([...a]))), gtag: w.gtag, href: w.location.href }; };
+  it("loads the property's tag and reports the campaign", () => {
+    const g = run("https://podhouse.media/first-episode?utm_source=meta&utm_content=h4&fbclid=X");
+    assert.deepEqual(g.added, ["https://www.googletagmanager.com/gtag/js?id=G-F0P0Q0KQS5"]);
+    assert.deepEqual(g.calls[0], ["set", { page_location: "https://podhouse.media/first-episode?utm_source=meta&utm_content=h4" }]);
+    assert.equal(g.calls[1][0], "js"); assert.deepEqual(g.calls[2], ["config", "G-F0P0Q0KQS5"]);   // "set" must come first or Google reports the full address
+  });
+  it("keeps session IDs, referral codes and emails out of page addresses", () => {
+    const g = run("https://podhouse.media/book.html?paid=1&v=199&p=episode&session_id=cs_live_abc&ref=MAYA7K&email=a@b.co&utm_term=a%40b.co&plan=weekly", { referrer: "https://podhouse.media/book.html?session_id=cs_live_abc&from=trial" });
+    assert.deepEqual(g.calls[0][1], { page_location: "https://podhouse.media/book.html?plan=weekly", page_referrer: "https://podhouse.media/book.html?from=trial" });
+  });
+  it("limits plan and from to known values, and drops the #part", () => {
+    assert.equal(run("https://podhouse.media/book.html?plan=Ada&from=Ada#ref=MAYA7K").calls[0][1].page_location, "https://podhouse.media/book.html");
+    assert.equal(run("https://podhouse.media/book.html?plan=episode&from=trial").calls[0][1].page_location, "https://podhouse.media/book.html?plan=episode&from=trial");
+  });
+  it("moves the checkout's s out of the address bar, where Google would log a site search, and keeps the rest", () => {
+    assert.equal(run("https://podhouse.media/book.html?paid=1&v=199&p=episode&s=1&session_id=cs_live_abc&q=Ada").href, "https://podhouse.media/book.html?paid=1&v=199&p=episode&session_id=cs_live_abc&b=1");
+    assert.equal(run("https://podhouse.media/?utm_content=a%20b").href, "https://podhouse.media/?utm_content=a%20b");
+    assert.match(read("book.html"), /\(qs\.get\("b"\) \|\| qs\.get\("s"\)\) === "1"/);
+  });
+  it("does nothing with Global Privacy Control", () => { const g = run("https://podhouse.media/", { gpc: true }); assert.deepEqual([g.added, g.calls, g.gtag], [[], [], undefined]); });
 });

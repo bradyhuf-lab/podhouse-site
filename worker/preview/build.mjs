@@ -1,22 +1,35 @@
-// Copies the public site into dist/ with every live endpoint swapped for the preview's own mocks. Stops if a live endpoint would be left in.
-import { cpSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
+// Builds dist/worker.mjs: one self-contained Worker (no bindings, flags or secrets) with the site's pages, the real checkout worker and the mocks.
+// Every live endpoint in the pages is swapped for the preview's own. Stops if one would be left in. Images and videos load from the live site.
+import { execSync } from "node:child_process";
+import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-const here = import.meta.dirname, root = join(here, "../.."), dist = join(here, "dist"), MAX = 5 * 1024 * 1024;   // bigger videos are streamed from the live site (see worker.js)
+const here = import.meta.dirname, root = join(here, "../.."), dist = join(here, "dist"), read = (...p) => readFileSync(join(...p), "utf8");
 const SWAP = [
   ["https://connect.facebook.net/en_US/fbevents.js", "/preview-pixel.js"],
   ["https://www.facebook.com/tr", "/api/meta"],        // the no-JavaScript pixel
   ["https://checkout.podhouse.media", "/api"],
   ["https://portal.podhouse.media", "/api/portal"],     // these answer "switched off on the preview"
   ["https://buy.stripe.com", "/api/stripe"], ["https://billing.stripe.com", "/api/stripe"],
+  ["https://calendar.app.google", "/api/calendar"], ["https://podhouse.media/call", "/call"],
 ];
-rmSync(dist, { recursive: true, force: true }); mkdirSync(dist);
-for (const f of readdirSync(root)) {
-  if (!/\.(html|js|css|png|ico|webmanifest)$/.test(f)) continue;
-  if (!/\.(html|js)$/.test(f)) { cpSync(join(root, f), join(dist, f)); continue; }
-  let s = readFileSync(join(root, f), "utf8");
+const pages = { "/preview-pixel.js": read(here, "pixel.js") };
+for (const f of readdirSync(root).filter(f => /\.(html|js|css|webmanifest)$/.test(f))) {
+  let s = read(root, f);
   for (const [a, b] of SWAP) s = s.replaceAll(a, b);
-  if (/facebook\.(com|net)|stripe\.com|notion\.|(checkout|portal)\.podhouse\.media/.test(s)) throw new Error(f + " still points at a live endpoint");
-  writeFileSync(join(dist, f), s);
+  if (/facebook\.(com|net)|stripe\.com|notion\.|calendar\.app\.google|(checkout|portal)\.podhouse\.media/.test(s)) throw new Error(f + " still points at a live endpoint");
+  pages["/" + f] = s;
 }
-for (const d of ["img", "previews"]) cpSync(join(root, d), join(dist, d), { recursive: true, filter: p => statSync(p).isDirectory() || statSync(p).size <= MAX });
-cpSync(join(here, "pixel.js"), join(dist, "preview-pixel.js"));
+// The checkout worker as a function of fetch, so each request gets its own mocks and the real fetch is out of its reach.
+let checkout = read(root, "worker/worker.js");
+for (const [a, b] of [[/^export default \{/m, "const handler = {"], [/^export \{[^}]*\};\s*$/m, ""]]) { if (!a.test(checkout)) throw new Error("worker.js changed shape: update build.mjs"); checkout = checkout.replace(a, b); }
+if (/^\s*(import|export)\s/m.test(checkout)) throw new Error("worker.js has imports or exports build.mjs doesn't know");
+const git = c => execSync("git " + c, { cwd: root, encoding: "utf8" }).trim(), commit = git("rev-parse HEAD") + (git("status --porcelain") ? "-modified" : "");
+rmSync(dist, { recursive: true, force: true }); mkdirSync(dist);
+writeFileSync(join(dist, "worker.mjs"), `// PodHouse tracking preview, built from commit ${commit} by worker/preview/build.mjs. Upload as is: no bindings, flags or secrets.
+const COMMIT = ${JSON.stringify(commit)};
+const PAGES = ${JSON.stringify(pages)};
+function createCheckout(fetch) {
+${checkout}
+return handler;
+}
+${read(here, "worker.js")}`);

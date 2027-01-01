@@ -1,18 +1,11 @@
-# A safe copy of the site for checking tracking changes. Not production: its own name, no secrets, no routes, and every outside service is mocked (see worker.js).
+# A safe copy of the site for checking tracking changes. Not production: its own name, no secrets, no routes, no bindings, and every outside service is mocked (see worker.js).
 name = "podhouse-tracking-preview"
-main = "worker.js"
+main = "dist/worker.mjs"
 compatibility_date = "2026-12-01"
-compatibility_flags = ["nodejs_als"]
 workers_dev = true
 
 [build]
 command = "node build.mjs"
-
-[assets]
-directory = "dist"
-binding = "ASSETS"
-html_handling = "none"
-run_worker_first = true
 
 [observability]
 enabled = false

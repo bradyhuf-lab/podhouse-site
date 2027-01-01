@@ -63,6 +63,8 @@ The checkout worker already owns `/webhook` and `/lead`. Keep CAPI on this same 
 ### Checking tracking changes safely
 `worker/preview/` runs the whole site with the real checkout worker, but Meta, Stripe, Notion and the portal are all mocked and there are no secrets. In that folder: `npx wrangler dev`, then open `/first-episode?fbclid=TEST123`. Browser events are listed in `sessionStorage.ph_preview_pixel`, and each `/api/lead` or `/api/checkout` answer includes `preview_meta`, the exact payload Meta would have received. It deploys as `podhouse-tracking-preview`, never as `podhouse-checkout`.
 
+`node build.mjs` writes `dist/worker.mjs`, one self-contained file that can also be uploaded by hand as a Worker with no bindings. `node test.mjs <preview URL>` checks Meta and Google Analytics tracking in a real browser with every tracking request intercepted; it refuses to run on podhouse.media.
+
 ## 3. Stripe
 1. Settings → Payment methods: turn on Cards and ACH Direct Debit (US bank account).
 2. Developers → Webhooks → Add endpoint: `https://<your-worker-url>/webhook`
