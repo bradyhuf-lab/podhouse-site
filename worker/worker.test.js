@@ -134,7 +134,7 @@ describe("qualified Lead conditioning", () => {
       method: "POST",
       headers: { "Content-Type": "application/json", "User-Agent": "Test", "CF-Connecting-IP": "1.2.3.4", Origin: ORIGIN },
       body: JSON.stringify({
-        email: " Lead@Example.com ", name: "Ada Lovelace", show: "Weekly Show",
+        email: " Lead@PodHouse.media ", name: "Ada Lovelace", show: "Weekly Show",
         cadence: "Weekly", cameras: "3", length: "Up to 60 minutes",
         route: "qualified", event_id: "lead_abcdefgh", ad: { fbp: "fb.1.1.1", fbc: "fb.1.1.click" },
       }),
@@ -153,7 +153,7 @@ describe("qualified Lead conditioning", () => {
     const { event_time, user_data: u, ...e } = payload.data[0];
     assert.ok(Math.abs(Date.now() / 1000 - event_time) < 60);
     assert.deepEqual([u.fbp, u.fbc, u.client_ip_address, u.client_user_agent], ["fb.1.1.1", "fb.1.1.click", "1.2.3.4", "Test"]);
-    assert.equal(u.em[0], createHash("sha256").update("lead@example.com").digest("hex"));
+    assert.equal(u.em[0], createHash("sha256").update("lead@podhouse.media").digest("hex"));
     assert.equal(e.action_source, "website");
     assert.equal(e.event_source_url, ORIGIN + "/first-episode");
     assert.strictEqual(e.custom_data.value, 199); assert.equal(e.custom_data.currency, "USD");

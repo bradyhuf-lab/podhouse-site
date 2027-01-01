@@ -10,6 +10,7 @@ Static site for **podhouse.media**, hosted on GitHub Pages.
 - `partners.html`: partner program. Look comes from `site.css` plus its own style block.
 - `refer.html`: referral page for clients (their link itself lives in the portal, under Refer a show).
 - `ga.js`: Google Analytics 4 (`G-F0P0Q0KQS5`), in the head of every page. Off under Global Privacy Control. The ad form sends `generate_lead` together with Meta's Lead.
+- `testing.js`: spots our own tests (`?ph_test=1`, automated browsers, test addresses) so they never send a live Lead or Purchase. Details in `worker/README.md`.
 - `visit.js`: remembers the Meta click ID and UTMs from an ad link for 90 days, so the form and checkout can pass them on from any page. Off under Global Privacy Control.
 - `ref.js`: remembers a referral link (`/?ref=CODE`) for 60 days and shows who sent the visitor. `book.html` passes the code to checkout, and the portal gives the credit.
 - `rewards.js`, `rewards.css`: the pictures and sliders on `partners.html` and `refer.html`, copied from the portal repo's `public/`. Keep them the same.

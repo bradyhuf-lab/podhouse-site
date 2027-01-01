@@ -13,15 +13,17 @@ if (!puppeteer) { console.error("puppeteer-core not found. Set PUPPETEER_DIR.");
 
 const OUT = ["facebook.com", "facebook.net", "google-analytics.com", "analytics.google.com", "doubleclick.net", "stripe.com", "notion.com", "checkout.podhouse.media", "portal.podhouse.media", "calendar.app.google"];
 const is = (h, d) => h === d || h.endsWith("." + d), sleep = ms => new Promise(r => setTimeout(r, ms));
-const b = await puppeteer.launch({ executablePath: process.env.CHROME || "/usr/bin/google-chrome", headless: "new", args: ["--no-sandbox", "--host-resolver-rules=" + OUT.flatMap(d => [`MAP ${d} 127.0.0.1:9`, `MAP *.${d} 127.0.0.1:9`]).join(",")] });   // second lock: these names go nowhere
+const b = await puppeteer.launch({ executablePath: process.env.CHROME || "/usr/bin/google-chrome", headless: "new", args: ["--no-sandbox", "--disable-blink-features=AutomationControlled", "--host-resolver-rules=" + OUT.flatMap(d => [`MAP ${d} 127.0.0.1:9`, `MAP *.${d} 127.0.0.1:9`]).join(",")] });   // second lock: these names go nowhere
 let fails = 0; const leaks = new Set(), ok = (n, c, x) => { if (!c) fails++; console.log(`${c ? "PASS" : "FAIL"} ${n}${c ? "" : " " + (JSON.stringify(x) || "").slice(0, 900)}`); };
 const probe = await (await b.newPage()).goto(BASE + "/first-episode"); await sleep(300);
 if (probe.status() !== 200 || !probe.headers()["x-preview-commit"]) { console.error(`STOPPED: ${BASE} answered ${probe.status()}${probe.headers()["cf-mitigated"] ? " with Cloudflare's bot check" : " and doesn't look like the preview"}. Nothing was tested.`); await b.close(); process.exit(2); }
 console.log("preview built from", probe.headers()["x-preview-commit"]);
 
-const Q = "?utm_source=meta&utm_medium=paid&utm_campaign=ph_l1&utm_content=h4_recorded_tuesday&fbclid=TEST123", ME = { show: "Mock Show Zebra", name: "Mockname Person", email: "mock@example.com" };
+const Q = "?utm_source=meta&utm_medium=paid&utm_campaign=ph_l1&utm_content=h4_recorded_tuesday&fbclid=TEST123", ME = { show: "Mock Show Zebra", name: "Mockname Person", email: "mock.person@podhouse.media" };   // not an example.com address: testing.js and the Worker treat those as tests
+const UA = (await b.userAgent()).replace("Headless", ""), V = UA.match(/Chrome\/(\d+)/)[1], HINTS = { brands: [{ brand: "Chromium", version: V }, { brand: "Google Chrome", version: V }], platform: "Linux", platformVersion: "", architecture: "x86", model: "", mobile: false };
+const normal = p => p.setUserAgent(UA, HINTS);   // looks like an ordinary visitor: automated browsers never send a Lead or Purchase
 async function open({ noPixel, noGa, gpc, leadDelay = 0, w = 1440, h = 900 } = {}) {
-  const c = await b.createBrowserContext(), p = await c.newPage(); await p.setViewport({ width: w, height: h, isMobile: w < 500, hasTouch: w < 500 });
+  const c = await b.createBrowserContext(), p = await c.newPage(); await normal(p); await p.setViewport({ width: w, height: h, isMobile: w < 500, hasTouch: w < 500 });
   p.errs = []; p.ga = []; p.tags = []; p.posts = [];
   p.on("pageerror", e => p.errs.push(e.message)); p.on("console", m => { if (m.type() === "error") p.errs.push(m.text() + " " + (m.location()?.url || "")); });
   if (gpc) { await p.setExtraHTTPHeaders({ "Sec-GPC": "1" }); await p.evaluateOnNewDocument(() => Object.defineProperty(Navigator.prototype, "globalPrivacyControl", { get: () => true })); }
@@ -61,7 +63,7 @@ async function full() { const p = await open(); await go(p, "/first-episode" + Q
   if (g[0]) console.log("     collect:", g[0].raw.split("?")[0], Object.fromEntries([...g[0].q].filter(([k]) => /^(tid|en|cu|dl|ep)/.test(k))));
   ok("Meta: one browser Lead and one server Lead, same event_id", L.length === 1 && s?.body.preview_meta.length === 1 && L[0].call[3].eventID === m.event_id, [L, s]);
   ok("Meta: Lead is 199 (number) USD on both sides", L[0]?.call[2].value === 199 && L[0].call[2].currency === "USD" && m?.custom_data.value === 199 && m.custom_data.currency === "USD", [L, m]);
-  ok("Meta: server Lead has fbc, fbp, ip, ua, hashed email, url, source", u.fbc === fbc0 && /^fb\.1\.\d+\.\d+/.test(u.fbp) && !!u.client_ip_address && /Chrome/.test(u.client_user_agent) && /^[a-f0-9]{64}$/.test(u.em?.[0]) && !/mock@/.test(JSON.stringify(m)) && m.action_source === "website" && m.event_source_url === new URL(BASE).origin + "/first-episode", m);
+  ok("Meta: server Lead has fbc, fbp, ip, ua, hashed email, url, source", u.fbc === fbc0 && /^fb\.1\.\d+\.\d+/.test(u.fbp) && !!u.client_ip_address && /Chrome/.test(u.client_user_agent) && /^[a-f0-9]{64}$/.test(u.em?.[0]) && !/mock\.person@/.test(JSON.stringify(m)) && m.action_source === "website" && m.event_source_url === new URL(BASE).origin + "/first-episode", m);
   ok("booking URL keeps fbclid and UTMs", /fbclid=TEST123/.test(p.url()) && /utm_content=h4_recorded_tuesday/.test(p.url()), p.url());
   await sleep(500); await p.evaluate(() => document.getElementById("later").click()); await p.evaluate(() => document.getElementById("nextBtn").click()); await sleep(400);
   await p.evaluate(() => { document.getElementById("terms").click(); document.getElementById("nextBtn").click(); });

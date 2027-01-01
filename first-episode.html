@@ -22,8 +22,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@1,6..72,400&display=swap" rel="stylesheet">
-<link rel="preload" as="image" href="previews/vsl.webp" fetchpriority="high">
-<link rel="stylesheet" href="site.css?v=1234">
+<link rel="preload" as="image" href="previews/vsl-brady.webp" fetchpriority="high">
+<link rel="stylesheet" href="site.css?v=1235">
 <style>
 /* ad page only */
 main{display:flex;flex-direction:column}
@@ -78,6 +78,7 @@ form{display:flex;flex-direction:column;gap:28px} .deal-r h3{font-size:26px;lett
 }
 </style>
 <script src="/consent.js?v=1"></script>
+<script src="/testing.js?v=1"></script>
 <script src="/ga.js?v=2"></script>
 <!-- Meta Pixel -->
 <script>/* Meta Pixel. Skipped after Decline on the cookie banner, or when the browser sends Global Privacy Control, as our Privacy policy promises. */
@@ -103,7 +104,7 @@ if(!window.phConsent||phConsent.off){window.fbq=function(){};}else{!function(f,b
       <div class="hero-act" id="heroAct"><a href="#eligibility" class="btn">Check if my show qualifies</a><p class="sm">Unlimited revisions for 14 days, and a full refund in that time if you don't love it.</p></div>
     </div>
     <div class="ep vsl">
-      <div class="media ep-screen"><video playsinline preload="none" poster="previews/vsl.webp" aria-label="How PodHouse works, a 2-minute video with captions"><source src="previews/vsl-720.mp4?v=2" type="video/mp4" media="(max-width:760px)"><source src="previews/vsl-1080.mp4?v=2" type="video/mp4"></video><button type="button" class="play"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M5.5 3.5v11l9-5.500z" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>Watch the 2-minute video</button></div>
+      <div class="media ep-screen"><video playsinline preload="none" poster="previews/vsl-brady.webp" aria-label="How PodHouse works, a 2-minute video with captions"><source src="previews/vsl-720.mp4?v=2" type="video/mp4" media="(max-width:760px)"><source src="previews/vsl-1080.mp4?v=2" type="video/mp4"></video><button type="button" class="play"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M5.5 3.5v11l9-5.500z" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg><span>Watch the 2-minute video</span></button></div>
     </div>
     <div class="under wide-only"><p class="sm">Brady, our lead producer, on how it works.</p><a href="#eligibility" class="btn">Check if my show qualifies</a></div>
 </section>
@@ -323,13 +324,14 @@ form.addEventListener("submit", async e => {
   const route = routeOf(f), leadId = "lead_" + (crypto.randomUUID ? crypto.randomUUID() : Date.now() + "_" + Math.random().toString(36).slice(2));   // same ID in the browser and on the server, so Meta counts one lead
   sent = true;
   const btn = document.getElementById("eligBtn"); btn.disabled = true; document.getElementById("eligTxt").textContent = "Sending…";
-  if (regular(f)) {   // Weekly or Every 2 weeks, whatever the camera count or length. Before the save below, which can take 6 seconds: someone who leaves while it runs still counts
+  const test = !!window.phTest?.is(f.email);   // our own tests and automated browsers: saved and marked, but never a live Lead (testing.js)
+  if (regular(f) && !test) {   // Weekly or Every 2 weeks, whatever the camera count or length. Before the save below, which can take 6 seconds: someone who leaves while it runs still counts
     if (window.fbq) fbq("track", "Lead", { content_name: "Qualified $199 trial lead", value: 199, currency: "USD", publish_frequency: f.cadence, camera_count: f.cameras, length_bucket: f.length }, { eventID: leadId });
     if (window.gtag) gtag("event", "generate_lead", { value: 199, currency: "USD", publish_frequency: f.cadence, camera_count: f.cameras, length_bucket: f.length });   // never the name, email or show
   }
   try {
     await fetch(CONFIG.leadApi, { method: "POST", keepalive: true, headers: { "Content-Type": "application/json" }, signal: AbortSignal.timeout ? AbortSignal.timeout(6000) : undefined,
-      body: JSON.stringify({ ...f, editor: "Not asked", timing: "Not asked", route, event_id: leadId, ad: phVisit.adIds(), utm: phVisit.pass.map(([k, v]) => `${k}=${v}`).join("&") }) });
+      body: JSON.stringify({ ...f, ...(test ? { test } : {}), editor: "Not asked", timing: "Not asked", route, event_id: leadId, ad: phVisit.adIds(), utm: phVisit.pass.map(([k, v]) => `${k}=${v}`).join("&") }) });
   } catch (err) { /* never block the next step if saving the lead fails */ }
   try { localStorage.setItem("ph_offer", "first-episode"); } catch (err) {}
   if (!byEmail(f)) {

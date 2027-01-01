@@ -1,5 +1,5 @@
 // Builds dist/worker.mjs: one self-contained Worker (no bindings, flags or secrets) with the site's pages, the real checkout worker and the mocks.
-// Every live endpoint in the pages is swapped for the preview's own. Stops if one would be left in. Images and videos load from the live site.
+// Every live endpoint in the pages is swapped for the preview's own. Stops if one would be left in. Images and videos load from the live site, except new ones.
 import { execSync } from "node:child_process";
 import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -21,6 +21,8 @@ for (const f of readdirSync(root).filter(f => /\.(html|js|css|webmanifest)$/.tes
   if (/facebook\.(com|net)|stripe\.com|notion\.|calendar\.app\.google|(checkout|portal)\.podhouse\.media/.test(READ_ONLY.reduce((t, link) => t.replaceAll(link, ""), s))) throw new Error(f + " still points at a live endpoint");
   pages["/" + f] = s;
 }
+// Images that are new on this branch, so the live site doesn't have them yet. Everything else under img/ and previews/ loads from the live site.
+const images = Object.fromEntries(["previews/vsl-brady.webp"].map(f => ["/" + f, readFileSync(join(root, f)).toString("base64")]));
 // The checkout worker as a function of fetch, so each request gets its own mocks and the real fetch is out of its reach.
 let checkout = read(root, "worker/worker.js");
 for (const [a, b] of [[/^export default \{/m, "const handler = {"], [/^export \{[^}]*\};\s*$/m, ""]]) { if (!a.test(checkout)) throw new Error("worker.js changed shape: update build.mjs"); checkout = checkout.replace(a, b); }
@@ -30,6 +32,7 @@ rmSync(dist, { recursive: true, force: true }); mkdirSync(dist);
 writeFileSync(join(dist, "worker.mjs"), `// PodHouse tracking preview, built from commit ${commit} by worker/preview/build.mjs. Upload as is: no bindings, flags or secrets.
 const COMMIT = ${JSON.stringify(commit)};
 const PAGES = ${JSON.stringify(pages)};
+const IMAGES = ${JSON.stringify(images)};
 function createCheckout(fetch) {
 ${checkout}
 return handler;

@@ -18,4 +18,5 @@ WEEKLY_LAUNCH_COUPON = "WEEKLY595"   # Stripe coupon: $255 off, duration once (W
 #   NOTION_TOKEN           notion.so/my-integrations > New integration > Internal secret
 #   NOTION_DB_ID           the 32-character ID in your Bookings database link
 #   META_CAPI_TOKEN        Meta Events Manager > your dataset > Settings > Conversions API > Generate access token (optional; server-side Lead and Purchase stay off without it). Never commit this value.
-#   META_TEST_CODE         temporary: the code from Events Manager > Test events, to see events there without counting them
+#   META_TEST_EVENT_CODE   optional: the code from Events Manager > Test events. Our own tests show there as TestLead and TestPurchase; without it they send nothing
+#   META_TEST_CODE         leave unset: puts a test code on every event, real ones too. Meta still counts them
