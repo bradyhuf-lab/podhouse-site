@@ -5,13 +5,18 @@ const mockFetch = seen => async (url, opts = {}) => {
   const u = new URL(String(url));
   if (u.hostname === "graph.facebook.com") { const { access_token, ...body } = JSON.parse(opts.body); seen.meta.push(body); return ok({ events_received: 1 }); }
   if (u.hostname === "api.notion.com") { if (u.pathname.startsWith("/v1/pages")) seen.saved.push(JSON.parse(opts.body).properties); return ok({ id: "preview", results: [] }); }
-  if (u.hostname === "api.stripe.com" && u.pathname === "/v1/customers/search") return ok({ data: [] });
+  // Made-up clients, by email. first-episode@example.com has only had a $199 first episode. returning@example.com has had two orders. weekly@example.com has already had the $595 month. Anyone else is new.
+  if (u.hostname === "api.stripe.com" && u.pathname === "/v1/customers/search") { const who = (u.searchParams.get("query").match(/'(first-episode|returning|weekly)@example\.com'/i) || [])[1]; return ok({ data: who ? [{ id: "cus_" + who.toLowerCase() }] : [] }); }
+  if (u.hostname === "api.stripe.com" && u.pathname === "/v1/checkout/sessions" && u.searchParams.get("customer")) {
+    const order = (order_id, o) => ({ status: "complete", payment_status: "paid", metadata: { order_id, plan: "episode", episodes: "1", promo: "", ...o } }), first = order("PH-FIRST", { promo: "LAUNCH" });
+    return ok({ data: { "cus_first-episode": [first], cus_returning: [first, order("PH-SECOND")], cus_weekly: [first, order("PH-WEEKLY", { plan: "weekly", promo: "LAUNCH" })] }[u.searchParams.get("customer")] });
+  }
   if (u.hostname === "api.stripe.com" && u.pathname === "/v1/checkout/sessions") {
     const p = new URLSearchParams(opts.body); let cents = 0;
     for (let i = 0; p.has(`line_items[${i}][quantity]`); i++) cents += p.get(`line_items[${i}][quantity]`) * p.get(`line_items[${i}][price_data][unit_amount]`);
     if (p.has("discounts[0][coupon]")) cents -= 25500;
     const id = `cs_test_preview${cents}x${crypto.randomUUID().replaceAll("-", "")}`;   // the amount travels in the ID, so nothing has to be stored
-    seen.session = { id, amount_total: cents, payment_status: "paid", customer_email: p.get("customer_email"), metadata: Object.fromEntries([...p].filter(([k]) => k.startsWith("metadata[")).map(([k, v]) => [k.slice(9, -1), v])) };
+    seen.stripe = Object.fromEntries(p); seen.session = { id, amount_total: cents, payment_status: "paid", customer_email: p.get("customer_email"), metadata: Object.fromEntries([...p].filter(([k]) => k.startsWith("metadata[")).map(([k, v]) => [k.slice(9, -1), v])) };
     return ok({ id, url: p.get("success_url").replace("{CHECKOUT_SESSION_ID}", id) });   // skips the payment page
   }
   const m = u.hostname === "api.stripe.com" && u.pathname.match(/^\/v1\/checkout\/sessions\/(cs_test_preview(\d+)x[a-f0-9]{32})$/);
@@ -41,10 +46,10 @@ export default {
 
 async function api(req, url) {
   const path = url.pathname.slice(4);
-  if (!["/lead", "/checkout", "/session"].includes(path)) return new Response(JSON.stringify({ error: "This is switched off on the preview." }), { status: 404, headers: { "Content-Type": "application/json" } });
+  if (!["/lead", "/checkout", "/price", "/session"].includes(path)) return new Response(JSON.stringify({ error: "This is switched off on the preview." }), { status: 404, headers: { "Content-Type": "application/json" } });
   if (req.method === "POST" && req.headers.get("Origin") !== url.origin) return new Response("Forbidden", { status: 403 });
   const secret = crypto.randomUUID(), env = { SITE_URL: url.origin, ALLOWED_ORIGIN: url.origin, META_PIXEL_ID: "preview", META_CAPI_TOKEN: "preview", STRIPE_SECRET_KEY: "preview", STRIPE_WEBHOOK_SECRET: secret, NOTION_TOKEN: "preview", NOTION_DB_ID: "preview" };
-  const seen = { meta: [], saved: [], session: null }, checkout = createCheckout(mockFetch(seen)), jobs = [], ctx = { waitUntil: p => jobs.push(p) };
+  const seen = { meta: [], saved: [], session: null, stripe: undefined }, checkout = createCheckout(mockFetch(seen)), jobs = [], ctx = { waitUntil: p => jobs.push(p) };
   const r = await checkout.fetch(new Request(url.origin + path + url.search, req), env, ctx);
   if (!(r.headers.get("Content-Type") || "").includes("json")) return r;
   if (seen.session) {   // what Stripe would send after payment, signed the way Stripe signs it
@@ -54,5 +59,5 @@ async function api(req, url) {
     await checkout.fetch(new Request(url.origin + "/webhook", { method: "POST", headers: { "Stripe-Signature": `t=${t},v1=${sig}` }, body }), env, ctx);
   }
   await Promise.all(jobs);
-  return new Response(JSON.stringify({ ...(await r.json()), preview_meta: seen.meta, preview_saved: seen.saved }), { status: r.status, headers: r.headers });   // the exact payloads Meta would have received, minus the token, and the rows Notion would have saved
+  return new Response(JSON.stringify({ ...(await r.json()), preview_meta: seen.meta, preview_saved: seen.saved, preview_stripe: seen.stripe }), { status: r.status, headers: r.headers });   // the exact payloads Meta would have received, minus the token, and the rows Notion would have saved
 }

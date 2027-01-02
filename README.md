@@ -17,6 +17,9 @@ Static site for **podhouse.media**, hosted on GitHub Pages.
 - `rewards.js`, `rewards.css`: the pictures and sliders on `partners.html` and `refer.html`, copied from the portal repo's `public/`. Keep them the same.
 - `worker/`: Cloudflare Worker that creates the Stripe Checkout for the exact total, logs paid bookings to Notion, and sends server-side Meta Lead and Purchase events. Setup in `worker/README.md`.
 
-Keep the prices in `book.html` and `worker/worker.js` the same.
+Keep the prices in `book.html`, `worker/worker.js` and the portal's `src/prices.js` the same.
+
+- Distribution is $40 on single episodes and included in Weekly show. The worker adds it to every Weekly order at $0.
+- A client whose only order is a first episode always gets $595 for the first month of Weekly show. The worker decides (`/price` and `/checkout`); the page only shows its answer.
 
 The look before the December 26, 2026 redesign is commit `eaf25a9` in this repo.
