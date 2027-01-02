@@ -373,6 +373,19 @@ describe("Weekly show: distribution, the $595 month and the fifth episode", () =
     }
     keys.length = 0; for (const ip of ["2001:db8::1", "2001:db8:0:0:9:8:7:6", "2001:db8:0:1::1"]) await ask("/price", ip, count); assert.deepEqual(keys, ["/price|2001:db8:0:0", "/price|2001:db8:0:0", "/price|2001:db8:0:1"]);
   });
+  it("counts each portal client on their own, and only believes the portal's binding about who is asking", async () => {
+    const keys = [], LOOKUPS = { limit: async ({ key }) => { keys.push(key); return { success: keys.filter(k => k === key).length <= 2 }; } };
+    const ask = async (headers, props, path = "/price") => (await worker.fetch(new Request("https://checkout.podhouse.media" + path, { method: "POST", headers, body: JSON.stringify({ plan: "weekly", email: "c@show.co", show: "My Show", terms_version: "t", renewal_consent: true, coupon: "LAUNCH", total: 595 }) }), env({ LOOKUPS }), { ...ctx, props })).status;
+    const portal = { caller: "portal" }, shared = "2a06:98c0:3600::103";
+    for (const path of ["/price", "/checkout"]) {
+      for (const id of ["7", "8"]) for (const want of [200, 200, 429]) assert.equal(await ask({ "X-Portal-Client": id, "CF-Connecting-IP": shared }, portal, path), want);   // one client running out doesn't stop the next
+      assert.ok(keys.includes(path + "|portal:7") && keys.includes(path + "|portal:8"));
+    }
+    keys.length = 0; let n = 0;   // an ordinary visitor, trying every header they can: always the same counter
+    for (const props of [undefined, {}]) for (const h of [{}, { "X-Portal-Client": String(++n) }, { "X-Portal-Client": "9", Origin: "https://portal.podhouse.media", "CF-Worker": "podhouse.media", "X-Real-IP": "9.9.9.9", "X-Forwarded-For": "8.8.8.8", "ctx-props": '{"caller":"portal"}' }]) assert.equal(await ask({ ...h, "CF-Connecting-IP": "1.2.3.4" }, props), keys.length <= 2 ? 200 : 429);
+    assert.deepEqual([...new Set(keys)], ["/price|1.2.3.4"]);
+    keys.length = 0; await ask({ "X-Portal-Client": "7|x", "CF-Connecting-IP": "1.2.3.4" }, portal); await ask({ "X-Portal-Client": "7", "CF-Connecting-IP": "1.2.3.4" }, { caller: "other" }); assert.deepEqual(keys, ["/price|1.2.3.4", "/price|1.2.3.4"]);
+  });
   it("never combines $595 with a first-episode credit", async () => {
     past = [first]; assert.equal((await weekly({ credit: 199, total: 396 })).status, 400); assert.equal(sent, null);
     assert.equal((await weekly({ credit: 199, discounts: ["X"], promotion_code: "X" })).status, 200);

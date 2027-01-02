@@ -49,8 +49,8 @@ export default {
     };
     if (req.method === "OPTIONS") return new Response(null, { headers: cors });
     try {
-      if (req.method === "POST" && url.pathname === "/checkout") { await limit(req, env); return json(await checkout(await req.json(), env, req), 200, cors); }
-      if (req.method === "POST" && url.pathname === "/price") { await limit(req, env); return json(await weeklyPrice(await req.json(), env), 200, cors); }
+      if (req.method === "POST" && url.pathname === "/checkout") { await limit(req, env, ctx); return json(await checkout(await req.json(), env, req), 200, cors); }
+      if (req.method === "POST" && url.pathname === "/price") { await limit(req, env, ctx); return json(await weeklyPrice(await req.json(), env), 200, cors); }
       if (req.method === "POST" && url.pathname === "/webhook") return await webhook(req, env, ctx);
       if (req.method === "POST" && url.pathname === "/lead") return json(await lead(await req.json(), env, req, ctx), 200, cors);
       if (req.method === "GET" && url.pathname === "/session") return json(await sessionStatus(url.searchParams.get("session_id"), env), 200, cors);
@@ -214,10 +214,13 @@ async function weeklyPrice(o, env) {
   return { first_month: (await weeklyOffer({ email: o.email, show: o.show, first_seen: 1 }, env)).first ? LAUNCH_PRICES.weekly : PLANS.weekly.price };
 }
 // /price and /checkout both answer differently for some emails, so nobody gets to try a long list. Counted per visitor and path by the LOOKUPS binding in wrangler.toml. Without the binding, or if it fails, booking carries on.
-async function limit(req, env) {
+// The portal asks from its own server, where many clients can share one address, so each signed-in client is counted on their own. ctx.props proves it's the portal: Cloudflare sets it from the portal's own wrangler.toml, and nothing sent over the internet can. X-Portal-Client alone, or any other header, proves nothing.
+// Don't turn on placement for this Worker: Cloudflare then drops ctx.props, and portal clients would share one limit again.
+async function limit(req, env, ctx) {
+  const client = ctx?.props?.caller === "portal" && /^\d{1,15}$/.test(req.headers.get("X-Portal-Client") || "") ? "portal:" + req.headers.get("X-Portal-Client") : "";
   const ip = req.headers.get("CF-Connecting-IP") || "", [a, b] = ip.split("::"), left = a.split(":"), right = b ? b.split(":") : [];
   const who = ip.includes(":") ? [...left, ...(b === undefined ? [] : Array(Math.max(0, 8 - left.length - right.length)).fill("0")), ...right].slice(0, 4).join(":") : ip;   // one IPv6 home or office is a whole /64
-  const r = await env.LOOKUPS?.limit({ key: `${new URL(req.url).pathname}|${who}` }).catch(() => null);
+  const r = await env.LOOKUPS?.limit({ key: `${new URL(req.url).pathname}|${client || who}` }).catch(() => null);
   if (r?.success === false) throw Object.assign(userErr("Too many tries. Wait a minute, then try again."), { status: 429 });
 }
 
