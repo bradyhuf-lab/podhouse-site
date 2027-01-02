@@ -2,7 +2,7 @@
 //
 //   POST /checkout  <- booking page sends the order; we re-price it here (never trust the browser),
 //                      create a Stripe Checkout Session for the exact total and return its URL.
-//   POST /price     <- the booking page and the portal ask what a client's first Weekly month costs, so they show what /checkout will charge.
+//   POST /price     <- the booking page and the portal ask whether an email still gets the $595 first Weekly month. The answer is a price and nothing else.
 //   POST /webhook   <- Stripe calls this after payment; we add a row to your Notion "Bookings" database.
 //
 // Secrets (set with `npx wrangler secret put NAME`):
@@ -49,15 +49,15 @@ export default {
     };
     if (req.method === "OPTIONS") return new Response(null, { headers: cors });
     try {
-      if (req.method === "POST" && url.pathname === "/checkout") return json(await checkout(await req.json(), env, req), 200, cors);
-      if (req.method === "POST" && url.pathname === "/price") return json(await weeklyPrice(await req.json(), env), 200, cors);
+      if (req.method === "POST" && url.pathname === "/checkout") { await limit(req, env); return json(await checkout(await req.json(), env, req), 200, cors); }
+      if (req.method === "POST" && url.pathname === "/price") { await limit(req, env); return json(await weeklyPrice(await req.json(), env), 200, cors); }
       if (req.method === "POST" && url.pathname === "/webhook") return await webhook(req, env, ctx);
       if (req.method === "POST" && url.pathname === "/lead") return json(await lead(await req.json(), env, req, ctx), 200, cors);
       if (req.method === "GET" && url.pathname === "/session") return json(await sessionStatus(url.searchParams.get("session_id"), env), 200, cors);
       return new Response("Not found", { status: 404 });
     } catch (e) {
       if (!e.expose) console.error(url.pathname, e.stack || e.message);   // shows in Cloudflare > Observability; never the client's details
-      return json({ error: e.expose ? e.message : "Checkout failed. Please email hello@podhouse.media.", code: e.code }, e.expose ? 400 : 500, cors);
+      return json({ error: e.expose ? e.message : "Checkout failed. Please email hello@podhouse.media.", code: e.code }, e.expose ? e.status || 400 : 500, cors);
     }
   },
 };
@@ -208,10 +208,17 @@ async function onlyFirstEpisode(who, env) {
   const m = orders[0]?.metadata;
   return orders.length === 1 && m.plan === "episode" && (PROMO_CODES.includes(m.promo) || m.episodes === "1") ? m.order_id : null;
 }
+// Anyone can ask this about any email, so it gives one price and no reason. $850 means a stranger, a returning client or a used offer alike, and the countdown is left out: it would tell them apart.
 async function weeklyPrice(o, env) {
   if (!/^\S+@\S+\.\S+$/.test(o.email || "")) throw userErr("Please enter a valid email.");
-  const offer = await weeklyOffer(o, env);
-  return { first_month: offer.no ? PLANS.weekly.price : LAUNCH_PRICES.weekly, first_episode: !!offer.first, ...(offer.no ? { why: offer.no } : {}) };
+  return { first_month: (await weeklyOffer({ email: o.email, show: o.show, first_seen: 1 }, env)).first ? LAUNCH_PRICES.weekly : PLANS.weekly.price };
+}
+// /price and /checkout both answer differently for some emails, so nobody gets to try a long list. Counted per visitor and path by the LOOKUPS binding in wrangler.toml. Without the binding, or if it fails, booking carries on.
+async function limit(req, env) {
+  const ip = req.headers.get("CF-Connecting-IP") || "", [a, b] = ip.split("::"), left = a.split(":"), right = b ? b.split(":") : [];
+  const who = ip.includes(":") ? [...left, ...(b === undefined ? [] : Array(Math.max(0, 8 - left.length - right.length)).fill("0")), ...right].slice(0, 4).join(":") : ip;   // one IPv6 home or office is a whole /64
+  const r = await env.LOOKUPS?.limit({ key: `${new URL(req.url).pathname}|${who}` }).catch(() => null);
+  if (r?.success === false) throw Object.assign(userErr("Too many tries. Wait a minute, then try again."), { status: 429 });
 }
 
 // ---------- a fifth episode, for Weekly show clients ----------

@@ -12,6 +12,11 @@ PORTAL_URL = "https://portal.podhouse.media"
 META_PIXEL_ID = "1155623054026915"
 WEEKLY_LAUNCH_COUPON = "WEEKLY595"   # Stripe coupon: $255 off, duration once (Weekly show first month $595)
 
+[[ratelimits]]         # /price and /checkout: 10 tries a minute per visitor each, so nobody can test a list of emails. Needs wrangler 4.36 or later
+name = "LOOKUPS"
+namespace_id = "85595"   # any number this account doesn't use for another limit
+simple = { limit = 10, period = 60 }
+
 # Secrets (not in this file). Set each with:  npx wrangler secret put NAME
 #   STRIPE_SECRET_KEY      Stripe > Developers > API keys (use a restricted key if you like)
 #   STRIPE_WEBHOOK_SECRET  Stripe > Developers > Webhooks > your endpoint > Signing secret

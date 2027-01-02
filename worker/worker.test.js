@@ -340,7 +340,7 @@ describe("Weekly show: distribution, the $595 month and the fifth episode", () =
     past = [first]; rows = [episodeRow];
     assert.equal((await weekly()).status, 200);
     assert.equal(sent.get("discounts[0][coupon]"), "WEEKLY595"); assert.equal(sent.get("metadata[first_order]"), "PH-1");
-    assert.deepEqual(await (await post("/price", { email: "c@show.co", show: "My Show", first_seen: old })).json(), { first_month: 595, first_episode: true });
+    assert.deepEqual(await (await post("/price", { email: "c@show.co", show: "My Show", first_seen: old })).json(), { first_month: 595 });
     for (const o of [order("PH-1"), order("PH-1", { promo: "LAUNCH", episodes: "4" }), { ...first, payment_status: "unpaid" }]) { past = [o]; assert.equal((await weekly()).status, 200); }
     past = [first, { status: "open", metadata: { order_id: "PH-2", plan: "weekly" } }, { status: "complete", metadata: {} }, order("PH-3", { plan: "extras" }), { ...first, payment_status: "unpaid" }]; assert.equal((await weekly()).status, 200);   // none of these is another order
   });
@@ -356,6 +356,22 @@ describe("Weekly show: distribution, the $595 month and the fifth episode", () =
   });
   it("keeps $595 for new clients during the countdown only", async () => {
     assert.equal((await weekly({ first_seen: Date.now() })).status, 200); assert.equal((await (await weekly()).json()).code, "no_launch");
+  });
+  it("/price gives one price and nothing that tells a stranger from a returning client", async () => {
+    const ask = async o => { const r = await post("/price", { email: "c@show.co", show: "My Show", ...o }); return [r.status, await r.json()]; }, answers = [];
+    for (const p of [null, [], [first, order("PH-2")], [order("PH-2", { plan: "weekly" })]]) for (const first_seen of [undefined, old, Date.now()]) { past = p; answers.push(await ask({ first_seen })); }
+    past = [first]; rows = [weeklyRow]; answers.push(await ask());
+    for (const a of answers) assert.deepEqual(a, [200, { first_month: 850 }]);
+  });
+  it("stops someone trying a list of emails on /price or /checkout, and carries on if the counter is missing or fails", async () => {
+    const keys = [], ask = (path, ip, LOOKUPS) => worker.fetch(new Request("https://checkout.podhouse.media" + path, { method: "POST", headers: { "CF-Connecting-IP": ip }, body: JSON.stringify({ plan: "weekly", email: "c@show.co", show: "My Show", terms_version: "t", renewal_consent: true, coupon: "LAUNCH", total: 595 }) }), env({ LOOKUPS }), ctx);
+    const count = { limit: async ({ key }) => { keys.push(key); return { success: keys.filter(k => k === key).length <= 2 }; } };
+    for (const path of ["/price", "/checkout"]) {
+      assert.deepEqual([(await ask(path, "1.2.3.4", count)).status, (await ask(path, "1.2.3.4", count)).status], [200, 200]); sent = null;
+      const r = await ask(path, "1.2.3.4", count); assert.equal(r.status, 429); assert.match((await r.json()).error, /Wait a minute/); assert.equal(sent, null); assert.equal((await ask(path, "5.6.7.8", count)).status, 200);
+      for (const broken of [undefined, { limit: async () => { throw new Error("down"); } }]) assert.equal((await ask(path, "1.2.3.4", broken)).status, 200);
+    }
+    keys.length = 0; for (const ip of ["2001:db8::1", "2001:db8:0:0:9:8:7:6", "2001:db8:0:1::1"]) await ask("/price", ip, count); assert.deepEqual(keys, ["/price|2001:db8:0:0", "/price|2001:db8:0:0", "/price|2001:db8:0:1"]);
   });
   it("never combines $595 with a first-episode credit", async () => {
     past = [first]; assert.equal((await weekly({ credit: 199, total: 396 })).status, 400); assert.equal(sent, null);

@@ -102,8 +102,8 @@ label.f{display:block;font-size:15px;font-weight:600;margin:20px 0 8px} label.f 
 /* the order */
 .summary{position:sticky;top:92px;border-radius:20px;padding:36px 32px 32px} .summary h2{font-size:21px;letter-spacing:-.015em;line-height:1.25}
 .lines{list-style:none;margin-top:20px;font-size:15px;line-height:1.45} .lines li{display:flex;justify-content:space-between;gap:16px;padding:5px 0} .lines li span:first-child{color:var(--mist)} .lines li span:last-child{white-space:nowrap} .lines li.disc span{color:var(--cream)!important;font-weight:600}
-.total{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-top:14px;padding-top:18px;border-top:1px solid var(--line-d)} .total small{display:block;max-width:20ch;margin-top:4px;font-size:15px;line-height:1.4;color:var(--mist)}
-.total>b{font-size:48px;line-height:1;letter-spacing:-.045em;text-align:right} .total .was{display:block;margin:0 0 4px;font-size:17px;line-height:1.2;color:var(--mist)}
+.total{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:8px 16px;margin-top:14px;padding-top:18px;border-top:1px solid var(--line-d)} .total small{grid-column:1/-1;text-wrap:balance;font-size:15px;line-height:1.4;color:var(--mist)}   /* the price has its own row, so the line under it can never run into it */
+.total>b{font-size:48px;line-height:1;letter-spacing:-.045em;white-space:nowrap}
 .cmsg{margin-top:10px;font-size:15px;color:var(--mist)} .cmsg:empty{display:none}
 .summary details{margin-top:14px;border-top:1px solid var(--line-d)} .summary summary{min-height:48px;font-size:15px;font-weight:400;color:var(--mist)}
 .coupon{display:flex;gap:8px;padding-bottom:14px} .coupon input{flex:1;min-width:0;min-height:44px;padding:0 14px;border:0;border-radius:12px;background:var(--forest-2);color:var(--cream);font:17px var(--sans)} .coupon input::placeholder{color:var(--mist)}
@@ -345,7 +345,7 @@ if(!window.phConsent||phConsent.off){window.fbq=function(){};}else{!function(f,b
     <aside class="dark summary" aria-live="polite">
       <h2>Your order</h2>
       <ul class="lines" id="lines"></ul>
-      <div class="total"><span><span id="totLabel">Due today</span><small id="totSub"></small></span><b id="total">$0</b></div>
+      <div class="total"><span id="totLabel">Due today</span><b id="total">$0</b><small id="totSub"></small></div>
       <div class="cmsg" id="cmsg"></div>
       <details><summary>Have a promo code?</summary><div class="coupon"><input data-clarity-mask="true" type="text" id="code" placeholder="Promo code" aria-label="Promo code"><button type="button" id="applyCode">Apply</button></div></details>
       <div class="eta"><span>First approval link</span><b id="eta">72 hours</b></div>
@@ -513,7 +513,7 @@ function render() {
   const c = calc(), planKey = val("plan");
   $("#lines").innerHTML = c.lines.map(([k, v]) => `<li${v < 0 ? ' class="disc"' : ''}><span>${k}</span><span>${v < 0 ? "−" + money(-v) : v === 0 ? "Free" : money(v)}</span></li>`).join("")
     + (c.disc ? `<li class="disc"><span>Launch pricing${c.plan.recurring ? " (first month)" : planKey === "episode" ? " (first episode $199)" : ""}</span><span>−${money(c.disc)}</span></li>` : "");
-  $("#total").innerHTML = (c.disc ? `<s class="was">${money(c.sub)}</s>` : "") + money(c.total);
+  $("#total").textContent = money(c.total);
   $("#mTotal").textContent = money(c.total);
   $("#totSub").textContent = c.plan.recurring ? `Then ${money(c.plan.price)}/mo for up to ${c.plan.perMonth} episodes, with a 3-month minimum` : "One payment, no subscription";
   $("#renewWrap").hidden = !c.plan.recurring; $("#renewAmt").textContent = money(c.plan.price); $("#renewFirst").textContent = c.plan.recurring && c.disc ? `${money(c.plan.price - c.disc)} for my first month, then ` : "";
@@ -604,13 +604,13 @@ function validate(step) {
 $("#later").addEventListener("change", e => { $("#files").disabled = e.target.checked; flag($("#files"), false); if (!$(".err")) $("#errline").hidden = true; });
 
 function go(n) { $("#errline").hidden = true; state.step = n; state.maxStep = Math.max(state.maxStep, n); render(); { const h = $(".stage.on h2"); h.tabIndex = -1; h.focus({ preventScroll: true }); } window.scrollTo({ top: Math.max(0, $("#steps").offsetTop - 88), behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth" }); }
-/* Weekly show: once we have their email, the worker says what the first month costs them, before they see Review & pay. It checks again at checkout, so this only keeps the page right. */
+/* Weekly show after the countdown: the worker says if this email still gets the $595 first month, before they see Review & pay. During the countdown everyone sees $595, so we don't ask. The checkout decides either way. */
 async function weeklyPrice() {
   const email = $("#email").value.trim(); if (val("plan") !== "weekly" || !CONFIG.checkoutApi) return "";
-  let j; try { j = await (await fetch(CONFIG.checkoutApi.replace(/\/$/, "") + "/price", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email, show: $("#show").value, first_seen: launch.firstSeen }), signal: AbortSignal.timeout(6000) })).json(); } catch (e) { return ""; }
-  const was = calc().total; firstClient = j.first_episode && j.first_month < PLANS.weekly.price ? email : "";
-  if (j.first_month === PLANS.weekly.price && launchOn("weekly")) launchOff(); else { applyLaunch(); render(); }
-  const now = calc().total; return now === was ? "" : now < was ? `You started with a first episode, so your first month is ${money(LAUNCH_PRICES.weekly)}.` : `${j.why || "Launch pricing has ended."} Your total is now ${money(now)}.`;
+  if (launch.live) { firstClient = ""; return ""; }
+  let j; try { j = await (await fetch(CONFIG.checkoutApi.replace(/\/$/, "") + "/price", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email, show: $("#show").value }), signal: AbortSignal.timeout(6000) })).json(); } catch (e) { return ""; }
+  const was = calc().total; firstClient = j.first_month === LAUNCH_PRICES.weekly ? email : ""; applyLaunch(); render();
+  const now = calc().total; return now === was ? "" : now < was ? `You started with a first episode, so your first month is ${money(now)}.` : `Your total is now ${money(now)}.`;
 }
 async function toReview() {
   const btns = [$("#nextBtn"), $("#mNext")]; btns.forEach(b => b.disabled = true); const note = await weeklyPrice(); btns.forEach(b => b.disabled = false);
