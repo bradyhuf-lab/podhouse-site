@@ -106,8 +106,10 @@ h2+.lead{margin-top:14px}
 .cap p{line-height:1.4} .cap .lnk{margin-top:-9px;white-space:nowrap}
 
 /* the main video at the top of the homepage and the ad page: the cover asks to be played, then the browser's own controls take over */
-.vsl{margin-top:clamp(30px,3.6vw,52px)} .vsl .media{background:#1B382A}
-.vsl .play{left:0;right:0;top:9%;bottom:auto;width:fit-content;height:60px;margin:0 auto;padding:0 28px 0 22px;gap:10px;background:var(--bone);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none;color:var(--forest);font:600 17px/1 var(--sans);letter-spacing:-.005em;white-space:nowrap}
+.vsl{margin-top:clamp(30px,3.6vw,52px)} .vsl .media{background:var(--forest)}
+.vsl .play{left:5%;bottom:10%;width:auto;height:auto;gap:18px;border-radius:0;background:none;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none;color:var(--cream);font:600 19px/1.2 var(--sans);letter-spacing:-.01em;white-space:nowrap}   /* on the green side of the cover, clear of the face */
+.vsl .play svg{box-sizing:border-box;width:96px;height:96px;padding:27px;border-radius:999px;background:var(--rust);color:var(--bone);transition:background-color .2s ease}
+@media (hover:hover){.vsl .ep-screen:hover .play svg{background:var(--rust-2)}}
 .vsl+.under{align-items:center}
 #work .ba{margin-top:56px}
 
@@ -227,7 +229,7 @@ dialog.legal[open],dialog.player[open],dialog[open]::backdrop{opacity:1;transfor
   .hero-act .btn{width:100%}
   .ba .grip{width:44px;height:44px;margin:-22px 0 0 -22px} .chip{bottom:12px} .chip.l{left:12px} .chip.r{right:12px}
   .under .facts{display:none}
-  .vsl{margin-top:24px} .vsl .play{top:6%;height:44px;padding:0 20px 0 15px;gap:7px;font-size:15px} #work .ba{margin-top:28px}
+  .vsl{margin-top:24px} .vsl .play{bottom:9%} .vsl .play svg{width:56px;height:56px;padding:15px} .vsl .play span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)} #work .ba{margin-top:28px}
   /* episodes are one row you swipe; the edge of the next one shows there are more */
   .eps{display:flex;gap:12px;margin:22px -20px 0;padding:0 20px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 20px;overscroll-behavior-x:contain;scrollbar-width:none} .eps::-webkit-scrollbar{display:none}
   .ep{flex:0 0 84%;scroll-snap-align:start} .ep.side{margin-bottom:0}

@@ -5,7 +5,7 @@ Static site for **podhouse.media**, hosted on GitHub Pages.
 - `index.html`: homepage (CONFIG block near the bottom; plan prices are in the pricing section)
 - `first-episode.html`: the ad landing page and its eligibility form
 - `site.css`, `site.js`: the look and behaviour the pages share (`book.html` and `partners.html` use `site.css` only). After changing either, bump the `?v=` number in every page that loads it.
-- `previews/vsl-1080.mp4`, `vsl-720.mp4` (phones), `vsl.webp` (cover): the main video at the top of `index.html` and `first-episode.html`, captions already in the picture. To swap it, replace the files under the same names and raise the `?v=` number after the video names in both pages.
+- `previews/vsl-1080.mp4`, `vsl-720.mp4` (phones), `vsl-brady.webp` (cover): the main video at the top of `index.html` and `first-episode.html`, captions already in the picture. To swap it, replace the files under the same names and raise the `?v=` number after the names in both pages.
 - `book.html`: booking flow (prices and CONFIG block near the bottom). Look comes from `site.css` plus its own style block. The old look is in commit `a6eedc7`.
 - The Weekly show questions (`data-weekly-q`) are the same on `index.html`, `first-episode.html` and `book.html`. Change all three together.
 - `partners.html`: partner program. Look comes from `site.css` plus its own style block.
