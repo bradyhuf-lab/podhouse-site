@@ -301,3 +301,93 @@ describe("trial extras at checkout", () => {
     assert.equal((await book({ ...x, coupon: "LAUNCH" })).status, 200); assert.equal(lines().reduce((a, b) => a + b, 0) , 31000);
   });
 });
+
+describe("Weekly show: distribution, the $595 month and the fifth episode", () => {
+  let originalFetch, sent, past, rows, asked, pass;
+  const order = (order_id, o = {}) => ({ status: "complete", payment_status: "paid", metadata: { order_id, plan: "episode", episodes: "1", promo: "", ...o } }), first = order("PH-1", { promo: "LAUNCH" });
+  const weeklyRow = { properties: { Plan: { select: { name: "Weekly show (3-month)" } } } }, episodeRow = { properties: { Plan: { select: { name: "Per episode" } } } };
+  beforeEach(() => {
+    originalFetch = globalThis.fetch; sent = null; past = null; rows = []; asked = []; pass = null;
+    globalThis.fetch = async (url, opts = {}) => {
+      const u = new URL(url), ok = (o, status = 200) => new Response(JSON.stringify(o), { status });
+      if (u.pathname === "/v1/customers/search") return ok({ data: past ? [{ id: "cus_1" }] : [] });
+      if (u.pathname === "/v1/checkout/sessions" && opts.method === "GET") return ok({ data: past });
+      if (u.pathname === "/v1/checkout/sessions") { sent = new URLSearchParams(opts.body); return ok({ url: "https://checkout.stripe.com/x" }); }
+      if (u.pathname.startsWith("/v1/subscriptions/")) return ok({ default_payment_method: { card: { fingerprint: "fp_sub" } } });
+      if (u.hostname === "api.notion.com") { asked.push([opts.method, u.pathname, JSON.parse(opts.body)]); return ok({ results: /query$/.test(u.pathname) && asked.at(-1)[2].filter.and ? rows : [] }); }
+      if (u.href === "https://portal.podhouse.media/api/fifth/pass") return pass && JSON.parse(opts.body).pass === pass ? ok({ ok: true, email: "owner@show.co", name: "Wes Kay", show: "Weekly Wes" }) : ok({ error: "No." }, 400);
+      throw new Error("Unexpected request: " + u);
+    };
+  });
+  afterEach(() => { globalThis.fetch = originalFetch; });
+  const post = (path, o) => worker.fetch(new Request("https://checkout.podhouse.media" + path, { method: "POST", body: JSON.stringify(o) }), env(), ctx);
+  const old = Date.now() - 30 * 864e5, weekly = o => post("/checkout", { plan: "weekly", email: "c@show.co", show: "My Show", terms_version: "t", renewal_consent: true, addons: {}, coupon: "LAUNCH", first_seen: old, total: 595, ...o });
+  const lines = () => [...sent].filter(([k]) => /^line_items.*\[name\]$/.test(k)).map(([k, v]) => [v, +sent.get(k.replace("[product_data][name]", "[unit_amount]")) / 100]);
+
+  it("includes distribution in Weekly show without charging, whatever the page sends", async () => {
+    assert.equal((await weekly({ coupon: "", first_seen: old, total: 850, addons: { pub: 4 } })).status, 200);
+    assert.deepEqual(lines(), [["Weekly show (up to 4 episodes a month, distribution included, 3-month minimum)", 850]]);
+    for (const k of ["metadata", "subscription_data[metadata]"]) assert.equal(sent.get(k + "[distribution]"), "included");
+    assert.equal(sent.get("metadata[extras]"), "Distribution to Apple, Spotify & YouTube x4 (distribution included in Weekly show at $0)");
+    sent = null; assert.equal((await weekly({ coupon: "", total: 890, addons: { pub: 1 } })).status, 400); assert.equal(sent, null);   // an old page that added $40
+  });
+  it("still sells distribution at $40 on single episodes, only when picked", async () => {
+    const ep = o => post("/checkout", { plan: "episode", episodes: 1, email: "c@show.co", show: "My Show", terms_version: "t", ...o });
+    assert.equal((await ep({ addons: { pub: 1 }, total: 390 })).status, 200); assert.deepEqual(lines().at(-1), ["Distribution to Apple, Spotify & YouTube", 40]); assert.equal(sent.get("metadata[distribution]"), "added");
+    assert.equal((await ep({ addons: {}, total: 350 })).status, 200); assert.equal(lines().length, 1); assert.equal(sent.get("metadata[distribution]"), "none");
+  });
+  it("gives a first-episode client $595 after the countdown, even though the show used the $199 price", async () => {
+    past = [first]; rows = [episodeRow];
+    assert.equal((await weekly()).status, 200);
+    assert.equal(sent.get("discounts[0][coupon]"), "WEEKLY595"); assert.equal(sent.get("metadata[first_order]"), "PH-1");
+    assert.deepEqual(await (await post("/price", { email: "c@show.co", show: "My Show", first_seen: old })).json(), { first_month: 595 });
+    for (const o of [order("PH-1"), order("PH-1", { promo: "LAUNCH", episodes: "4" }), { ...first, payment_status: "unpaid" }]) { past = [o]; assert.equal((await weekly()).status, 200); }
+    past = [first, { status: "open", metadata: { order_id: "PH-2", plan: "weekly" } }, { status: "complete", metadata: {} }, order("PH-3", { plan: "extras" }), { ...first, payment_status: "unpaid" }]; assert.equal((await weekly()).status, 200);   // none of these is another order
+  });
+  it("never charges a first-episode client $850 for month one", async () => {
+    past = [first]; const r = await weekly({ coupon: "", total: 850 }); assert.equal(r.status, 400); assert.equal((await r.json()).code, "first_month"); assert.equal(sent, null);
+  });
+  it("gives $595 once, and never to other returning clients", async () => {
+    for (const p of [[first, order("PH-2", { plan: "weekly" })], [first, order("PH-2")], [order("PH-2", { plan: "launch" })], [order("PH-2", { plan: "weekly" })], [order("PH-2", { episodes: "4" })], []]) for (const first_seen of [old, Date.now()]) {
+      past = p; const r = await weekly({ first_seen }); assert.equal((await r.json()).code, "no_launch"); assert.equal(sent, null);
+      assert.equal((await (await post("/price", { email: "c@show.co", first_seen })).json()).first_month, 850);
+    }
+    past = [first]; rows = [weeklyRow]; assert.equal((await (await weekly()).json()).code, "no_launch");   // another email already used it for this show
+  });
+  it("keeps $595 for new clients during the countdown only", async () => {
+    assert.equal((await weekly({ first_seen: Date.now() })).status, 200); assert.equal((await (await weekly()).json()).code, "no_launch");
+  });
+  it("/price gives one price and nothing that tells a stranger from a returning client", async () => {
+    const ask = async o => { const r = await post("/price", { email: "c@show.co", show: "My Show", ...o }); return [r.status, await r.json()]; }, answers = [];
+    for (const p of [null, [], [first, order("PH-2")], [order("PH-2", { plan: "weekly" })]]) for (const first_seen of [undefined, old, Date.now()]) { past = p; answers.push(await ask({ first_seen })); }
+    past = [first]; rows = [weeklyRow]; answers.push(await ask());
+    for (const a of answers) assert.deepEqual(a, [200, { first_month: 850 }]);
+  });
+  it("stops someone trying a list of emails on /price or /checkout, and carries on if the counter is missing or fails", async () => {
+    const keys = [], ask = (path, ip, LOOKUPS) => worker.fetch(new Request("https://checkout.podhouse.media" + path, { method: "POST", headers: { "CF-Connecting-IP": ip }, body: JSON.stringify({ plan: "weekly", email: "c@show.co", show: "My Show", terms_version: "t", renewal_consent: true, coupon: "LAUNCH", total: 595 }) }), env({ LOOKUPS }), ctx);
+    const count = { limit: async ({ key }) => { keys.push(key); return { success: keys.filter(k => k === key).length <= 2 }; } };
+    for (const path of ["/price", "/checkout"]) {
+      assert.deepEqual([(await ask(path, "1.2.3.4", count)).status, (await ask(path, "1.2.3.4", count)).status], [200, 200]); sent = null;
+      const r = await ask(path, "1.2.3.4", count); assert.equal(r.status, 429); assert.match((await r.json()).error, /Wait a minute/); assert.equal(sent, null); assert.equal((await ask(path, "5.6.7.8", count)).status, 200);
+      for (const broken of [undefined, { limit: async () => { throw new Error("down"); } }]) assert.equal((await ask(path, "1.2.3.4", broken)).status, 200);
+    }
+    keys.length = 0; for (const ip of ["2001:db8::1", "2001:db8:0:0:9:8:7:6", "2001:db8:0:1::1"]) await ask("/price", ip, count); assert.deepEqual(keys, ["/price|2001:db8:0:0", "/price|2001:db8:0:0", "/price|2001:db8:0:1"]);
+  });
+  it("never combines $595 with a first-episode credit", async () => {
+    past = [first]; assert.equal((await weekly({ credit: 199, total: 396 })).status, 400); assert.equal(sent, null);
+    assert.equal((await weekly({ credit: 199, discounts: ["X"], promotion_code: "X" })).status, 200);
+    assert.deepEqual([...sent.keys()].filter(k => /discount|promotion/.test(k)), ["discounts[0][coupon]"]);
+  });
+  it("flags a second $595 month after payment, but not the client's own first episode", async () => {
+    const paid = async (row, m = {}) => { rows = row; asked = []; const body = JSON.stringify({ type: "checkout.session.completed", data: { object: { id: "cs_1", subscription: "sub_1", payment_status: "paid", amount_total: 59500, customer_details: { email: "c@show.co" }, metadata: { order_id: "PH-9", plan: "weekly", term: "3mo", promo: "LAUNCH", show_key: "my", first_order: "PH-1", ...m } } } });
+      await worker.fetch(new Request("https://checkout.podhouse.media/webhook", { method: "POST", headers: { "Stripe-Signature": await sign(body, SECRET) }, body }), env(), ctx); return asked.find(a => a[1] === "/v1/pages")[2].properties; };
+    assert.equal((await paid([episodeRow]))["Promo check"].select.name, "OK"); const q = asked.find(a => /query$/.test(a[1]) && a[2].filter.and)[2].filter.and[1].or; assert.ok(q.some(x => x.email?.equals === "c@show.co") && q.some(x => x.rich_text?.equals === "fp_sub"));
+    assert.equal((await paid([episodeRow, weeklyRow])).Status.select.name, "Check promo"); assert.equal((await paid([episodeRow], { first_order: undefined })).Status.select.name, "Check promo");
+  });
+  it("sells a fifth episode at $213, only with a pass the portal accepts, for the client the portal names", async () => {
+    const fifth = o => post("/checkout", { plan: "fifth", from: "portal", pass: "1.2.3.4.aaaaaaaaaaaaaaaaaaaa", email: "evil@x.co", show: "Other", title: "Ep 5", terms_version: "t", addons: { clip: 2 }, speed: "rush", ...o });
+    for (const o of [{}, { from: "" }, { pass: "" }]) { assert.equal((await fifth(o)).status, 400); assert.equal(sent, null); }
+    pass = "1.2.3.4.aaaaaaaaaaaaaaaaaaaa"; assert.equal((await fifth({ total: 1 })).status, 400); assert.equal(sent, null);
+    assert.equal((await fifth({ total: 213 })).status, 200); assert.deepEqual(lines(), [["Fifth episode this month, Weekly show", 213]]); assert.equal(sent.get("mode"), "payment"); assert.equal(sent.get("customer_email"), "owner@show.co"); assert.equal(sent.get("metadata[show]"), "Weekly Wes"); assert.equal(sent.get("metadata[fifth]"), pass); assert.equal(sent.get("metadata[distribution]"), "included");
+  });
+});

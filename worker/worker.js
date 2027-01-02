@@ -2,6 +2,7 @@
 //
 //   POST /checkout  <- booking page sends the order; we re-price it here (never trust the browser),
 //                      create a Stripe Checkout Session for the exact total and return its URL.
+//   POST /price     <- the booking page and the portal ask whether an email still gets the $595 first Weekly month. The answer is a price and nothing else.
 //   POST /webhook   <- Stripe calls this after payment; we add a row to your Notion "Bookings" database.
 //
 // Secrets (set with `npx wrangler secret put NAME`):
@@ -10,12 +11,13 @@
 //   META_TEST_EVENT_CODE (optional: shows our own tests in Events Manager as TestLead and TestPurchase; without it they send nothing)
 // Plain vars (wrangler.toml): SITE_URL, ALLOWED_ORIGIN, WEEKLY_LAUNCH_COUPON (Stripe coupon ID, $255 off once), META_PIXEL_ID
 //
-// Keep these prices identical to the PRICES block in book.html.
+// Keep these prices identical to the PRICES block in book.html and src/prices.js in the portal.
 
 const PLANS = {
   episode: { name: "Per episode", price: 350 },
   weekly:  { name: "Weekly show", price: 850, recurring: true },
   launch:  { name: "Show launch", price: 1500, episodes: 2 },
+  fifth:   { name: "Fifth episode this month, Weekly show", price: 213 },   // from the client portal only, for the client who owns an active Weekly show and has used its 4 episodes
   extras:  { name: "Extras for a free episode", price: 0 },   // from the client portal only: add-ons for an episode they earned by referring a show. The episode was already booked there
 };
 const LENGTH = { "60": 0, "90": 75, "120": 150 };   // extra per episode
@@ -29,10 +31,11 @@ const ADDONS = {
   caps:  { name: "Captions + SRT", price: 40, max: 10 },
   lower: { name: "Lower thirds & graphics", price: 50, max: 10 },
   notes: { name: "Show notes", price: 50, max: 10 },
-  pub:   { name: "Distribution to Apple, Spotify & YouTube", price: 40, max: 10 },
+  pub:   { name: "Distribution to Apple, Spotify & YouTube", price: 40, max: 10 },   // single episodes only: Weekly show includes it, see WEEKLY_PUB
 };
+const WEEKLY_PUB = 4;                                 // Weekly show: distribution for up to 4 episodes a month, never charged
 const TRIAL_EXTRAS = { thumb: 1, notes: 1 };          // included in every $199 first episode, never charged
-const LAUNCH_PRICES = { episode: 199, weekly: 595, launch: 999 };  // launch pricing for new clients (Per episode: first episode only; Weekly show: first month only)
+const LAUNCH_PRICES = { episode: 199, weekly: 595, launch: 999 };  // launch pricing for new clients (Per episode: first episode only; Weekly show: first month only, and always for a client whose only order is a first episode)
 const LAUNCH_MS = 18.5 * 36e5;                      // Weekly show and Show launch only: 17h 30m countdown from a visitor's first visit + 1h grace for checkout (soft check)
 const PROMO_CODES = ["LAUNCH", "FIRST149", "FIRST99"];   // past codes, so the repeat check still finds old bookings
 
@@ -46,14 +49,15 @@ export default {
     };
     if (req.method === "OPTIONS") return new Response(null, { headers: cors });
     try {
-      if (req.method === "POST" && url.pathname === "/checkout") return json(await checkout(await req.json(), env, req), 200, cors);
+      if (req.method === "POST" && url.pathname === "/checkout") { await limit(req, env); return json(await checkout(await req.json(), env, req), 200, cors); }
+      if (req.method === "POST" && url.pathname === "/price") { await limit(req, env); return json(await weeklyPrice(await req.json(), env), 200, cors); }
       if (req.method === "POST" && url.pathname === "/webhook") return await webhook(req, env, ctx);
       if (req.method === "POST" && url.pathname === "/lead") return json(await lead(await req.json(), env, req, ctx), 200, cors);
       if (req.method === "GET" && url.pathname === "/session") return json(await sessionStatus(url.searchParams.get("session_id"), env), 200, cors);
       return new Response("Not found", { status: 404 });
     } catch (e) {
       if (!e.expose) console.error(url.pathname, e.stack || e.message);   // shows in Cloudflare > Observability; never the client's details
-      return json({ error: e.expose ? e.message : "Checkout failed. Please email hello@podhouse.media.", code: e.code }, e.expose ? 400 : 500, cors);
+      return json({ error: e.expose ? e.message : "Checkout failed. Please email hello@podhouse.media.", code: e.code }, e.expose ? e.status || 400 : 500, cors);
     }
   },
 };
@@ -67,6 +71,7 @@ const isTest = (o, req) => o.test === true || BOT.test(req.headers.get("User-Age
 // ---------- checkout ----------
 async function checkout(o, env, req) {
   const plan = PLANS[o.plan];
+  if (o.plan === "fifth") o = await fifthOrder(o, env);   // who, which show and what's in it come from the portal, not from the request
   if (!plan || (o.plan === "extras" && (o.from !== "portal" || !int(o.project)))) throw userErr("Please pick a plan.");
   if (!/^\S+@\S+\.\S+$/.test(o.email || "")) throw userErr("Please enter a valid email.");
   const eps = o.plan === "episode" ? clamp(int(o.episodes), 1, 12) : (plan.episodes || 1);
@@ -76,13 +81,21 @@ async function checkout(o, env, req) {
   const add = (name, dollars, qty = 1, recurring = false) => qty > 0 && items.push({ name, cents: Math.round(dollars * 100), qty, recurring });
 
   const code = String(o.coupon || "").toUpperCase();
-  let codeUsed = "", trial = false;
+  let codeUsed = "", trial = false, first = null;   // first: the order number of the first episode that earns this client the $595 month
   const launchOk = code === "LAUNCH" && LAUNCH_PRICES[o.plan] !== undefined;
-  if (launchOk) {
-    if (o.plan !== "episode" && Date.now() - Number(o.first_seen || Date.now()) > LAUNCH_MS) throw noLaunch("Launch pricing has ended.");
+  if (o.plan === "weekly") {
+    const offer = await weeklyOffer(o, env);
+    if (launchOk && !showKey(o.show)) throw userErr("Please add your show name to use launch pricing.");
+    if (launchOk && offer.no) throw noLaunch(offer.no);
+    if (!launchOk && offer.first) { const e = userErr(`You started with a first episode, so your first month is $${LAUNCH_PRICES.weekly}, not $${plan.price}. Check your new total, then continue.`); e.code = "first_month"; throw e; }   // never charge them $850 because a page didn't know
+    first = offer.first;
+  } else if (launchOk) {
+    if (o.plan !== "episode" && late(o)) throw noLaunch("Launch pricing has ended.");
     if (!showKey(o.show)) throw userErr("Please add your show name to use launch pricing.");
-    if (await isReturningCustomer(o.email, env)) throw noLaunch("Launch pricing is for new clients only.");
-    if (await priorIntro(env, { show: showKey(o.show) }).catch(() => null)) throw noLaunch("Launch pricing has already been used for this show.");   // Notion down: allow, the webhook re-checks
+    if ((await customers(o.email, env)).length) throw noLaunch("Launch pricing is for new clients only.");
+    if ((await priorIntro(env, { show: showKey(o.show) }).catch(() => [])).length) throw noLaunch("Launch pricing has already been used for this show.");   // Notion down: allow, the webhook re-checks
+  }
+  if (launchOk) {
     codeUsed = "LAUNCH"; trial = o.plan === "episode";   // every $199 first episode gets TRIAL_EXTRAS, whichever page they came from
   }
   if (o.plan === "episode") {
@@ -90,7 +103,9 @@ async function checkout(o, env, req) {
     if (launchOk) add("First episode edit (launch pricing)", LAUNCH_PRICES.episode, 1);
     add(free ? `Episode edit (buy 3, get 1 free: ${free} free)` : "Episode edit", plan.price, launchOk ? paid - 1 : paid);
   } else if (o.plan === "weekly") {
-    add("Weekly show (up to 4 episodes a month, 3-month minimum)", plan.price, 1, true);
+    add("Weekly show (up to 4 episodes a month, distribution included, 3-month minimum)", plan.price, 1, true);
+  } else if (o.plan === "fifth") {
+    add(plan.name, plan.price);
   } else if (o.plan === "launch") {
     add(`Show launch${launchOk ? " (launch pricing)" : ""} (2 episodes, show look, cover art, intro/outro music, 5 clips, hosting setup, distribution to top 9 platforms)`, launchOk ? LAUNCH_PRICES.launch : plan.price);
   }
@@ -99,7 +114,7 @@ async function checkout(o, env, req) {
   const xc = clamp(int(o.extra_cams), 0, 6);
   if (xc) add(`Extra camera angles (${xc} per episode)`, EXTRA_CAM * xc, eps);
   for (const [id, q] of Object.entries(o.addons || {})) {
-    const a = ADDONS[id]; if (a) add(a.name, a.price, clamp(int(q), 0, a.max));
+    const a = ADDONS[id]; if (a && !(id === "pub" && o.plan === "weekly")) add(a.name, a.price, clamp(int(q), 0, a.max));
   }
 
   if (o.plan === "extras" && !items.length) throw userErr("Pick at least one extra.");
@@ -112,10 +127,12 @@ async function checkout(o, env, req) {
   const orderId = "PH-" + Date.now().toString(36).toUpperCase();
   const make = { ...(o.addons || {}) };   // what we have to deliver: extras they bought, plus the trial's. The portal reads "Name xN" as the work to do and the note at the end as the part that was $0, so keep both formats.
   if (trial) for (const [id, n] of Object.entries(TRIAL_EXTRAS)) make[id] = Math.max(0, int(make[id])) + n;
-  const extras = Object.entries(make).filter(([id, q]) => ADDONS[id] && int(q) > 0).map(([id, q]) => `${ADDONS[id].name} x${int(q)}`).join(", ") + (trial ? " (1 thumbnail and 1 show notes included in the trial at $0)" : "");
+  const distribution = ["weekly", "fifth", "launch"].includes(o.plan) ? "included" : int(make.pub) > 0 ? "added" : "none";   // the portal and Stripe both get this
+  if (o.plan === "weekly") make.pub = WEEKLY_PUB; if (o.plan === "fifth") make.pub = 1;
+  const extras = Object.entries(make).filter(([id, q]) => ADDONS[id] && int(q) > 0).map(([id, q]) => `${ADDONS[id].name} x${int(q)}`).join(", ") + (trial ? " (1 thumbnail and 1 show notes included in the trial at $0)" : "") + (["weekly", "fifth"].includes(o.plan) ? " (distribution included in Weekly show at $0)" : "");
   const meta = {
     order_id: orderId, plan: o.plan, term: o.term || "", episodes: String(eps), raw_length: String(o.length || "60"),
-    cameras: o.cameras || "", turnaround: rush ? "Rush 24h" : "Standard 72h", extras: extras || "None", promo: codeUsed,
+    cameras: o.cameras || "", turnaround: rush ? "Rush 24h" : "Standard 72h", extras: extras || "None", promo: codeUsed, distribution, ...(first ? { first_order: first } : {}), ...(o.plan === "fifth" ? { fifth: o.pass, title: o.title } : {}),
     name: `${o.first_name || ""} ${o.last_name || ""}`.trim(), phone: o.phone || "", show: o.show || "", hosts: o.hosts || "",
     file_link: o.files_later ? "" : (o.file_link || ""), files_later: o.files_later ? "yes" : "no",
     reference: o.reference || "", heard: o.heard || "", notes: o.notes || "", sms_consent: o.sms_consent ? "yes" : "no",
@@ -136,6 +153,7 @@ async function checkout(o, env, req) {
   if (o.plan === "extras" && env.PORTAL_URL) for (const k of ["success_url", "cancel_url"]) p.set(k, `${env.PORTAL_URL}/#project/${int(o.project)}`);   // returning clients go back to their portal
   if (!test) p.set("customer_email", o.email);   // in a test, whoever opens the page types their own
   p.set("client_reference_id", orderId);
+  if (o.plan === "fifth") p.set("expires_at", String(Math.floor(Date.now() / 1000) + 1860));   // Stripe's shortest is 30 minutes, so an old link can't be paid next month
   p.set("billing_address_collection", "auto");
   if (!recurring) p.set("invoice_creation[enabled]", "true");   // gives the client an invoice + receipt
   items.forEach((it, i) => {
@@ -165,10 +183,53 @@ async function checkout(o, env, req) {
   return { url: s.url, order_id: orderId };
 }
 
-async function isReturningCustomer(email, env) {
-  const q = new URLSearchParams({ query: `email:'${email.replace(/'/g, "")}'` });
-  const r = await stripe("GET", `/v1/customers/search?${q}`, env);
-  return (r.data || []).length > 0;
+const late = o => Date.now() - Number(o.first_seen || Date.now()) > LAUNCH_MS;
+async function customers(email, env) {
+  const q = new URLSearchParams({ query: `email:'${String(email).replace(/['\\]/g, "")}'`, limit: "100" });
+  return (await stripe("GET", `/v1/customers/search?${q}`, env)).data || [];
+}
+
+// ---------- the first month of Weekly show ----------
+// New clients get $595 during the countdown. A client whose only order is a first episode always gets it, once. Every other returning client pays $850.
+// This is the only discount: a checkout carries one coupon or none, and there is no first-episode credit to add to it.
+async function weeklyOffer(o, env) {
+  const who = await customers(o.email, env), first = who.length ? await onlyFirstEpisode(who, env) : null, show = showKey(o.show);
+  if (who.length && !first) return { no: "Launch pricing is for new clients, and for clients whose only order is a first episode." };
+  if (!first && late(o)) return { no: "Launch pricing has ended." };
+  const used = show ? await priorIntro(env, { show, exclude: first }).catch(() => []) : [];   // Notion down: allow, the webhook re-checks
+  if (first ? used.some(isWeekly) : used.length) return { no: first ? "This show has already had its $595 month." : "Launch pricing has already been used for this show." };
+  return { first };
+}
+// Their paid checkouts, from Stripe. Extras for a free episode and the 5-clip offer aren't orders. Any other order (a second episode, Weekly show, Show launch) ends the $595 offer, so nobody gets it twice.
+async function onlyFirstEpisode(who, env) {
+  const pages = await Promise.all(who.slice(0, 30).map(c => stripe("GET", `/v1/checkout/sessions?${new URLSearchParams({ customer: c.id, limit: "100" })}`, env)));
+  const all = pages.flatMap(p => p.data || []).filter(s => s.status === "complete" && s.metadata?.order_id && s.metadata.plan !== "extras");
+  const sure = all.filter(s => s.payment_status !== "unpaid" || s.metadata.plan !== "episode"), orders = sure.length ? sure : all;   // a bank payment that failed and was booked again isn't a second order
+  const m = orders[0]?.metadata;
+  return orders.length === 1 && m.plan === "episode" && (PROMO_CODES.includes(m.promo) || m.episodes === "1") ? m.order_id : null;
+}
+// Anyone can ask this about any email, so it gives one price and no reason. $850 means a stranger, a returning client or a used offer alike, and the countdown is left out: it would tell them apart.
+async function weeklyPrice(o, env) {
+  if (!/^\S+@\S+\.\S+$/.test(o.email || "")) throw userErr("Please enter a valid email.");
+  return { first_month: (await weeklyOffer({ email: o.email, show: o.show, first_seen: 1 }, env)).first ? LAUNCH_PRICES.weekly : PLANS.weekly.price };
+}
+// /price and /checkout both answer differently for some emails, so nobody gets to try a long list. Counted per visitor and path by the LOOKUPS binding in wrangler.toml. Without the binding, or if it fails, booking carries on.
+async function limit(req, env) {
+  const ip = req.headers.get("CF-Connecting-IP") || "", [a, b] = ip.split("::"), left = a.split(":"), right = b ? b.split(":") : [];
+  const who = ip.includes(":") ? [...left, ...(b === undefined ? [] : Array(Math.max(0, 8 - left.length - right.length)).fill("0")), ...right].slice(0, 4).join(":") : ip;   // one IPv6 home or office is a whole /64
+  const r = await env.LOOKUPS?.limit({ key: `${new URL(req.url).pathname}|${who}` }).catch(() => null);
+  if (r?.success === false) throw Object.assign(userErr("Too many tries. Wait a minute, then try again."), { status: 429 });
+}
+
+// ---------- a fifth episode, for Weekly show clients ----------
+// The portal knows who owns which show and how many episodes are used. It signs a pass for that client, and we ask it whether the pass is good before opening a checkout.
+async function fifthOrder(o, env) {
+  const r = o.from === "portal" && env.PORTAL_URL && /^[\w.]{20,200}$/.test(o.pass || "") && await fetch(`${env.PORTAL_URL}/api/fifth/pass`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ pass: o.pass }) }).catch(() => null);
+  const j = r && await r.json().catch(() => null);
+  if (!r || !r.ok || !j?.ok) throw userErr(j?.error || "A fifth episode can only be booked from your portal, on an active Weekly show.");
+  const t = (v, n = 500) => String(v || "").slice(0, n), [first_name, ...rest] = t(j.name, 120).split(" ");
+  return { plan: "fifth", from: "portal", pass: o.pass, email: j.email, first_name, last_name: rest.join(" "), show: j.show, title: t(o.title, 200), notes: t(o.notes), file_link: t(o.file_link), files_later: !o.file_link,
+    cameras: "Up to 3 cameras", heard: "Returning client", terms_version: o.terms_version, terms_accepted_at: o.terms_accepted_at, total: o.total };
 }
 
 // ---------- webhook -> Notion ----------
@@ -287,7 +348,7 @@ function notionProps(s, m, paid) {
   const text = v => ({ rich_text: v ? [{ text: { content: String(v).slice(0, 2000) } }] : [] });
   const sel = v => (v ? { select: { name: String(v).slice(0, 100) } } : { select: null });
   const url = v => ({ url: /^https?:\/\//.test(v || "") ? v : null });
-  const planName = { episode: "Per episode", weekly: "Weekly show", launch: "Show launch", extras: "Extras" }[m.plan] || m.plan;
+  const planName = { episode: "Per episode", weekly: "Weekly show", launch: "Show launch", fifth: "Weekly show, 5th episode", extras: "Extras" }[m.plan] || m.plan;
   return {
     "Name": { title: [{ text: { content: `${m.show || m.name || "New booking"} · ${m.order_id}` } }] },
     "Order ID": text(m.order_id),
@@ -326,7 +387,7 @@ async function findBooking(orderId, env) {
 }
 
 // ---------- launch pricing repeat check ----------
-// One launch price per person, business and show. Changing the email doesn't help: we also match the
+// One launch price per person, business and show, plus one $595 Weekly month for a client who started with a first episode. Changing the email doesn't help: we also match the
 // card/bank fingerprint Stripe gives every payment method and a normalized show name.
 // Matches are flagged in Notion ("Promo check") so Brady can charge the difference or cancel before editing.
 function showKey(name) {
@@ -334,27 +395,30 @@ function showKey(name) {
     .split(/\s+/).filter(w => w && !["the", "podcast", "pod", "show", "a"].includes(w)).join("");
 }
 async function payFingerprint(s, env) {
-  if (!s.payment_intent) return "";
+  if (!s.payment_intent && !s.subscription) return "";
   try {
-    const pi = await stripe("GET", `/v1/payment_intents/${s.payment_intent}?expand[]=payment_method`, env);
-    const pm = pi.payment_method || {};
+    const pm = (s.payment_intent ? (await stripe("GET", `/v1/payment_intents/${s.payment_intent}?expand[]=payment_method`, env)).payment_method
+      : (await stripe("GET", `/v1/subscriptions/${s.subscription}?expand[]=default_payment_method`, env)).default_payment_method) || {};
     return pm.card?.fingerprint || pm.us_bank_account?.fingerprint || "";
   } catch { return ""; }
 }
-async function priorIntro(env, { show, fp, exclude }) {
+const isWeekly = row => /^Weekly/.test(row.properties?.Plan?.select?.name || "");
+async function priorIntro(env, { show, fp, email, exclude }) {   // past bookings at a launch price, for the same show, card or email
   const or = [];
   if (show) or.push({ property: "Show key", rich_text: { equals: show } });
   if (fp) or.push({ property: "Pay fingerprint", rich_text: { equals: fp } });
-  if (!or.length) return null;
+  if (email) or.push({ property: "Email", email: { equals: email } });
+  if (!or.length) return [];
   await ensureCheckProps(env);
   const and = [{ or: PROMO_CODES.map(c => ({ property: "Promo", rich_text: { equals: c } })) }, { or }];
   if (exclude) and.push({ property: "Order ID", rich_text: { does_not_equal: exclude } });
-  const r = await notion("POST", `/v1/databases/${env.NOTION_DB_ID}/query`, env, { filter: { and }, page_size: 1 });
-  return r.results?.[0] || null;
+  const r = await notion("POST", `/v1/databases/${env.NOTION_DB_ID}/query`, env, { filter: { and }, page_size: 100 });
+  return r.results || [];
 }
 async function introCheck(s, m, env) {
-  const fp = await payFingerprint(s, env);
-  const hit = await priorIntro(env, { show: m.show_key, fp, exclude: m.order_id });
+  const fp = await payFingerprint(s, env), weekly = m.plan === "weekly";
+  const past = await priorIntro(env, { show: m.show_key, fp, email: weekly ? s.customer_details?.email || s.customer_email : "", exclude: m.order_id });
+  const hit = m.first_order ? past.some(isWeekly) : past.length > 0;   // a first-episode client's own $199 booking is expected. A second $595 month isn't
   const txt = v => ({ rich_text: v ? [{ text: { content: v } }] : [] });
   return {
     "Pay fingerprint": txt(fp), "Show key": txt(m.show_key || ""),
