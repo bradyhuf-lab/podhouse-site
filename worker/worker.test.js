@@ -386,6 +386,14 @@ describe("Weekly show: distribution, the $595 month and the fifth episode", () =
     assert.deepEqual([...new Set(keys)], ["/price|1.2.3.4"]);
     keys.length = 0; await ask({ "X-Portal-Client": "7|x", "CF-Connecting-IP": "1.2.3.4" }, portal); await ask({ "X-Portal-Client": "7", "CF-Connecting-IP": "1.2.3.4" }, { caller: "other" }); assert.deepEqual(keys, ["/price|1.2.3.4", "/price|1.2.3.4"]);
   });
+  it("someone with no orders, like a client added to the portal by hand, doesn't get $595 from the portal's first_seen: 1", async () => {
+    for (past of [null, []]) {   // not in Stripe at all, or in Stripe without an order
+      sent = null; const r = await post("/price", { email: "c@show.co", show: "My Show", first_seen: 1 }); assert.deepEqual(await r.json(), { first_month: 850 });
+      for (const from of ["portal", undefined]) { const no = await weekly({ from, first_seen: 1, coupon: "LAUNCH", total: 595 }); assert.equal(no.status, 400); assert.equal((await no.json()).code, "no_launch"); assert.equal(sent, null); }
+      assert.equal((await weekly({ from: "portal", first_seen: 1, coupon: "", total: 850 })).status, 200); assert.equal(sent.has("discounts[0][coupon]"), false);
+    }
+    past = [first]; assert.deepEqual(await (await post("/price", { email: "c@show.co", show: "My Show", first_seen: 1 })).json(), { first_month: 595 });
+  });
   it("never combines $595 with a first-episode credit", async () => {
     past = [first]; assert.equal((await weekly({ credit: 199, total: 396 })).status, 400); assert.equal(sent, null);
     assert.equal((await weekly({ credit: 199, discounts: ["X"], promotion_code: "X" })).status, 200);
