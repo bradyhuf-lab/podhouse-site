@@ -77,6 +77,7 @@ form{display:flex;flex-direction:column;gap:28px} .deal-r h3{font-size:26px;lett
   body{padding-bottom:0}
 }
 </style>
+<script src="/testing.js?v=1"></script>
 <script src="/ga.js?v=1"></script>
 <!-- Meta Pixel -->
 <script>/* Meta Pixel. Skipped when the browser sends Global Privacy Control, as our Privacy policy promises. */
@@ -322,13 +323,14 @@ form.addEventListener("submit", async e => {
   const route = routeOf(f), leadId = "lead_" + (crypto.randomUUID ? crypto.randomUUID() : Date.now() + "_" + Math.random().toString(36).slice(2));   // same ID in the browser and on the server, so Meta counts one lead
   sent = true;
   const btn = document.getElementById("eligBtn"); btn.disabled = true; document.getElementById("eligTxt").textContent = "Sending…";
-  if (regular(f)) {   // Weekly or Every 2 weeks, whatever the camera count or length. Before the save below, which can take 6 seconds: someone who leaves while it runs still counts
+  const test = !!window.phTest?.is(f.email);   // our own tests and automated browsers: saved and marked, but never a live Lead (testing.js)
+  if (regular(f) && !test) {   // Weekly or Every 2 weeks, whatever the camera count or length. Before the save below, which can take 6 seconds: someone who leaves while it runs still counts
     if (window.fbq) fbq("track", "Lead", { content_name: "Qualified $199 trial lead", value: 199, currency: "USD", publish_frequency: f.cadence, camera_count: f.cameras, length_bucket: f.length }, { eventID: leadId });
     if (window.gtag) gtag("event", "generate_lead", { value: 199, currency: "USD", publish_frequency: f.cadence, camera_count: f.cameras, length_bucket: f.length });   // never the name, email or show
   }
   try {
     await fetch(CONFIG.leadApi, { method: "POST", keepalive: true, headers: { "Content-Type": "application/json" }, signal: AbortSignal.timeout ? AbortSignal.timeout(6000) : undefined,
-      body: JSON.stringify({ ...f, editor: "Not asked", timing: "Not asked", route, event_id: leadId, ad: phVisit.adIds(), utm: phVisit.pass.map(([k, v]) => `${k}=${v}`).join("&") }) });
+      body: JSON.stringify({ ...f, ...(test ? { test } : {}), editor: "Not asked", timing: "Not asked", route, event_id: leadId, ad: phVisit.adIds(), utm: phVisit.pass.map(([k, v]) => `${k}=${v}`).join("&") }) });
   } catch (err) { /* never block the next step if saving the lead fails */ }
   try { localStorage.setItem("ph_offer", "first-episode"); } catch (err) {}
   if (!byEmail(f)) {

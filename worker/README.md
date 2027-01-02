@@ -57,11 +57,23 @@ The checkout worker already owns `/webhook` and `/lead`. Keep CAPI on this same 
 4. Stripe → Developers → Webhooks: endpoint `https://checkout.podhouse.media/webhook`  
    Events: `checkout.session.completed`, `checkout.session.async_payment_succeeded`.  
    Signing secret goes in `npx wrangler secret put STRIPE_WEBHOOK_SECRET`.
-5. Optional while testing: `npx wrangler secret put META_TEST_CODE` with the Test events code, then delete that secret before ads go live.
+5. Leave `META_TEST_CODE` unset. It puts a test code on every event, real ones too, and Meta still counts those in your ads data.
 6. The thank-you page calls `GET /session?session_id=cs_…` and fires Pixel `Purchase` only after Stripe confirms a completed paid session. The `$150` clip-offer button does not fire `Purchase`.
 
+### Our own tests never count as leads or sales
+`testing.js` (site) and `isTest` in `worker.js` treat a visit as a test when any of these is true:
+- the address of `/first-episode` or `/book` has `?ph_test=1` (the other pages don't load `testing.js`). It lasts for that browser tab, through booking and Stripe. `?ph_test=0` ends it.
+- the browser says it's automated: Playwright, Puppeteer, Selenium, headless Chrome, or a script such as curl.
+- the email is a test address: `example.com`, `.test`, `.invalid`, or a bot mailbox (`mail.grokbot.com`). Keep the rule the same in both files.
+
+Always use `?ph_test=1` as well. A bot using an ordinary Chrome window looks like a person, and only the flag or its email gives it away.
+
+A test sends no Lead, Purchase or `generate_lead`. PageView, InitiateCheckout and Google's page views still send. The form and booking still save, with `TEST` in the name and `test=true` in the notes. Add a checkbox called **Test** to the Bookings database to filter them; saving works without it. Prices don't change, and a flagged booking is a real charge (Stripe metadata `ph_test: yes`).
+
+Optional: the secret `META_TEST_EVENT_CODE` also sends tests to Events Manager > Test events, as `TestLead` and `TestPurchase`. They keep those names because Meta counts events that carry a test code.
+
 ### Checking tracking changes safely
-`worker/preview/` runs the whole site with the real checkout worker, but Meta, Stripe, Notion and the portal are all mocked and there are no secrets. In that folder: `npx wrangler dev`, then open `/first-episode?fbclid=TEST123`. Browser events are listed in `sessionStorage.ph_preview_pixel`, and each `/api/lead` or `/api/checkout` answer includes `preview_meta`, the exact payload Meta would have received. It deploys as `podhouse-tracking-preview`, never as `podhouse-checkout`.
+`worker/preview/` runs the whole site with the real checkout worker, but Meta, Stripe, Notion and the portal are all mocked and there are no secrets. In that folder: `npx wrangler dev`, then open `/first-episode?fbclid=TEST123`. Browser events are listed in `sessionStorage.ph_preview_pixel`, and each `/api/lead` or `/api/checkout` answer includes `preview_meta`, the exact payload Meta would have received, and `preview_saved`, the Notion rows. It deploys as `podhouse-tracking-preview`, never as `podhouse-checkout`.
 
 `node build.mjs` writes `dist/worker.mjs`, one self-contained file that can also be uploaded by hand as a Worker with no bindings. `node test.mjs <preview URL>` checks Meta and Google Analytics tracking in a real browser with every tracking request intercepted; it refuses to run on podhouse.media.
 

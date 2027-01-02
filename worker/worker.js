@@ -7,6 +7,7 @@
 // Secrets (set with `npx wrangler secret put NAME`):
 //   STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET, NOTION_TOKEN, NOTION_DB_ID
 //   META_CAPI_TOKEN (optional: turns on the server-side Meta Lead and Purchase; off until it exists)
+//   META_TEST_EVENT_CODE (optional: shows our own tests in Events Manager as TestLead and TestPurchase; without it they send nothing)
 // Plain vars (wrangler.toml): SITE_URL, ALLOWED_ORIGIN, WEEKLY_LAUNCH_COUPON (Stripe coupon ID, $255 off once), META_PIXEL_ID
 //
 // Keep these prices identical to the PRICES block in book.html.
@@ -57,6 +58,12 @@ export default {
   },
 };
 
+// ---------- our own tests ----------
+// Same rules as testing.js on the site: the page's flag, an automated browser or script, or a test address. A test never sends Meta a live Lead or Purchase, and never changes a price.
+const TEST_EMAIL = /[@.]example\.(com|org|net)$|\.(test|example|invalid)$|@mail\.grokbot\.com$/i;
+const BOT = /Headless|Playwright|Puppeteer|PhantomJS|Selenium|WebDriver|Cypress|^(curl|wget|python|node|undici|axios)\b/i;
+const isTest = (o, req) => o.test === true || BOT.test(req.headers.get("User-Agent") || "") || BOT.test(req.headers.get("Sec-CH-UA") || "") || TEST_EMAIL.test(String(o.email || "").trim());
+
 // ---------- checkout ----------
 async function checkout(o, env, req) {
   const plan = PLANS[o.plan];
@@ -101,6 +108,7 @@ async function checkout(o, env, req) {
   const test = !!env.TEST_KEY && env.TEST_KEY.length >= 32 && o.test_key === env.TEST_KEY;
   if (test) { if (o.plan === "weekly") throw userErr("Test bookings are for one-time plans."); items.forEach(i => { i.cents = 0; }); }
 
+  const ours = test || isTest(o, req);   // wider than `test` above: these pay the normal price unless TEST_KEY made them $0, and the mark keeps the sale out of Meta
   const orderId = "PH-" + Date.now().toString(36).toUpperCase();
   const make = { ...(o.addons || {}) };   // what we have to deliver: extras they bought, plus the trial's. The portal reads "Name xN" as the work to do and the note at the end as the part that was $0, so keep both formats.
   if (trial) for (const [id, n] of Object.entries(TRIAL_EXTRAS)) make[id] = Math.max(0, int(make[id])) + n;
@@ -113,7 +121,7 @@ async function checkout(o, env, req) {
     reference: o.reference || "", heard: o.heard || "", notes: o.notes || "", sms_consent: o.sms_consent ? "yes" : "no",
     utm: Object.entries(o.utm || {}).map(([k, v]) => `${k}=${v}`).join("&"),
     show_key: showKey(o.show), terms_version: String(o.terms_version || ""), terms_accepted_at: String(o.terms_accepted_at || ""),
-    renewal_consent: o.renewal_consent ? "yes" : "no", ...(o.plan === "extras" ? { project: String(int(o.project)) } : {}), ...(/^[A-HJ-NP-Z2-9]{6}$/.test(o.ref || "") ? { ref: o.ref, ...(/^[a-f0-9]{32}$/.test(o.ref_v || "") ? { ref_v: o.ref_v } : {}) } : {}),   // who sent them. The portal gives the credit
+    renewal_consent: o.renewal_consent ? "yes" : "no", ...(o.plan === "extras" ? { project: String(int(o.project)) } : {}), ...(/^[A-HJ-NP-Z2-9]{6}$/.test(o.ref || "") ? { ref: o.ref, ...(/^[a-f0-9]{32}$/.test(o.ref_v || "") ? { ref_v: o.ref_v } : {}) } : {}), ...(ours ? { ph_test: "yes" } : {}),   // who sent them. The portal gives the credit
   };
 
   const p = new URLSearchParams();
@@ -122,7 +130,7 @@ async function checkout(o, env, req) {
   const weeklyOff = launchOk && o.plan === "weekly" ? plan.price - LAUNCH_PRICES.weekly : 0;   // first month only, via a Stripe coupon
   const totalDollars = items.reduce((t, i) => t + i.cents * i.qty, 0) / 100 - weeklyOff;
   if (!test && o.total !== undefined && Math.abs(Number(o.total) - totalDollars) > 0.5) throw userErr("Prices have changed since this page loaded. Please refresh the page and try again.");   // never charge a different amount than the page showed
-  p.set("success_url", `${env.SITE_URL}/book.html?paid=1&v=${totalDollars}&p=${encodeURIComponent(o.plan)}&s=${int(o.addons?.social) > 0 ? 1 : 0}&session_id={CHECKOUT_SESSION_ID}${test ? "&test=1" : ""}`);
+  p.set("success_url", `${env.SITE_URL}/book.html?paid=1&v=${totalDollars}&p=${encodeURIComponent(o.plan)}&s=${int(o.addons?.social) > 0 ? 1 : 0}&session_id={CHECKOUT_SESSION_ID}${test ? "&test=1" : ""}${ours ? "&ph_test=1" : ""}`);
   p.set("cancel_url", `${env.SITE_URL}/book.html`);
   if (o.from === "portal" && env.PORTAL_URL) { p.set("success_url", `${env.PORTAL_URL}/#paid`); p.set("cancel_url", `${env.PORTAL_URL}/#book`); }
   if (o.plan === "extras" && env.PORTAL_URL) for (const k of ["success_url", "cancel_url"]) p.set(k, `${env.PORTAL_URL}/#project/${int(o.project)}`);   // returning clients go back to their portal
@@ -182,8 +190,8 @@ async function webhook(req, env, ctx) {
   const existing = await findBooking(m.order_id, env);
   const props = notionProps(s, m, paid);
   if (PROMO_CODES.includes(m.promo)) Object.assign(props, await introCheck(s, m, env).catch(() => ({ "Status": { select: { name: "Check promo" } } })));   // never lose a booking over the check
-  if (existing) await notion("PATCH", `/v1/pages/${existing}`, env, { properties: props });
-  else await notion("POST", "/v1/pages", env, { parent: { database_id: env.NOTION_DB_ID }, properties: props });
+  if (existing) await saveRow("PATCH", `/v1/pages/${existing}`, env, {}, props, m.ph_test === "yes");
+  else await saveRow("POST", "/v1/pages", env, { parent: { database_id: env.NOTION_DB_ID } }, props, m.ph_test === "yes");
   return new Response("ok");
 }
 
@@ -194,8 +202,8 @@ const metaOn = env => !!(env.META_CAPI_TOKEN && pixelId(env));
 async function metaPurchase(s, at, env) {
   const m = s.metadata || {};
   if (!metaOn(env) || !m.fb_ua) return;                                        // not switched on, opted out, or not a website booking
-  if (!(s.amount_total > 0) && !env.META_TEST_CODE) return;                    // a $0 test booking isn't a sale
-  await metaSend(env, { event_name: "Purchase", event_time: at, event_id: s.id, event_source_url: `${env.SITE_URL}/book.html`,
+  if (!(s.amount_total > 0) && m.ph_test !== "yes") return;                    // $0 isn't a sale. Our own $0 test goes on to metaSend, which only ever sends it as TestPurchase
+  await metaSend(env, m.ph_test === "yes", { event_name: "Purchase", event_time: at, event_id: s.id, event_source_url: `${env.SITE_URL}/book.html`,
     custom_data: { currency: "USD", value: (s.amount_total || 0) / 100, order_id: m.order_id } },
     { email: s.customer_details?.email || s.customer_email, name: m.name, phone: m.phone, ua: m.fb_ua, ip: m.fb_ip, fbp: m.fbp, fbc: m.fbc });
 }
@@ -213,11 +221,15 @@ async function metaLead(o, env, req) {
   if (!metaOn(env) || !o.ad || h("Sec-GPC") === "1" || !h("User-Agent")) return;                       // not switched on, or opted out of ad tracking
   if (!/^lead_[\w-]{8,60}$/.test(o.event_id || "") || !["qualified", "qualified-surcharge", "manual-review"].includes(o.route)) return;   // same rule as the Pixel: weekly or every-2-weeks shows
   const t = v => String(v || "").slice(0, 60);
-  await metaSend(env, { event_name: "Lead", event_time: Math.floor(Date.now() / 1000), event_id: o.event_id, event_source_url: `${env.SITE_URL}/first-episode`,
+  await metaSend(env, isTest(o, req), { event_name: "Lead", event_time: Math.floor(Date.now() / 1000), event_id: o.event_id, event_source_url: `${env.SITE_URL}/first-episode`,
     custom_data: { currency: "USD", value: 199, content_name: "Qualified $199 trial lead", publish_frequency: t(o.cadence), camera_count: t(o.cameras), length_bucket: t(o.length) } },
     { email: o.email, name: o.name, ua: h("User-Agent"), ip: h("CF-Connecting-IP"), fbp: o.ad.fbp, fbc: o.ad.fbc });
 }
-async function metaSend(env, event, who) {   // names, emails and phones are hashed before they leave
+async function metaSend(env, test, event, who) {   // names, emails and phones are hashed before they leave
+  // Meta still counts events that carry a test code, so our tests go out under another name, and only when META_TEST_EVENT_CODE is set. META_TEST_CODE alone never sends them.
+  if (test && !env.META_TEST_EVENT_CODE) return;
+  const code = test ? env.META_TEST_EVENT_CODE : env.META_TEST_CODE;
+  if (test) event = { ...event, event_name: "Test" + event.event_name };
   const hash = async v => { const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(v)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, "0")).join(""); };
   const [first, ...rest] = String(who.name || "").toLowerCase().split(/\s+/).map(w => w.replace(/[^\p{L}\p{N}]/gu, "")).filter(Boolean);
   let phone = String(who.phone || "").replace(/\D/g, "").replace(/^0+/, ""); if (phone.length === 10) phone = "1" + phone;
@@ -228,7 +240,7 @@ async function metaSend(env, event, who) {   // names, emails and phones are has
   const r = await fetch(`https://graph.facebook.com/v25.0/${pixelId(env)}/events`, {
     method: "POST", headers: { "Content-Type": "application/json" }, signal: AbortSignal.timeout(10000),
     body: JSON.stringify({
-      access_token: env.META_CAPI_TOKEN, ...(env.META_TEST_CODE ? { test_event_code: env.META_TEST_CODE } : {}),
+      access_token: env.META_CAPI_TOKEN, ...(code ? { test_event_code: code } : {}),
       data: [{ ...event, action_source: "website", user_data: user }],
     }),
   });
@@ -247,7 +259,7 @@ async function lead(o, env, req, ctx) {
     `Publishes: ${t(o.cadence)}`, `Cameras: ${t(o.cameras)}`, `Raw length: ${t(o.length)}`,
     `Edits now: ${t(o.editor)}`, `Wants it back: ${t(o.timing)}`, `Route: ${t(o.route)}`, o.notes ? `Notes: ${t(o.notes)}` : "",
   ].filter(Boolean).join("\n");
-  await notion("POST", "/v1/pages", env, { parent: { database_id: env.NOTION_DB_ID }, properties: {
+  const props = {
     "Name": { title: [{ text: { content: `Lead · ${t(o.show) || t(o.name) || email}` } }] },
     "Client": text(t(o.name)),
     "Email": { email },
@@ -256,8 +268,19 @@ async function lead(o, env, req, ctx) {
     "Notes": text(answers),
     "UTM": text(t(o.utm)),
     "Booked at": { date: { start: new Date().toISOString() } },
-  } });
+  };
+  await saveRow("POST", "/v1/pages", env, { parent: { database_id: env.NOTION_DB_ID } }, props, isTest(o, req));
   return { ok: true };
+}
+
+// Saves a booking or lead. Our own tests get "TEST" in the name, "test=true" in the notes, and a tick in the "Test" checkbox when the database has one.
+async function saveRow(method, path, env, rest, props, test) {
+  if (!test) return notion(method, path, env, { ...rest, properties: props });
+  const before = (text, v) => [{ text: { content: text } }, ...v];
+  const marked = { ...props, "Name": { title: before("TEST · ", props.Name.title) }, "Notes": { rich_text: before("test=true\n", props.Notes.rich_text) } };
+  try { return await notion(method, path, env, { ...rest, properties: { ...marked, "Test": { checkbox: true } } }); }
+  catch (e) { if (e.status !== 400) throw e; }   // 400: nothing was saved, most likely because there is no "Test" checkbox
+  return notion(method, path, env, { ...rest, properties: marked });
 }
 
 function notionProps(s, m, paid) {
@@ -368,7 +391,7 @@ async function notion(method, path, env, body) {
     body: JSON.stringify(body),
   });
   const j = await r.json();
-  if (!r.ok) throw new Error(`Notion: ${j.message || r.status}`);
+  if (!r.ok) throw Object.assign(new Error(`Notion: ${j.message || r.status}`), { status: r.status });
   return j;
 }
 

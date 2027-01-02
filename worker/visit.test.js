@@ -56,7 +56,7 @@ describe("pages", () => {
   it("fires the browser Lead before waiting on the server, with the server's event ID", () => {
     const lead = ad.indexOf('fbq("track", "Lead"'), post = ad.indexOf("await fetch(CONFIG.leadApi");
     assert.ok(lead > 0 && post > lead);
-    assert.match(ad, /if \(regular\(f\)\) \{[^\n]*\n\s+if \(window\.fbq\) fbq\("track", "Lead"[^\n]*\n\s+if \(window\.gtag\) gtag\("event", "generate_lead"[^\n]*\n\s+\}/);
+    assert.match(ad, /if \(regular\(f\) && !test\) \{[^\n]*\n\s+if \(window\.fbq\) fbq\("track", "Lead"[^\n]*\n\s+if \(window\.gtag\) gtag\("event", "generate_lead"[^\n]*\n\s+\}/);
     assert.match(ad, /\{ eventID: leadId \}/); assert.match(ad, /event_id: leadId/); assert.match(ad, /keepalive: true/);
   });
   it("loads visit.js before the code that uses it", () => {

@@ -151,6 +151,7 @@ label.f{display:block;font-size:15px;font-weight:600;margin:20px 0 8px} label.f 
 @media (prefers-reduced-motion:reduce){.pick:active .box,.qty button:active{transform:none}}
 @media (prefers-reduced-transparency:reduce),(prefers-contrast:more){.mbar{background:var(--cream);-webkit-backdrop-filter:none;backdrop-filter:none}}
 </style>
+<script src="/testing.js?v=1"></script>
 <script src="/ga.js?v=1"></script>
 <!-- Meta Pixel -->
 <script>/* Meta Pixel. Skipped when the browser sends Global Privacy Control, as our Privacy policy promises. */
@@ -590,7 +591,7 @@ async function next() {
     first_name: $("#fname").value, last_name: $("#lname").value, email: $("#email").value, phone: $("#phone").value,
     show: $("#show").value, hosts: $("#hosts").value, file_link: $("#later").checked ? "" : $("#files").value,
     files_later: $("#later").checked, reference: $("#ref").value, heard: $("#heard").value, notes: $("#notes").value,
-    sms_consent: false, terms_version: "2026-12-30", terms_accepted_at: new Date().toISOString(), renewal_consent: calc().plan.recurring ? $("#renew").checked : false, first_seen: val("plan") === "episode" ? "" : launch.firstSeen,   /* only the timed plans have a deadline to check */ offer: trialOn() ? "first-episode" : "", ad: phVisit.adIds(), ref: phRef.code, ref_v: phRef.visitor, utm: Object.fromEntries([...(trial && trial.utm || []), ...phVisit.pass])
+    sms_consent: false, terms_version: "2026-12-30", terms_accepted_at: new Date().toISOString(), renewal_consent: calc().plan.recurring ? $("#renew").checked : false, first_seen: val("plan") === "episode" ? "" : launch.firstSeen,   /* only the timed plans have a deadline to check */ offer: trialOn() ? "first-episode" : "", ...(window.phTest?.is($("#email").value) ? { test: true } : {}),   /* testing.js: no live Purchase. Never changes the price */ ad: phVisit.adIds(), ref: phRef.code, ref_v: phRef.visitor, utm: Object.fromEntries([...(trial && trial.utm || []), ...phVisit.pass])
   };
   if (!CONFIG.checkoutApi && /podhouse\.media$/.test(location.hostname)) {   // live site without checkout connected: never fake a payment
     say("Online checkout is being set up. Email hello@podhouse.media and we'll get you booked today."); return;
@@ -642,10 +643,10 @@ $("#code").addEventListener("keydown", e => { if (e.key === "Enter") $("#applyCo
   }
 }
 if (qs.get("paid")) {   // Stripe success_url: book.html?paid=1&session_id={CHECKOUT_SESSION_ID}
-  {  // Pixel Purchase only after the checkout worker confirms this Stripe session. A click on the $150 clip offer, a refresh, or a made-up ?paid=1 URL never counts as a sale.
+  {  // Pixel Purchase only after the checkout worker confirms this Stripe session. A click on the $150 clip offer, a refresh, or a made-up ?paid=1 URL never counts as a sale. Nor do our own tests (testing.js).
     const sid = qs.get("session_id") || "", key = "ph_purchase_" + sid;
     let sent = false; try { sent = !!sid && localStorage.getItem(key) === "1"; } catch (e) {}
-    if (!sent && window.fbq && !qs.get("test") && /^cs_(test_|live_)?[A-Za-z0-9]+$/.test(sid) && CONFIG.checkoutApi) {
+    if (!sent && !window.phTest?.on && window.fbq && !qs.get("test") && /^cs_(test_|live_)?[A-Za-z0-9]+$/.test(sid) && CONFIG.checkoutApi) {
       fetch(CONFIG.checkoutApi.replace(/\/$/, "") + "/session?session_id=" + encodeURIComponent(sid))
         .then(r => r.json())
         .then(j => {

@@ -4,7 +4,7 @@ const ok = o => new Response(JSON.stringify(o), { headers: { "Content-Type": "ap
 const mockFetch = seen => async (url, opts = {}) => {
   const u = new URL(String(url));
   if (u.hostname === "graph.facebook.com") { const { access_token, ...body } = JSON.parse(opts.body); seen.meta.push(body); return ok({ events_received: 1 }); }
-  if (u.hostname === "api.notion.com") return ok({ id: "preview", results: [] });
+  if (u.hostname === "api.notion.com") { if (u.pathname.startsWith("/v1/pages")) seen.saved.push(JSON.parse(opts.body).properties); return ok({ id: "preview", results: [] }); }
   if (u.hostname === "api.stripe.com" && u.pathname === "/v1/customers/search") return ok({ data: [] });
   if (u.hostname === "api.stripe.com" && u.pathname === "/v1/checkout/sessions") {
     const p = new URLSearchParams(opts.body); let cents = 0;
@@ -42,7 +42,7 @@ async function api(req, url) {
   if (!["/lead", "/checkout", "/session"].includes(path)) return new Response(JSON.stringify({ error: "This is switched off on the preview." }), { status: 404, headers: { "Content-Type": "application/json" } });
   if (req.method === "POST" && req.headers.get("Origin") !== url.origin) return new Response("Forbidden", { status: 403 });
   const secret = crypto.randomUUID(), env = { SITE_URL: url.origin, ALLOWED_ORIGIN: url.origin, META_PIXEL_ID: "preview", META_CAPI_TOKEN: "preview", STRIPE_SECRET_KEY: "preview", STRIPE_WEBHOOK_SECRET: secret, NOTION_TOKEN: "preview", NOTION_DB_ID: "preview" };
-  const seen = { meta: [], session: null }, checkout = createCheckout(mockFetch(seen)), jobs = [], ctx = { waitUntil: p => jobs.push(p) };
+  const seen = { meta: [], saved: [], session: null }, checkout = createCheckout(mockFetch(seen)), jobs = [], ctx = { waitUntil: p => jobs.push(p) };
   const r = await checkout.fetch(new Request(url.origin + path + url.search, req), env, ctx);
   if (!(r.headers.get("Content-Type") || "").includes("json")) return r;
   if (seen.session) {   // what Stripe would send after payment, signed the way Stripe signs it
@@ -52,5 +52,5 @@ async function api(req, url) {
     await checkout.fetch(new Request(url.origin + "/webhook", { method: "POST", headers: { "Stripe-Signature": `t=${t},v1=${sig}` }, body }), env, ctx);
   }
   await Promise.all(jobs);
-  return new Response(JSON.stringify({ ...(await r.json()), preview_meta: seen.meta }), { status: r.status, headers: r.headers });   // the exact payloads Meta would have received, minus the token
+  return new Response(JSON.stringify({ ...(await r.json()), preview_meta: seen.meta, preview_saved: seen.saved }), { status: r.status, headers: r.headers });   // the exact payloads Meta would have received, minus the token, and the rows Notion would have saved
 }
